@@ -132,8 +132,8 @@ class CampaignDiffTests(unittest.TestCase):
         markdown = diff.render_markdown(result)
         self.assertIn("| `shared-scale` | changed | `sphere-2d-v1` -> `rosenbrock-2d-v1` |", markdown)
         self.assertIn("| n/a | n/a |", markdown)
-        self.assertNotIn("+0", markdown)
-        self.assertNotIn("-0", markdown)
+        # Zero deltas render as a bare "0" cell, never "+0" or "-0" (non-zero values like "+0.05" are fine).
+        self.assertNotRegex(markdown, r"\| [+-]0 \|")
 
         self.assertEqual(by_id["ellipsoid"]["status"], "added")
         self.assertEqual(by_id["ellipsoid"]["target"]["objective"], "ellipsoid-2d-v1")
