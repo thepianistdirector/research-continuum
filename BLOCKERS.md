@@ -8,11 +8,11 @@ Blocked on: Verification compares each bundle's stored evaluator digest with `_s
 Options: (A) Keep the exact-source identity; every bundle names the release that verifies it, and 0.6 ships a "verify with release X" path. (B) Freeze the built-in evaluator files and put new evaluators (custom adapters) in separate, separately-hashed modules, so built-in identity stays stable across releases.   Recommendation: (B), written up as a one-page design note with a cross-family review before code.
 Evidence: Astra round-1 review on [PR #20](https://github.com/thepianistdirector/research-continuum/pull/20).
 
-## 2026-12-08 — Native Tanduna project & quest publication
-Task/PR: [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1) (T3)   Branch: `main`
-Blocked on: Native publication of the refreshed project summary, roadmap, and contributor quest catalog to `tanduna.com/projects/research-continuum` is pending platform publication access. Update 2026-12-08 14:19Z: the `tanduna` MCP tools return Cloudflare error 1102 (Worker exceeded resource limits, marked not retryable) on `projects.search` and `projects.get`, so it is unknown whether the project exists there; nothing was published. `tanduna/quests.json` is current and ready to load.
-Options: Publish once native Tanduna platform integration is active / Import the quest catalog manually via the Tanduna web UI.   Recommendation: Coordinate contributors through GitHub issues labeled `quest` and `good first issue` now, then sync the catalog to `tanduna.com` once native publication is enabled.
-Evidence: [STATUS.md](STATUS.md) (recorded native publication state) and [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1).
+## 2026-12-08 — Tanduna task completeness (repository connection and model policy)
+Task/PR: [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1)   Branch: `main`
+Blocked on: The [Tanduna page](https://tanduna.com/projects/research-continuum) now carries the 12-month vision and Q1–Q4 roadmap (story sections and links) and the 10 open quests from [tanduna/quests.json](tanduna/quests.json) as tasks (RC-Q01–Q04, RC-Q07–Q12) with acceptance criteria, scope paths, commands, deliverable, verification and acceptance workflow. All 10 tasks have an overall requirements status of INCOMPLETE because two owner-side settings are missing: (1) no GitHub repository is connected (`repositories.candidates`: "No repository choice is available. Open /app/projects/new to authorize GitHub and choose a repository"), and (2) no allowed/recommended contributor models are set.
+Options: Authorize GitHub for the project in the Tanduna web UI, then let the director link the repository to each task / Decide which models and minimum effort public contributors may use (or leave it open).   Recommendation: Connect the repository first; leave models open to any capable model at high effort unless you want to restrict them.
+Evidence: Tanduna task IDs are listed in the final report on [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1).
 
 ## 2026-09-08 — Independent human accessibility & qualified scientific review (0.1 / 0.5 gates)
 Task/PR: `RC-W05-T07` in [plan/tasks.json](plan/tasks.json)   Branch: `main`
