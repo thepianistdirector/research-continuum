@@ -12,6 +12,8 @@ REQUIRED_FIELDS = (
     "id",
     "title",
     "milestone",
+    "quarter",
+    "ladders_to",
     "objective",
     "acceptance_criteria",
     "scope_paths",
@@ -22,6 +24,7 @@ REQUIRED_FIELDS = (
     "issue_url",
 )
 VALID_DIFFICULTIES = {"good first issue", "medium", "hard"}
+VALID_QUARTERS = {"Q1", "Q2", "Q3", "Q4"}
 
 
 class QuestCatalogTests(unittest.TestCase):
@@ -31,6 +34,8 @@ class QuestCatalogTests(unittest.TestCase):
         self.assertEqual(data.get("schema_version"), 1)
         self.assertEqual(data.get("project"), "research-continuum")
         self.assertEqual(data.get("license"), "AGPL-3.0-only")
+        self.assertIsInstance(data.get("vision_summary"), str)
+        self.assertTrue(data["vision_summary"].strip())
 
         quests = data.get("quests")
         self.assertIsInstance(quests, list)
@@ -51,6 +56,9 @@ class QuestCatalogTests(unittest.TestCase):
             seen_titles.add(title.casefold())
 
             self.assertIn(quest["difficulty"], VALID_DIFFICULTIES)
+            self.assertIn(quest["quarter"], VALID_QUARTERS)
+            self.assertIsInstance(quest["ladders_to"], str)
+            self.assertTrue(quest["ladders_to"].strip())
             self.assertIsInstance(quest["acceptance_criteria"], list)
             self.assertGreaterEqual(len(quest["acceptance_criteria"]), 2)
             for item in quest["acceptance_criteria"]:

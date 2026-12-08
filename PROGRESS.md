@@ -14,12 +14,13 @@ For the canonical 228-task programme and 12-month direction, see [ROADMAP.md](RO
 - **Contributor-readiness for Tanduna public launch:**
   - T1: GitHub Actions CI (`ubuntu-latest`, Python 3.12), `.github/review-models.json`, and `LICENSE` header normalization — merged ([PR #2](https://github.com/thepianistdirector/research-continuum/pull/2)).
   - T2: Strategic direction encoded in `plan/tasks.json` / `ROADMAP.md`, plus `AGENTS.md`, refreshed `README.md`, `CONTRIBUTING.md`, `PROGRESS.md`, and `BLOCKERS.md` — merged ([PR #13](https://github.com/thepianistdirector/research-continuum/pull/13)).
-  - T3: Curated contributor quest catalog ([tanduna/quests.json](tanduna/quests.json)), schema tests, and 10 matching GitHub issues (`#3`–`#12`) labeled `quest` / `good first issue` ([PR #14](https://github.com/thepianistdirector/research-continuum/pull/14)).
-- **Next engineering milestones (autonomous delivery + contributor quests):**
-  - **0.6 — Extensible & Portable Workbench:** Native Linux + macOS CLI/CI support (T4), deterministic `campaign-diff` across verified bundles (T5), declarative custom objective/policy contract with source-digest binding (T6).
-  - **Wave 06 — Autoresearch Provenance Protocol:** Upstream revision pinning, license/redistribution audit, operational contract reconstruction, lawful training inputs, hardware envelope.
-  - **Wave 07 — Untrusted Execution Containment:** Threat model and isolated subprocess/sandbox boundary with rlimits, clean env, and process-tree cancellation.
-  - **Wave 08 — Holdout & Confirmation Isolation:** Separate evaluator identity, scoped confirmation query leases, and leakage quarantine tests.
+  - T3: Curated contributor quest catalog ([tanduna/quests.json](tanduna/quests.json)), schema tests, and 10 initial GitHub issues (`#3`–`#12`) labeled `quest` / `good first issue` — merged ([PR #14](https://github.com/thepianistdirector/research-continuum/pull/14)).
+  - Ambition refresh: Full 4-quarter 12-month vision (`0.6` -> `1.0` open verifiable science standard) across `ROADMAP.md`, `README.md`, `AGENTS.md`, and 12 quests laddering across Q1–Q4 (`tanduna/quests.json`).
+- **12-month engineering roadmap (autonomous delivery + contributor quests):**
+  - **Q1 (`0.6` — Extensible & Portable Evidence Standard):** Native Linux + macOS CLI/CI support ([PR #15](https://github.com/thepianistdirector/research-continuum/pull/15)), deterministic `campaign-diff` across verified bundles (T5), declarative custom objective/policy contract with source-digest binding (T6).
+  - **Q2 (`0.7` · Waves 06–08 — Containment & Holdout Vaults):** Pinned autoresearch provenance protocol, OS-enforced untrusted-code sandbox, and scoped confirmation query leases.
+  - **Q3 (`0.8` · Waves 09–14 — Auditable Training & Equal-Cost Agent Arena):** Lawful local training baseline adapter, immutable SHA-256 hypothesis/patch proposal ledger, equal-total-cost agent vs baseline benchmarks.
+  - **Q4 (`1.0` · Waves 15–27 — Open Verifiable Science Network):** Multi-domain inference & retrieval capsules, cumulative cross-study evidence graph, independent third-party reproduction receipts.
 
 ## What contributors can pick up
 

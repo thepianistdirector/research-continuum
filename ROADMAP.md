@@ -8,25 +8,36 @@ This programme contains **228 current task rows in 28 waves**, including **50 na
 
 ## Objective and limits
 
-Advance directly along the autoresearch roadmap (Wave 06+: training provenance, untrusted code containment, and isolated holdouts) while delivering 0.6 extensibility and Linux/macOS portability on top of the verified 0.5 local research workbench, retaining the incomplete 0.1 gates and the 228-task scientific programme.
+Build the open, zero-trust, self-verifying execution standard for human and autonomous ML/numerical research: advance from the verified 0.5 local workbench through 0.6 extensible Linux/macOS evidence capsules, Waves 06–08 hostile-code containment and zero-leakage holdout vaults, Waves 09–14 lawful training and equal-cost agent benchmarks, and Waves 15–27 multi-domain independent reproduction and open evidence graphs, while retaining all 228 historical contracts and open 0.1 gates.
 
 Active delivery: **0.5 — RUNTIME VERIFIED**. Local research workbench: multiple numerical objectives and baselines, frozen multi-study campaigns, matched ablations, descriptive uncertainty, portable fresh reproduction, interactive offline evidence browser. [Working goal](docs/GOAL-0.5.md). This owner-authorized delivery slice does not satisfy unmet historical training, adaptive-search, independent-review or native-publication prerequisites.
 
-## 12-month direction and near-term milestones
+## 12-month vision and quarterly roadmap
 
-Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuum-rc-north-star-12m-d0c905, 2026-12-08-research-continuum-rc-first-users-bf0b8f, 2026-12-08-research-continuum-rc-next-release-proof-daa13c, 2026-12-08-research-continuum-rc-out-of-scope-40d725`):
+Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuum-rc-north-star-12m-d0c905, 2026-12-08-research-continuum-rc-first-users-bf0b8f, 2026-12-08-research-continuum-rc-next-release-proof-daa13c, 2026-12-08-research-continuum-rc-out-of-scope-40d725, 2026-12-08-research-continuum-rc-ambition-12m-vision-7757f8`):
 
-- **12-month north star:** Advance directly along the autoresearch roadmap (Wave 06+): exact training provenance, enforceable untrusted-code containment, and leak-free isolated holdouts.
-- **First users and contributors:** Independent ML/numerical researchers and benchmark engineers who want reproducible campaigns with an auditable ledger.
-- **Next release proof:** 0.6 — Extensibility without losing integrity: an external user adds a custom objective or policy, runs a bounded campaign, diffs bundles deterministically, and reproduces across Linux and macOS.
+**Why this exists:** Computational and ML research today runs on trust, cherry-picked tables, and vanished failed runs. Adaptive optimizers and autonomous research agents silently overfit holdouts, hide unequal retry/compute budgets, and emit claims that no outsider can replay. Research Continuum eliminates trust-me science by turning every experiment, ablation, training baseline, and agent-proposed patch into a tamper-evident portable evidence capsule that any independent researcher on Linux or macOS can verify, diff, and challenge in one command.
+
+- **12-month north star:** Within 12 months, Research Continuum 1.0 is the open, zero-trust execution standard for human and autonomous ML/numerical research: OS-enforced hostile-code containment, cryptographically leased zero-leakage holdout vaults, equal-total-cost agent vs baseline training benchmarks, and third-party verified evidence capsules linked into a cumulative, contradiction-preserving open evidence graph.
+- **First users and contributors:** Independent ML/numerical researchers and benchmark engineers who want reproducible campaigns with a cryptographically auditable ledger and zero paid cloud lock-in.
+- **Next release proof:** 0.6 (Q1) — Extensibility without losing integrity: an external researcher plugs in a custom objective or policy bound by source SHA-256, runs a bounded campaign, diffs verified bundles deterministically, and reproduces the capsule cleanly across Linux and macOS.
 - **Out of scope for now:** No paid GPUs, no LLM APIs, and no remote/cloud workers in core. Lightweight Python dependencies (e.g., numpy, pytest) are permitted in core when they add clarity and pass PR review.
 
-| Milestone | Focus | Observable outcomes |
-| --- | --- | --- |
-| **0.6** | Extensible & Portable Workbench | Native Linux + macOS CLI and CI verification; deterministic `campaign-diff` between verified bundles; declarative custom objective/policy contract with source-digest binding and reproducible exports. |
-| **RC-W06** | Autoresearch Provenance Protocol | Pinned upstream commit identity, redistribution/license audit, reconstructed operational contract, reviewed dependency graph, lawful training-input inventory, and hardware-comparable envelope. |
-| **RC-W07** | Untrusted Execution Containment | Documented hostile-code threat model, isolated subprocess/sandbox execution boundary, filesystem/credential/network egress denials, resource ceilings, and full process-tree cancellation tests. |
-| **RC-W08** | Holdout & Confirmation Isolation | Separate evaluator execution identity, frozen partition identity before adaptive search, scoped confirmation query leases, bounded development feedback fields, and leakage quarantine tests. |
+### What must be true to reach 1.0
+
+- OS-level containment (Linux namespaces/seccomp/rlimits and macOS sandbox profiles/rlimits) passes an adversarial red-team escape suite before any third-party untrusted code is enabled.
+- Holdout and confirmation evaluation executes behind a separate-authority scoped lease vault that rejects early probing, lease replay, and metadata leakage under adaptive search.
+- One shared append-only SQLite ledger and portable evidence-capsule schema serves numerical optimization, lawful local training, inference quality-vs-latency, and leak-free retrieval studies without paid GPUs or cloud lock-in.
+- Independent external researchers replay published capsules on distinct hardware, emit signed verification receipts (MATCH, INCONCLUSIVE with explicit runtime deltas, or MISMATCH), and close the independent human/scientific review gate.
+
+### 12-month quarterly arc
+
+| Quarter | Milestone | What a user can do | Observable outcomes |
+| --- | --- | --- | --- |
+| **Q1 (Months 1–3)** | **0.6** — Extensible & Portable Evidence Standard | Any researcher on Linux or macOS plugs in a custom objective or search policy, runs a bounded campaign, diffs two verified bundles deterministically, exports verified CSV/HTML reports, and shares a capsule anyone can replay. | Native Linux + macOS CLI & CI (renameat2 + renamex_np); deterministic `campaign-diff`; declarative custom objective/policy adapter contract with source-SHA256 binding; multimodal & stratified benchmarks; checksummed CSV exports and bookmarkable offline workbench. |
+| **Q2 (Months 4–6)** | **0.7 (RC-W06–W08)** — Hostile-Code Containment & Zero-Leakage Holdout Vaults | Researchers benchmark untrusted optimization policies and agent-proposed code locally inside an OS-enforced sandbox while holdout evaluation runs behind a leak-proof scoped lease vault, backed by a pinned autoresearch provenance protocol. | Pinned Wave 06 autoresearch provenance & license/hardware contract; Wave 07 red-team containment suite proving CPU/memory/env/filesystem/network/process-tree denials; Wave 08 scoped confirmation lease engine rejecting early probing, replay, and extra-field leakage. |
+| **Q3 (Months 7–9)** | **0.8 (RC-W09–W14)** — Auditable Training & Equal-Cost Agent Arena | Researchers pit human baselines, classical optimizers, and autonomous hypothesis/patch agents head-to-head on lawful local training studies at strictly equal total compute/retry cost, with every patch, crash, ablation, and null finding permanently retained. | Lawful local/CPU-first training baseline adapter through shared coordinator/evaluator seams; immutable SHA-256 hypothesis & patch proposal ledger; equal-total-cost agent vs baseline arena with automated matched ablations, multiple-testing accounting, and contradiction-preserving reports. |
+| **Q4 (Months 10–12)** | **1.0 (RC-W15–W27)** — Open Verifiable Science Network & Multi-Domain Standard | Scientists publish numerical, training, inference, and retrieval claims as self-verifying Evidence Capsules; independent strangers replay them on separate hardware to emit verification receipts and link results into an open cumulative evidence graph. | Inference quality-vs-latency and leak-free retrieval/data-selection adapters sharing one capsule schema; cross-study evidence graph CLI & contradiction queries; independent third-party reproduction authority and blind multi-domain evaluation; completed external human accessibility and qualified scientific review. |
 
 - No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.
 - No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.
