@@ -17,6 +17,7 @@ import re
 import shutil
 import stat
 import statistics
+import sys
 import tempfile
 from datetime import datetime, timedelta
 
@@ -543,15 +544,29 @@ def verify_bundle(path):
 
 
 def _rename_noreplace(source, destination):
-    """Linux atomic directory publication without replacing a racing destination."""
+    """Atomic directory publication without replacing a racing destination."""
     libc = ctypes.CDLL(None, use_errno=True)
-    try:
-        rename = libc.renameat2
-    except AttributeError as exc:
-        raise OSError(errno.ENOSYS, "atomic non-overwriting export requires Linux renameat2") from exc
-    rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
-    rename.restype = ctypes.c_int
-    if rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1) != 0:
+    if sys.platform == "linux":
+        try:
+            rename = libc.renameat2
+        except AttributeError as exc:
+            raise OSError(errno.ENOSYS, "atomic non-overwriting export requires Linux renameat2") from exc
+        rename.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_int, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        # AT_FDCWD (-100), RENAME_NOREPLACE (1)
+        status = rename(-100, os.fsencode(source), -100, os.fsencode(destination), 1)
+    elif sys.platform == "darwin":
+        try:
+            rename = libc.renamex_np
+        except AttributeError as exc:
+            raise OSError(errno.ENOSYS, "atomic non-overwriting export requires macOS renamex_np") from exc
+        rename.argtypes = [ctypes.c_char_p, ctypes.c_char_p, ctypes.c_uint]
+        rename.restype = ctypes.c_int
+        # RENAME_EXCL (0x00000004) in Darwin <sys/stdio.h>
+        status = rename(os.fsencode(source), os.fsencode(destination), 0x00000004)
+    else:
+        raise OSError(errno.ENOSYS, "atomic non-overwriting export requires Linux renameat2 or macOS renamex_np")
+    if status != 0:
         code = ctypes.get_errno()
         raise OSError(code, os.strerror(code), str(destination))
 
