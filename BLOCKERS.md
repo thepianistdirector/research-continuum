@@ -4,7 +4,7 @@ Items requiring an explicit decision or action from the project owner (**Lucas S
 
 ## 2026-12-08 — Native Tanduna project & quest publication
 Task/PR: [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1) (T3)   Branch: `main`
-Blocked on: Native publication of the refreshed project summary, roadmap, and contributor quest catalog to `tanduna.com/projects/research-continuum` is pending platform publication access.
+Blocked on: Native publication of the refreshed project summary, roadmap, and contributor quest catalog to `tanduna.com/projects/research-continuum` is pending platform publication access. Update 2026-12-08 14:19Z: the `tanduna` MCP tools answer Cloudflare error 1102 (Worker exceeded resource limits, marked not retryable) on `projects.search` and `projects.get`, so it is unknown whether the project exists there; nothing was published. `tanduna/quests.json` is current and ready to load.
 Options: Publish once native Tanduna platform integration is active / Import the quest catalog manually via the Tanduna web UI.   Recommendation: Coordinate contributors through GitHub issues labeled `quest` and `good first issue` now, then sync the catalog to `tanduna.com` once native publication is enabled.
 Evidence: [STATUS.md](STATUS.md) (recorded native publication state) and [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1).
 

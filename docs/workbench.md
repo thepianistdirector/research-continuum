@@ -84,6 +84,60 @@ Both bundles are verified from raw evidence before any delta is computed;
 tampered or incomplete bundles fail closed with exit code 2. Existing `--out`
 files are never overwritten and output paths must stay outside both input bundles.
 
+## Custom objectives and policies
+
+A `schema_version: 3` study can name your own objective or search policy as
+`custom:<id>` without editing `continuum/`. Put them in one local Python file:
+
+```python
+def shifted_bowl(point):          # point.x, point.y are floats inside the study domain
+    return (point.x - 0.5) ** 2 + 2.0 * (point.y + 0.25) ** 2   # finite and >= 0
+
+class Compass:
+    def __init__(self, domain, limit, seed, start, initial_step): ...
+    def propose(self): return Point(x, y)      # `Point` is provided in the module namespace
+    def observe(self, point, value): ...       # value is None when evaluation was refused
+
+def make_compass(domain, limit, seed, start, initial_step):
+    return Compass(domain, limit, seed, start, initial_step)
+
+OBJECTIVES = {"custom:shifted-bowl": {"fn": shifted_bowl, "formula": "(x-0.5)^2 + 2(y+0.25)^2",
+                                      "minimum": [0.5, -0.25], "control": [1.5, -0.25], "control_value": 1.0}}
+POLICIES = {"custom:compass": {"factory": make_compass, "stochastic": False}}
+```
+
+Then pass the same file to every command that touches the campaign:
+
+```bash
+python3 -m continuum init --study my-study.json --db runs/custom.sqlite --adapter my_adapter.py
+python3 -m continuum run --db runs/custom.sqlite --adapter my_adapter.py
+python3 -m continuum export --db runs/custom.sqlite --out evidence/custom --adapter my_adapter.py
+python3 -m continuum verify --bundle evidence/custom --adapter my_adapter.py
+```
+
+Contract:
+
+- The file (regular file, 1 byte to 256 KiB, no symlink) is hashed with
+  SHA-256 and compiled from those exact bytes. The digest is part of the
+  evaluator identity and is recorded as the `source-custom-adapter` source
+  record. Editing the file after `init` makes run, resume, verify and
+  reproduce fail closed.
+- Before a campaign is admitted, the custom objective must pass the same
+  controls as the built-ins: exactly `0.0` at `minimum`, exactly
+  `control_value` at `control`, and rejection of NaN, infinity, booleans,
+  malformed and out-of-domain points.
+- Custom policies get a finite budget, strict propose/observe order and
+  closed-domain checks. They must be deterministic for a given seed, or
+  verification replay fails. Any exception from your code is retained as an
+  `INVALID` attempt and stops the campaign for review.
+- Built-in `schema_version` 1 and 2 studies refuse `--adapter`. Multi-study
+  `campaign-*` commands do not accept schema-3 studies yet.
+
+**Not a sandbox.** Adapter code runs in your own Python process with your
+permissions. Review any adapter before running it, including one that
+accompanies a bundle someone sent you; `verify` never loads adapter code
+unless you pass `--adapter`. OS-enforced containment is the Q2 (`0.7`) goal.
+
 ## Recovery and frozen state
 
 The campaign directory contains `campaign.json` and one SQLite ledger per study
