@@ -224,12 +224,12 @@
       "id": "RC-Q09",
       "title": "Build isolated subprocess policy worker with rlimits and process-tree kill (RC-W07)",
       "milestone": "RC-W07",
-      "objective": "Execute untrusted policy proposals in a clean isolated child subprocess with stripped environment variables, explicit CPU/memory rlimits, strict JSON-over-stdio validation, and process-group cancellation on timeout.",
+      "objective": "Implement isolated subprocess policy-worker mechanics (stripped environment variables, explicit CPU/memory rlimits, strict JSON-over-stdio validation, and process-group cancellation on timeout) verified against repository-controlled adversarial fixtures; third-party untrusted policy execution remains disabled until the full Wave 07 containment boundary is accepted.",
       "acceptance_criteria": [
         "Worker starts in a new session/process group with an empty/minimal environment so parent credentials and variables are not inherited.",
         "Enforces strict resource.setrlimit CPU and address-space ceilings plus wall-clock timeout with full process-group SIGKILL cleanup.",
         "Validates every JSON proposal strictly (finite floats, closed domain, bounded byte size) before crossing into the evaluator.",
-        "tests/test_sandbox.py proves runaway infinite loops, memory-allocation bombs, environment-secret probes, and spawned grandchildren are contained and charged cleanly."
+        "tests/test_sandbox.py proves repository-controlled adversarial fixtures (infinite loops, memory-allocation bombs, environment-secret probes, and spawned grandchildren) are terminated and charged cleanly, while keeping untrusted third-party execution disabled pending full Wave 07 filesystem/network containment."
       ],
       "scope_paths": [
         "continuum/sandbox.py",

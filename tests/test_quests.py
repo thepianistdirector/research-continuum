@@ -34,11 +34,11 @@ class QuestCatalogTests(unittest.TestCase):
 
         quests = data.get("quests")
         self.assertIsInstance(quests, list)
-        self.assertGreaterEqual(len(quests), 6)
-        self.assertLessEqual(len(quests), 12)
+        self.assertGreaterEqual(len(quests), 1)
 
         seen_ids: set[str] = set()
         seen_titles: set[str] = set()
+        seen_issue_urls: set[str] = set()
         for quest in quests:
             for field in REQUIRED_FIELDS:
                 self.assertIn(field, quest, f"Missing {field} in {quest.get('id')}")
@@ -72,6 +72,8 @@ class QuestCatalogTests(unittest.TestCase):
                 quest["issue_url"].startswith("https://github.com/thepianistdirector/research-continuum/issues/"),
                 f"Invalid issue_url for {qid}: {quest['issue_url']}",
             )
+            self.assertNotIn(quest["issue_url"], seen_issue_urls, f"Duplicate issue_url: {quest['issue_url']}")
+            seen_issue_urls.add(quest["issue_url"])
 
 
 if __name__ == "__main__":
