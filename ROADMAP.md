@@ -29,7 +29,7 @@ Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuu
 | **RC-W08** | Holdout & Confirmation Isolation | Separate evaluator execution identity, frozen partition identity before adaptive search, scoped confirmation query leases, bounded development feedback fields, and leakage quarantine tests. |
 
 - No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.
-- No paid GPUs, LLM APIs, cloud workers, cloud spend, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.
+- No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.
 - Later and exploratory outcomes are conditional on their evidence, resource and owner decisions, not promised release dates.
 
 Release horizons express scope, not dates or approved hardware/spend. Later outcomes require their own accepted wave evidence, rights and resources. The historical training-first programme remains retained; the owner separately authorizes the numerical 0.1 path and the local workbench 0.5 delivery slice.
