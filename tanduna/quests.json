@@ -31,7 +31,10 @@
         "good first issue",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/3"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/3",
+      "quarter": "Q1",
+      "ladders_to": "Expands the 0.6 multimodal benchmark suite so researchers can falsify optimizers beyond unimodal surfaces.",
+      "status": "open"
     },
     {
       "id": "RC-Q02",
@@ -58,7 +61,10 @@
         "good first issue",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/4"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/4",
+      "quarter": "Q1",
+      "ladders_to": "Adds stratified space-filling baselines to 0.6 so equal-budget optimizer claims survive stronger controls.",
+      "status": "open"
     },
     {
       "id": "RC-Q03",
@@ -85,7 +91,10 @@
         "good first issue",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/5"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/5",
+      "quarter": "Q1",
+      "ladders_to": "Makes 0.6 portable evidence capsules directly consumable in notebooks and spreadsheets without losing manifest integrity.",
+      "status": "open"
     },
     {
       "id": "RC-Q04",
@@ -111,7 +120,10 @@
         "good first issue",
         "accessibility"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/6"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/6",
+      "quarter": "Q1",
+      "ladders_to": "Lets researchers share exact bookmarked views of 0.6 offline evidence capsules with zero web servers.",
+      "status": "open"
     },
     {
       "id": "RC-Q05",
@@ -138,7 +150,10 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/7"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/7",
+      "quarter": "Q1",
+      "ladders_to": "Unlocks native Linux + macOS portability required for independent cross-machine capsule replay in 0.6 and 1.0.",
+      "status": "completed"
     },
     {
       "id": "RC-Q06",
@@ -164,7 +179,10 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/8"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/8",
+      "quarter": "Q1",
+      "ladders_to": "Delivers deterministic campaign-diff in 0.6 so any researcher can audit verdict, cost, and runtime deltas between capsules.",
+      "status": "open"
     },
     {
       "id": "RC-Q07",
@@ -193,7 +211,10 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/9"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/9",
+      "quarter": "Q1",
+      "ladders_to": "Proves 0.6 extensibility without losing integrity: external objectives and policies execute under strict SHA-256 source binding.",
+      "status": "open"
     },
     {
       "id": "RC-Q08",
@@ -218,7 +239,10 @@
         "good first issue",
         "documentation"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/10"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/10",
+      "quarter": "Q2",
+      "ladders_to": "Establishes exact Wave 06 upstream autoresearch provenance and redistribution boundaries before any training benchmark runs.",
+      "status": "open"
     },
     {
       "id": "RC-Q09",
@@ -243,7 +267,10 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/11"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/11",
+      "quarter": "Q2",
+      "ladders_to": "Builds the isolated subprocess resource-limit and process-tree kill primitive required for Wave 07 hostile-code containment.",
+      "status": "open"
     },
     {
       "id": "RC-Q10",
@@ -269,7 +296,68 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/12"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/12",
+      "quarter": "Q2",
+      "ladders_to": "Builds the scoped confirmation lease engine required for Wave 08 zero-leakage holdout vaults.",
+      "status": "open"
+    },
+    {
+      "id": "RC-Q11",
+      "title": "Build immutable hypothesis and bounded patch proposal ledger (RC-W10)",
+      "milestone": "RC-W10",
+      "quarter": "Q3",
+      "ladders_to": "Enables Q3 (0.8) equal-total-cost agent vs baseline benchmarks where every agent hypothesis and code patch is immutable, hash-bound, and auditable.",
+      "objective": "Implement continuum/proposals.py to parse hypothesis claims and bounded unified-diff patches as immutable structured data bound to SHA-256 content hashes, retaining full approval, rejection, and revision history without executing untrusted patches.",
+      "acceptance_criteria": [
+        "Parses structured hypothesis records (claim, target files, expected metric direction, bounded unified diff) and rejects oversized, binary, or out-of-scope file paths.",
+        "Binds every proposal and approval/rejection decision to canonical SHA-256 content digests so mutating patch bytes after review fails closed.",
+        "Preserves rejected and superseded proposals in an append-only history without erasing negative or discarded hypotheses.",
+        "tests/test_proposals.py verifies canonical hashing, scope-path enforcement, rejection history retention, and post-approval tampering rejection."
+      ],
+      "scope_paths": [
+        "continuum/proposals.py",
+        "tests/test_proposals.py",
+        "docs/decisions/"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request delivering continuum/proposals.py and tests/test_proposals.py for immutable Wave 10 proposal tracking.",
+      "difficulty": "medium",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/16",
+      "status": "open"
+    },
+    {
+      "id": "RC-Q12",
+      "title": "Build cross-study evidence graph index and contradiction query CLI (RC-W18)",
+      "milestone": "RC-W18",
+      "quarter": "Q4",
+      "ladders_to": "Powers Q4 (1.0) cumulative verifiable science by linking independent evidence capsules across studies while surfacing contradictions and null results.",
+      "objective": "Implement continuum/graph.py and a read-only CLI command to index multiple verified campaign bundles into a cross-study evidence graph linking questions, ablations, reproductions, and explicit contradictions or null findings without pooling different objective scales.",
+      "acceptance_criteria": [
+        "Verifies every input campaign bundle before indexing and refuses tampered or unverified bundles.",
+        "Emits deterministic JSON linking studies by objective, policy pair, ablation lineage, and reproduction provenance while flagging opposing verdicts across capsules as explicit contradictions.",
+        "Never pools raw scores across distinct objectives or hides INCONCLUSIVE and failed-attempt records.",
+        "tests/test_graph.py verifies multi-bundle indexing, contradiction detection, reproduction linking, and tampered-bundle refusal."
+      ],
+      "scope_paths": [
+        "continuum/graph.py",
+        "continuum/__main__.py",
+        "tests/test_graph.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request adding continuum/graph.py, cross-study graph indexing CLI, and contradiction query tests.",
+      "difficulty": "medium",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/17",
+      "status": "open"
     }
-  ]
+  ],
+  "vision_summary": "End trust-me reproducibility: make Research Continuum 1.0 the open, zero-trust execution standard for human and autonomous ML/numerical research across Q1 (0.6 extensible Linux/macOS capsules), Q2 (0.7 hostile-code containment & zero-leakage holdout vaults), Q3 (0.8 lawful training & equal-cost agent arena), and Q4 (1.0 multi-domain verifiable science network & evidence graphs)."
 }

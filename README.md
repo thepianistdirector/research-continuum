@@ -1,8 +1,8 @@
 # Research Continuum
 
-**Run bounded research campaigns. Keep the entire evidence trail.**
+**End trust-me reproducibility. Ship every experiment as a self-verifying evidence capsule.**
 
-Research Continuum is an open-source, auditable local research workbench for bounded numerical and ML experiments: frozen study protocols, explicit finite evaluation budgets, interruption-safe SQLite ledgers, controlled ablations, descriptive paired-seed uncertainty, portable fresh reproduction, and an offline HTML evidence browser that traces every verdict back to raw attempts, failures, and costs.
+Computational and ML research runs on cherry-picked tables, vanished failed runs, untracked retries, and holdouts silently overfitted by adaptive search and autonomous agents. **Research Continuum** is an open-source, zero-trust local research workbench and execution standard: today (`0.5.0`) it freezes bounded numerical campaigns with finite budgets, interruption-safe SQLite ledgers, controlled ablations, descriptive paired-seed uncertainty, an offline evidence browser, and one-command fresh reproduction — and over the next 12 months (`0.6` → `1.0`) it is building toward tamper-evident evidence capsules covering custom adapters, bundle diffing, hostile-code containment, zero-leakage holdout vaults, lawful training runs, and immutable agent-proposed patches.
 
 Created and maintained by **Lucas Santana** ([thepianistdirector](https://github.com/thepianistdirector)).
 [Tanduna project](https://tanduna.com/projects/research-continuum) ·
@@ -10,11 +10,13 @@ Created and maintained by **Lucas Santana** ([thepianistdirector](https://github
 [Roadmap](ROADMAP.md) ·
 [Progress](PROGRESS.md).
 
-## Status and direction
+## 12-month vision and status
 
-- **0.5.0 (published & verified):** Local numerical research workbench with 3 reviewed objectives, 4 policies, 9-study default campaign (216 trials, 27,648 evaluations), fresh `MATCH` reproduction, real `SIGKILL` recovery, offline HTML browser, and 76 passing automated tests. [Open the included workbench](evidence/workbench/default-campaign/index.html) or inspect the [verification record](evidence/workbench/packaged-preflight.json) and [public 0.5.0 release](https://github.com/thepianistdirector/research-continuum/releases/tag/v0.5.0).
-- **0.6 (next milestone):** Extensibility without losing integrity — custom objectives/policies with source-digest binding, deterministic `campaign-diff` across verified bundles, and native Linux + macOS support.
-- **12-month north star (Waves 06–08+):** Advance directly along the autoresearch roadmap — exact training provenance, enforceable untrusted-code containment, and leak-free isolated holdouts, with zero paid GPUs, LLM APIs, or cloud workers in core. See [ROADMAP.md](ROADMAP.md) and [STATUS.md](STATUS.md).
+- **Shipped (`0.5.0`, verified):** Local numerical research workbench with 3 reviewed objectives, 4 policies, 9-study default campaign (216 trials, 27,648 evaluations), fresh `MATCH` reproduction, real `SIGKILL` recovery, offline HTML evidence browser, and 76+ automated tests. [Open the included workbench](evidence/workbench/default-campaign/index.html) or inspect the [verification record](evidence/workbench/packaged-preflight.json) and [public 0.5.0 release](https://github.com/thepianistdirector/research-continuum/releases/tag/v0.5.0).
+- **Q1 (`0.6` — Extensible & Portable Evidence Standard):** Drop in custom numerical/ML objectives and policies with SHA-256 source binding, compare verified bundles deterministically (`campaign-diff`), export checksummed CSV tables, and reproduce cleanly across native Linux and macOS.
+- **Q2 (`0.7` · Waves 06–08 — Hostile-Code Containment & Zero-Leakage Holdout Vaults):** Pin the upstream autoresearch provenance contract, enforce OS-level containment (stripped env, CPU/memory/FD `rlimits`, filesystem/network denials, process-tree kill), and seal confirmation seeds behind scoped, replay-proof evaluation leases.
+- **Q3 (`0.8` · Waves 09–14 — Auditable Training & Equal-Cost Agent Arena):** Run lawful local training baselines and pit human/classical baselines against autonomous hypothesis-and-patch agents at strictly equal total compute/retry cost, with immutable patch ledgers, automated ablations, and multiple-testing accounting.
+- **Q4 (`1.0` · Waves 15–27 — The Open Verifiable Science Network):** Extend one shared evidence-capsule standard to inference quality-vs-latency and leak-free retrieval/data selection, enable third-party independent reproduction receipts on separate hardware, and link findings into a cumulative, contradiction-preserving open evidence graph. See the full quarterly roadmap and what must be true in [ROADMAP.md](ROADMAP.md), and retained 0.1/0.5 verification evidence in [STATUS.md](STATUS.md).
 
 ## Quickstart: run a campaign
 

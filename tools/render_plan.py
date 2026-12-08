@@ -43,15 +43,22 @@ def generated_files(plan):
                     f'[Working goal]({delivery["goal"]}). {delivery["contractBoundary"]}\n\n']
     if plan.get('strategicDirection'):
         direction = plan['strategicDirection']
-        roadmap += ['## 12-month direction and near-term milestones\n\n',
-                    f'Owner-approved direction ({direction["decidedAt"]}; owner rules: `{", ".join(direction["ownerRuleIds"])}`):\n\n',
-                    f'- **12-month north star:** {direction["northStar12m"]}\n',
+        roadmap += ['## 12-month vision and quarterly roadmap\n\n',
+                    f'Owner-approved direction ({direction["decidedAt"]}; owner rules: `{", ".join(direction["ownerRuleIds"])}`):\n\n']
+        if direction.get('purpose'):
+            roadmap += [f'**Why this exists:** {direction["purpose"]}\n\n']
+        roadmap += [f'- **12-month north star:** {direction["northStar12m"]}\n',
                     f'- **First users and contributors:** {direction["firstUsers"]}\n',
                     f'- **Next release proof:** {direction["nextReleaseProof"]}\n',
-                    f'- **Out of scope for now:** {direction["outOfScope"]}\n\n',
-                    '| Milestone | Focus | Observable outcomes |\n| --- | --- | --- |\n']
+                    f'- **Out of scope for now:** {direction["outOfScope"]}\n\n']
+        if direction.get('whatMustBeTrue'):
+            roadmap += ['### What must be true to reach 1.0\n\n']
+            roadmap += [f'- {item}\n' for item in direction['whatMustBeTrue']]
+            roadmap += ['\n']
+        roadmap += ['### 12-month quarterly arc\n\n',
+                    '| Quarter | Milestone | What a user can do | Observable outcomes |\n| --- | --- | --- | --- |\n']
         for item in direction['nearTermMilestones']:
-            roadmap += [f'| **{item["id"]}** | {item["title"]} | {item["observableOutcomes"]} |\n']
+            roadmap += [f'| **{item["quarter"]}** | **{item["id"]}** — {item["title"]} | {item["userOutcome"]} | {item["observableOutcomes"]} |\n']
         roadmap += ['\n']
     roadmap += ['- ' + value + '\n' for value in plan['limits']]
     roadmap += ['\nRelease horizons express scope, not dates or approved hardware/spend. Later outcomes require '

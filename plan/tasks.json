@@ -4,7 +4,7 @@
   "contractVersion": "owner-numerical-0.1-2026-09-07",
   "stateAuthority": "tasks.json",
   "statusNarrative": "../STATUS.md",
-  "objective": "Advance directly along the autoresearch roadmap (Wave 06+: training provenance, untrusted code containment, and isolated holdouts) while delivering 0.6 extensibility and Linux/macOS portability on top of the verified 0.5 local research workbench, retaining the incomplete 0.1 gates and the 228-task scientific programme.",
+  "objective": "Build the open, zero-trust, self-verifying execution standard for human and autonomous ML/numerical research: advance from the verified 0.5 local workbench through 0.6 extensible Linux/macOS evidence capsules, Waves 06–08 hostile-code containment and zero-leakage holdout vaults, Waves 09–14 lawful training and equal-cost agent benchmarks, and Waves 15–27 multi-domain independent reproduction and open evidence graphs, while retaining all 228 historical contracts and open 0.1 gates.",
   "limits": [
     "No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.",
     "No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.",
@@ -11259,36 +11259,52 @@
   },
   "strategicDirection": {
     "decidedAt": "2026-12-08",
-    "northStar12m": "Advance directly along the autoresearch roadmap (Wave 06+): exact training provenance, enforceable untrusted-code containment, and leak-free isolated holdouts.",
-    "firstUsers": "Independent ML/numerical researchers and benchmark engineers who want reproducible campaigns with an auditable ledger.",
-    "nextReleaseProof": "0.6 — Extensibility without losing integrity: an external user adds a custom objective or policy, runs a bounded campaign, diffs bundles deterministically, and reproduces across Linux and macOS.",
+    "purpose": "Computational and ML research today runs on trust, cherry-picked tables, and vanished failed runs. Adaptive optimizers and autonomous research agents silently overfit holdouts, hide unequal retry/compute budgets, and emit claims that no outsider can replay. Research Continuum eliminates trust-me science by turning every experiment, ablation, training baseline, and agent-proposed patch into a tamper-evident portable evidence capsule that any independent researcher on Linux or macOS can verify, diff, and challenge in one command.",
+    "northStar12m": "Within 12 months, Research Continuum 1.0 is the open, zero-trust execution standard for human and autonomous ML/numerical research: OS-enforced hostile-code containment, cryptographically leased zero-leakage holdout vaults, equal-total-cost agent vs baseline training benchmarks, and third-party verified evidence capsules linked into a cumulative, contradiction-preserving open evidence graph.",
+    "firstUsers": "Independent ML/numerical researchers and benchmark engineers who want reproducible campaigns with a cryptographically auditable ledger and zero paid cloud lock-in.",
+    "nextReleaseProof": "0.6 (Q1) — Extensibility without losing integrity: an external researcher plugs in a custom objective or policy bound by source SHA-256, runs a bounded campaign, diffs verified bundles deterministically, and reproduces the capsule cleanly across Linux and macOS.",
     "outOfScope": "No paid GPUs, no LLM APIs, and no remote/cloud workers in core. Lightweight Python dependencies (e.g., numpy, pytest) are permitted in core when they add clarity and pass PR review.",
+    "whatMustBeTrue": [
+      "OS-level containment (Linux namespaces/seccomp/rlimits and macOS sandbox profiles/rlimits) passes an adversarial red-team escape suite before any third-party untrusted code is enabled.",
+      "Holdout and confirmation evaluation executes behind a separate-authority scoped lease vault that rejects early probing, lease replay, and metadata leakage under adaptive search.",
+      "One shared append-only SQLite ledger and portable evidence-capsule schema serves numerical optimization, lawful local training, inference quality-vs-latency, and leak-free retrieval studies without paid GPUs or cloud lock-in.",
+      "Independent external researchers replay published capsules on distinct hardware, emit signed verification receipts (MATCH, INCONCLUSIVE with explicit runtime deltas, or MISMATCH), and close the independent human/scientific review gate."
+    ],
     "ownerRuleIds": [
       "2026-12-08-research-continuum-rc-north-star-12m-d0c905",
       "2026-12-08-research-continuum-rc-first-users-bf0b8f",
       "2026-12-08-research-continuum-rc-next-release-proof-daa13c",
-      "2026-12-08-research-continuum-rc-out-of-scope-40d725"
+      "2026-12-08-research-continuum-rc-out-of-scope-40d725",
+      "2026-12-08-research-continuum-rc-ambition-12m-vision-7757f8"
     ],
     "nearTermMilestones": [
       {
+        "quarter": "Q1 (Months 1–3)",
         "id": "0.6",
-        "title": "Extensible & Portable Workbench",
-        "observableOutcomes": "Native Linux + macOS CLI and CI verification; deterministic `campaign-diff` between verified bundles; declarative custom objective/policy contract with source-digest binding and reproducible exports."
+        "title": "Extensible & Portable Evidence Standard",
+        "userOutcome": "Any researcher on Linux or macOS plugs in a custom objective or search policy, runs a bounded campaign, diffs two verified bundles deterministically, exports verified CSV/HTML reports, and shares a capsule anyone can replay.",
+        "observableOutcomes": "Native Linux + macOS CLI & CI (renameat2 + renamex_np); deterministic `campaign-diff`; declarative custom objective/policy adapter contract with source-SHA256 binding; multimodal & stratified benchmarks; checksummed CSV exports and bookmarkable offline workbench."
       },
       {
-        "id": "RC-W06",
-        "title": "Autoresearch Provenance Protocol",
-        "observableOutcomes": "Pinned upstream commit identity, redistribution/license audit, reconstructed operational contract, reviewed dependency graph, lawful training-input inventory, and hardware-comparable envelope."
+        "quarter": "Q2 (Months 4–6)",
+        "id": "0.7 (RC-W06–W08)",
+        "title": "Hostile-Code Containment & Zero-Leakage Holdout Vaults",
+        "userOutcome": "Researchers benchmark untrusted optimization policies and agent-proposed code locally inside an OS-enforced sandbox while holdout evaluation runs behind a leak-proof scoped lease vault, backed by a pinned autoresearch provenance protocol.",
+        "observableOutcomes": "Pinned Wave 06 autoresearch provenance & license/hardware contract; Wave 07 red-team containment suite proving CPU/memory/env/filesystem/network/process-tree denials; Wave 08 scoped confirmation lease engine rejecting early probing, replay, and extra-field leakage."
       },
       {
-        "id": "RC-W07",
-        "title": "Untrusted Execution Containment",
-        "observableOutcomes": "Documented hostile-code threat model, isolated subprocess/sandbox execution boundary, filesystem/credential/network egress denials, resource ceilings, and full process-tree cancellation tests."
+        "quarter": "Q3 (Months 7–9)",
+        "id": "0.8 (RC-W09–W14)",
+        "title": "Auditable Training & Equal-Cost Agent Arena",
+        "userOutcome": "Researchers pit human baselines, classical optimizers, and autonomous hypothesis/patch agents head-to-head on lawful local training studies at strictly equal total compute/retry cost, with every patch, crash, ablation, and null finding permanently retained.",
+        "observableOutcomes": "Lawful local/CPU-first training baseline adapter through shared coordinator/evaluator seams; immutable SHA-256 hypothesis & patch proposal ledger; equal-total-cost agent vs baseline arena with automated matched ablations, multiple-testing accounting, and contradiction-preserving reports."
       },
       {
-        "id": "RC-W08",
-        "title": "Holdout & Confirmation Isolation",
-        "observableOutcomes": "Separate evaluator execution identity, frozen partition identity before adaptive search, scoped confirmation query leases, bounded development feedback fields, and leakage quarantine tests."
+        "quarter": "Q4 (Months 10–12)",
+        "id": "1.0 (RC-W15–W27)",
+        "title": "Open Verifiable Science Network & Multi-Domain Standard",
+        "userOutcome": "Scientists publish numerical, training, inference, and retrieval claims as self-verifying Evidence Capsules; independent strangers replay them on separate hardware to emit verification receipts and link results into an open cumulative evidence graph.",
+        "observableOutcomes": "Inference quality-vs-latency and leak-free retrieval/data-selection adapters sharing one capsule schema; cross-study evidence graph CLI & contradiction queries; independent third-party reproduction authority and blind multi-domain evaluation; completed external human accessibility and qualified scientific review."
       }
     ]
   }
