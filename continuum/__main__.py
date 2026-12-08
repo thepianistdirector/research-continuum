@@ -15,14 +15,13 @@ from . import __version__
 from .study import DEFAULT_STUDY, OBJECTIVES, POLICIES, Study, builtin_study, load_study
 
 
-def write_new_json(path: str | Path, value: object) -> None:
+def write_new_text(path: str | Path, text: str) -> None:
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
     staging = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.staging")
     try:
         with staging.open("x", encoding="utf-8") as handle:
-            json.dump(value, handle, indent=2, sort_keys=True, allow_nan=False)
-            handle.write("\n")
+            handle.write(text)
             handle.flush()
             os.fsync(handle.fileno())
         # A hard link publishes a complete regular file and refuses a racing destination.
@@ -34,6 +33,10 @@ def write_new_json(path: str | Path, value: object) -> None:
             os.close(parent_fd)
     finally:
         staging.unlink(missing_ok=True)
+
+
+def write_new_json(path: str | Path, value: object) -> None:
+    write_new_text(path, json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def emit(value: object) -> None:
@@ -89,6 +92,11 @@ def parser() -> argparse.ArgumentParser:
     replay.add_argument("--bundle", required=True)
     replay.add_argument("--dir", required=True)
     replay.add_argument("--record", required=True)
+    diff = commands.add_parser("campaign-diff", help="Verify and deterministically compare two portable campaign bundles")
+    diff.add_argument("--base", required=True, help="Base verified campaign bundle directory")
+    diff.add_argument("--target", required=True, help="Target verified campaign bundle directory")
+    diff.add_argument("--format", choices=("json", "markdown"), default="json")
+    diff.add_argument("--out", help="New output file path; never overwrites an existing file")
     return p
 
 
@@ -143,6 +151,33 @@ def main(argv: list[str] | None = None) -> int:
                 write_new_json(args.record, proof)
                 emit(proof)
                 return 0 if proof["status"] == "MATCH" else 1
+            elif args.command == "campaign-diff":
+                from . import diff
+                out_path: Path | None = None
+                if args.out:
+                    # Check the literal path first: resolving a dangling symlink would otherwise
+                    # hide the existing link and create its target.
+                    if os.path.lexists(args.out):
+                        raise ValueError("Diff output path already exists; choose a new path")
+                    out_path = Path(args.out).resolve()
+                    base_path, target_path = Path(args.base).resolve(), Path(args.target).resolve()
+                    candidates = (out_path, *out_path.parents)
+                    for protected in (base_path, target_path):
+                        if any(p == protected or (p.exists() and protected.exists() and os.path.samefile(p, protected))
+                               for p in candidates):
+                            raise ValueError("Diff output must stay outside the accepted input bundles")
+                    if os.path.lexists(out_path):
+                        raise ValueError("Diff output path already exists; choose a new path")
+                record = diff.diff_campaigns(args.base, args.target)
+                if args.format == "markdown":
+                    rendered = diff.render_markdown(record)
+                    if out_path is not None:
+                        write_new_text(out_path, rendered)
+                    print(rendered, end="")
+                else:
+                    if out_path is not None:
+                        write_new_json(out_path, record)
+                    emit(record)
         elif args.command == "study":
             study = (builtin_study(args.objective or OBJECTIVES[0], args.baseline or "uniform_random",
                                    args.candidate or "coordinate_refinement")
