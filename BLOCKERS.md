@@ -4,7 +4,7 @@ Items requiring an explicit decision or action from the project owner (**Lucas S
 
 ## 2026-12-08 — Evaluator identity across releases (blocks custom adapters, RC-Q07)
 Task/PR: [#9](https://github.com/thepianistdirector/research-continuum/issues/9), [PR #20](https://github.com/thepianistdirector/research-continuum/pull/20) (closed)   Branch: `task/T6-custom-adapters` (kept)
-Blocked on: The built-in evaluator identity is the SHA-256 of the exact bytes of `continuum/numerical.py` and `continuum/study.py`. Any edit to those files, including adding custom adapters, means `main` no longer verifies existing 0.5.0 bundles; they verify only with the 0.5.0 release.
+Blocked on: Verification compares each bundle's stored evaluator digest with `_source_identity()`, the SHA-256 over each filename, NUL, file contents and NUL for `continuum/numerical.py` then `continuum/study.py`. Today `main` has the same two files as `v0.5.0`, so existing bundles verify. Any edit to those files, as PR #20 made to add custom adapters, changes that digest, and verification then rejects every existing bundle with `evaluator digest mismatch`.
 Options: (A) Keep the exact-source identity; every bundle names the release that verifies it, and 0.6 ships a "verify with release X" path. (B) Freeze the built-in evaluator files and put new evaluators (custom adapters) in separate, separately-hashed modules, so built-in identity stays stable across releases.   Recommendation: (B), written up as a one-page design note with a cross-family review before code.
 Evidence: Astra round-1 review on [PR #20](https://github.com/thepianistdirector/research-continuum/pull/20).
 
