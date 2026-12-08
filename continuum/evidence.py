@@ -446,10 +446,10 @@ def _records(snapshot, summary):
                 "dependencies": "Python standard library only; no external runtime resources"}}
 
 
-def compare_reproduction(original_snapshot, fresh_snapshot):
+def compare_reproduction(original_snapshot, fresh_snapshot, adapter=None):
     """Compare genuinely new execution; caller records the actual observer identity."""
-    validate_snapshot(original_snapshot, require_complete=True)
-    validate_snapshot(fresh_snapshot, require_complete=True)
+    validate_snapshot(original_snapshot, require_complete=True, adapter=adapter)
+    validate_snapshot(fresh_snapshot, require_complete=True, adapter=adapter)
     _require(original_snapshot["campaign_id"] != fresh_snapshot["campaign_id"], "reproduction requires a new campaign identity")
     source_digest = hashlib.sha256(canonical_bytes(original_snapshot)).hexdigest()
     bindings = [row for row in fresh_snapshot["source_records"]

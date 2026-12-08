@@ -68,13 +68,19 @@ class BoundedCustomPolicy(numerical._Policy):
         self._inner = inner
 
     def _next(self) -> numerical.Point:
-        proposed = self._inner.propose()
+        try:
+            proposed = self._inner.propose()
+        except Exception as exc:  # researcher code: any failure is a contract rejection
+            raise ValueError(f"custom policy propose() raised {type(exc).__name__}") from None
         if type(proposed) is not numerical.Point:
             raise ValueError("Custom policy must propose a continuum.numerical.Point")
         return numerical._valid_point(proposed, self._domain)
 
     def _accept(self, point: numerical.Point, value: float | None) -> None:
-        self._inner.observe(point, value)
+        try:
+            self._inner.observe(point, value)
+        except Exception as exc:  # researcher code: any failure is a contract rejection
+            raise ValueError(f"custom policy observe() raised {type(exc).__name__}") from None
 
 
 @dataclass(frozen=True, slots=True)

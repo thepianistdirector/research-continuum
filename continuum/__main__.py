@@ -73,6 +73,10 @@ def parser() -> argparse.ArgumentParser:
     reproduce.add_argument("--bundle", required=True)
     reproduce.add_argument("--db", required=True, help="New database, or an interrupted reproduction of this study")
     reproduce.add_argument("--record", required=True, help="New reproduction record JSON path")
+    for sub in (init, inspect, evaluate, export, verify, reproduce, *(commands.choices[n] for n in ("run", "resume"))):
+        sub.add_argument("--adapter", metavar="PATH",
+                         help="Local custom adapter module for a schema-3 study; it runs as trusted local code, "
+                              "so review it first. Never loaded implicitly from a bundle.")
     draft = commands.add_parser("campaign", help="Inspect or create an editable multi-study campaign draft")
     draft.add_argument("--out")
     for name in ("campaign-init", "campaign-run", "campaign-resume", "campaign-inspect", "campaign-export"):
@@ -111,6 +115,10 @@ def main(argv: list[str] | None = None) -> int:
     from . import store
     from .evidence import canonical_bytes, compare_reproduction, export_bundle, summarize, verify_bundle
     try:
+        adapter = None
+        if getattr(args, "adapter", None):
+            from .adapters import load_adapter
+            adapter = load_adapter(args.adapter)
         if args.command == "campaign" or args.command.startswith("campaign-"):
             from . import campaign
             if args.command == "campaign":
@@ -188,15 +196,15 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 emit(study.to_dict())
         elif args.command == "init":
-            snapshot = store.create(load_study(args.study), args.db)
+            snapshot = store.create(load_study(args.study), args.db, adapter=adapter)
             emit({"campaign_id": snapshot["campaign_id"], "study_digest": snapshot["study_digest"],
                   "reserved_evaluations": sum(a["capacity"] for a in snapshot["allocations"]),
                   "trial_count": len(snapshot["trial_specs"]), "status": "FROZEN"})
         elif args.command in ("run", "resume"):
-            snapshot = store.run(args.db, max_trials=args.pause_after)
-            emit(summarize(snapshot))
+            snapshot = store.run(args.db, max_trials=args.pause_after, adapter=adapter)
+            emit(summarize(snapshot, adapter=adapter))
         elif args.command == "inspect":
-            snapshot = store.inspect(args.db)
+            snapshot = store.inspect(args.db, adapter=adapter)
             if args.json:
                 emit(snapshot)
             else:
@@ -218,15 +226,15 @@ def main(argv: list[str] | None = None) -> int:
                         print(f"{trial['id']} | — | NOT STARTED | 0 | 0 | —")
                 print("Use --json for every point/value, source link and event.")
         elif args.command == "evaluate":
-            emit(summarize(store.inspect(args.db)))
+            emit(summarize(store.inspect(args.db, adapter=adapter), adapter=adapter))
         elif args.command == "export":
-            destination = export_bundle(store.inspect(args.db), Path(args.out))
+            destination = export_bundle(store.inspect(args.db, adapter=adapter), Path(args.out), adapter=adapter)
             print("Exported verified evidence bundle:", destination)
         elif args.command == "verify":
-            snapshot = verify_bundle(Path(args.bundle))
-            emit({"verified": True, "campaign_id": snapshot["campaign_id"], "summary": summarize(snapshot)})
+            snapshot = verify_bundle(Path(args.bundle), adapter=adapter)
+            emit({"verified": True, "campaign_id": snapshot["campaign_id"], "summary": summarize(snapshot, adapter=adapter)})
         elif args.command == "reproduce":
-            original = verify_bundle(Path(args.bundle))
+            original = verify_bundle(Path(args.bundle), adapter=adapter)
             record_path, database_path, bundle_path = (Path(p).resolve() for p in (args.record, args.db, args.bundle))
             if record_path == database_path:
                 raise ValueError("Reproduction record and database must have different paths")
@@ -242,8 +250,8 @@ def main(argv: list[str] | None = None) -> int:
             source_digest = hashlib.sha256(canonical_bytes(original)).hexdigest()
             source_id = "source-reproduction-" + original["campaign_id"]
             if Path(args.db).exists():
-                fresh = store.inspect(args.db)
-                resumed_terminal = summarize(fresh)["campaign_complete"]
+                fresh = store.inspect(args.db, adapter=adapter)
+                resumed_terminal = summarize(fresh, adapter=adapter)["campaign_complete"]
                 bindings = [r for r in fresh["source_records"] if r["id"] == source_id]
                 if len(bindings) != 1 or bindings[0]["locator"] != "sha256:" + source_digest:
                     raise ValueError("Existing database was not created for reproducing this exact bundle")
@@ -254,9 +262,10 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 store.create(Study.from_dict(original["study"]), args.db,
                              expected_evaluator=original["evaluator_digest"],
-                             reproduction_source={"campaign_id": original["campaign_id"], "evidence_digest": source_digest})
-            fresh = store.run(args.db)
-            record = compare_reproduction(original, fresh)
+                             reproduction_source={"campaign_id": original["campaign_id"], "evidence_digest": source_digest},
+                             adapter=adapter)
+            fresh = store.run(args.db, adapter=adapter)
+            record = compare_reproduction(original, fresh, adapter=adapter)
             record["publication_context"] = ("reconciled record for a completed, source-bound reproduction; no new execution claimed"
                                              if resumed_terminal else "record from this new or resumed source-bound execution")
             record["execution_created_at"] = fresh["created_at"]

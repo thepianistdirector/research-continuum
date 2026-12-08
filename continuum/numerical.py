@@ -155,7 +155,14 @@ class Evaluator:
         self.verify_identity()
         accepted = _valid_point(point, self._domain)
         self._objective_calls += 1
-        result = _finite_number(self._function(accepted), "objective")
+        if self._custom_spec is None:
+            raw = self._function(accepted)
+        else:
+            try:
+                raw = self._function(accepted)
+            except Exception as exc:  # researcher code: any failure is a contract rejection
+                raise ValueError(f"custom objective raised {type(exc).__name__}") from None
+        result = _finite_number(raw, "objective")
         if result < 0.0:
             raise ValueError("objective violated its nonnegative invariant")
         return result
@@ -279,7 +286,10 @@ def make_policy(name: str, study: Study, seed: int, adapter: object | None = Non
         adapter.verify_unchanged()
         from .adapters import BoundedCustomPolicy
         spec = adapter.policies[name]
-        inner = spec.factory(study.domain, study.evaluations_per_policy, seed, study.start, study.initial_step)
+        try:
+            inner = spec.factory(study.domain, study.evaluations_per_policy, seed, study.start, study.initial_step)
+        except Exception as exc:  # researcher code: any failure is a contract rejection
+            raise ValueError(f"custom policy factory raised {type(exc).__name__}") from None
         return BoundedCustomPolicy(study.domain, study.evaluations_per_policy, inner)
     raise ValueError("only reviewed built-in or declared custom policies for this schema version are supported")
 
