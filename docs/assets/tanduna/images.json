@@ -1,0 +1,6 @@
+[
+  {"file": "cover.png", "altText": "A sealed glass capsule holding a rising result curve, linked by light to smaller identical capsules around it.", "cover": true},
+  {"file": "ledger.png", "altText": "A row of glass tiles inside a fixed frame, with grey tiles for failed attempts kept in place among the teal ones."},
+  {"file": "replay.png", "altText": "A laptop and a desktop computer showing the same curve, joined by an amber thread through an opened glass capsule."},
+  {"file": "vault.png", "altText": "A sealed frosted safe behind a partition, while small abstract drones work inside a separate glass sandbox room."}
+]

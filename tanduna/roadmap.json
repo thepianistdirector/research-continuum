@@ -1,0 +1,92 @@
+{
+  "vision": "No result in computational research should have to be taken on trust. Research Continuum turns every experiment, ablation, training run and AI-agent-proposed change into a sealed, self-checking evidence capsule that any stranger on Linux or macOS can verify, rerun and challenge with one command. Every attempt is kept, including crashes and dead ends; every method gets exactly the same budget; final test data stays sealed until the end; and code nobody trusts runs inside an OS-enforced sandbox. Over five years the capsules link into an open, cumulative record of what held up and what did not, so researchers and autonomous agents stop repeating dead ends, reviewers check claims in minutes, and anyone can answer a claim with evidence instead of opinion.",
+  "horizons": [
+    {
+      "label": "5 years",
+      "summary": "No result in computational research has to be taken on trust. Checking a paper's main claim takes minutes on a laptop, and repeating someone else's study is cheap and routine. The shared record of reruns has become the field's memory: it keeps the failures and contradictions that papers leave out, so people and AI agents stop repeating dead ends and can see which findings held up across independent machines. Labs and funders use it to audit large automated research campaigns.",
+      "goals": [
+        "Checking the central claim of a published ML or numerical paper takes one command and minutes on an ordinary laptop.",
+        "An open, searchable evidence graph links results across studies, keeping failed and contradicting reruns next to the claims they test.",
+        "Large autonomous research campaigns are routinely audited by labs and funders from their sealed capsules, attempts and costs included.",
+        "Independent reproduction authorities on many kinds of hardware sign receipts for published capsules.",
+        "Anyone can challenge a claim by publishing a rerun capsule instead of an argument."
+      ]
+    },
+    {
+      "label": "3 years",
+      "summary": "Attaching a sealed, rerunnable result to an ML paper or benchmark entry is as normal as attaching the code. Reviewers, benchmark maintainers and editors check a central claim with one command instead of asking for code by email. AI research agents run inside Research Continuum by default, so every claim arrives with its full history of attempts, failures and compute. A public record of reruns, including negative ones, shows what has already been tried.",
+      "goals": [
+        "Major ML venues and benchmark leaderboards accept Research Continuum capsules as reproducibility evidence.",
+        "AI research agents run inside the sandbox by default, with every attempt, crash and compute cost on the ledger.",
+        "A public registry of rerun receipts, negative results included, is searchable before anyone starts a study.",
+        "Capsules cover training, inference quality-versus-latency and retrieval experiments with one shared format.",
+        "Hundreds of independent contributors maintain benchmarks, adapters and verifiers."
+      ]
+    },
+    {
+      "label": "12 months",
+      "summary": "Version 1.0 by November 2027: the open, zero-trust execution standard for human and autonomous ML and numerical research. You plug in your own code, run what you do not trust inside an OS-enforced sandbox, keep final test data sealed, pit an AI research agent against a baseline under exactly equal total cost, and hand the result to a stranger on other hardware who reruns it and signs a receipt.",
+      "goals": [
+        "0.6 (Feb): plug in your own objective or search strategy and get a sealed result tied to that exact file, rerunnable on Linux and macOS.",
+        "0.7 (May): run untrusted code, such as an AI agent's patch, in an OS-enforced sandbox that passes an adversarial escape suite.",
+        "0.7 (May): final test data sits in a sealed vault that a self-tuning method cannot read until the end.",
+        "0.8 (Aug): small ML training runs on an ordinary computer, agent versus baseline with equal total compute and retries.",
+        "1.0 (Nov): strangers on different hardware rerun a published capsule and sign a receipt saying whether it matched.",
+        "1.0 (Nov): results from many studies link into a cross-study evidence graph that keeps contradictions visible."
+      ]
+    }
+  ],
+  "quarters": [
+    {
+      "label": "Q1 · Dec 2026–Feb 2027",
+      "status": "now",
+      "theme": "Bring your own code without losing integrity: release 0.6",
+      "summary": "Six two-week waves: 55 new quests plus 3 published earlier. First we prove that results made with 0.5 still verify and make the tool friendly to newcomers. Then a researcher's own function and search strategy load safely, are bound to their exact file in the evidence, and compete with the built-ins under the same budget. Harder benchmarks and readable comparisons follow, and the quarter ends with 0.6: pip-installable, verified end to end, and proven to rerun from Linux on macOS.",
+      "goals": [
+        "Results sealed with version 0.5 are guaranteed by a test to keep verifying as the tool changes.",
+        "A researcher's own objective file is loaded, checked, fingerprinted and bound to the sealed result.",
+        "A researcher's own search strategy competes with the built-ins under exactly the same budget.",
+        "Harder benchmarks (Rastrigin, Himmelblau, Ackley) and stronger baselines raise the bar for any claimed win.",
+        "Comparisons, one-screen summaries and verification failures read as plain pages and sentences.",
+        "0.6 installs with pip and CI proves a Linux-made bundle reruns on macOS on every release."
+      ]
+    },
+    {
+      "label": "Q2 · Mar–May 2027",
+      "status": "next",
+      "theme": "Run code you do not trust, keep test data sealed: release 0.7",
+      "summary": "You can run a stranger's strategy or a patch proposed by an AI coding agent on your own machine inside a locked-down sandbox that blocks the network, limits memory and time, and cannot touch your files. Final test data moves into a sealed vault, so a method that tunes itself cannot peek. Today the tool refuses to run untrusted code at all.",
+      "goals": [
+        "Linux (namespaces, seccomp, rlimits) and macOS (sandbox profiles, rlimits) containment for untrusted code.",
+        "An adversarial escape suite must pass before third-party code execution is switched on.",
+        "A holdout vault releases final test data only once, under a separate authority, at the end of a campaign.",
+        "The pinned autoresearch baseline contract and provenance are documented and checked.",
+        "Every sandbox kill, timeout and escape attempt is kept on the ledger as a first-class record."
+      ]
+    },
+    {
+      "label": "Q3 · Jun–Aug 2027",
+      "status": "later",
+      "theme": "Fair agent-versus-human training benchmarks: release 0.8",
+      "summary": "You can run small machine-learning training experiments on an ordinary computer and pit an automated research agent against a human-designed baseline with exactly the same total compute and retries. Every attempt the agent made is kept, including crashes and ideas that did not work, so a win cannot be manufactured by hidden retries.",
+      "goals": [
+        "Small CPU-friendly training runs are sealed with exact data, code and environment provenance.",
+        "Agent and baseline get equal total cost: compute time, retries and evaluations are all accounted.",
+        "Every agent attempt, crash and abandoned idea stays in the capsule and in the comparison.",
+        "Paired uncertainty on training metrics decides wins, ties and INCONCLUSIVE results honestly."
+      ]
+    },
+    {
+      "label": "Q4 · Sep–Nov 2027",
+      "status": "later",
+      "theme": "Strangers vouch for your result: release 1.0",
+      "summary": "A stranger on different hardware can rerun your published capsule and sign a receipt saying whether it matched. Results from many studies link together so a finding and the evidence against it stay side by side. The same capsule format covers speed-versus-quality tests of trained models and fair tests of search over documents.",
+      "goals": [
+        "Independent rerun receipts are signed by third parties on different hardware and attached to capsules.",
+        "A cross-study evidence graph links findings, reruns and contradictions with queryable CLI tools.",
+        "Inference quality-versus-latency and leak-free retrieval adapters share the one capsule schema.",
+        "External accessibility and scientific reviews of 1.0 are completed and published with the release."
+      ]
+    }
+  ]
+}

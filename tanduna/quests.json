@@ -34,7 +34,10 @@
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/3",
       "quarter": "Q1",
       "ladders_to": "Expands the 0.6 multimodal benchmark suite so researchers can falsify optimizers beyond unimodal surfaces.",
-      "status": "open"
+      "status": "open",
+      "superseded_by": [
+        "RC-Q33"
+      ]
     },
     {
       "id": "RC-Q02",
@@ -64,7 +67,10 @@
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/4",
       "quarter": "Q1",
       "ladders_to": "Adds stratified space-filling baselines to 0.6 so equal-budget optimizer claims survive stronger controls.",
-      "status": "open"
+      "status": "open",
+      "superseded_by": [
+        "RC-Q35"
+      ]
     },
     {
       "id": "RC-Q03",
@@ -214,7 +220,25 @@
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/9",
       "quarter": "Q1",
       "ladders_to": "Proves 0.6 extensibility without losing integrity: external objectives and policies execute under strict SHA-256 source binding.",
-      "status": "open"
+      "status": "open",
+      "superseded_by": [
+        "RC-Q13",
+        "RC-Q16",
+        "RC-Q19",
+        "RC-Q20",
+        "RC-Q21",
+        "RC-Q22",
+        "RC-Q23",
+        "RC-Q24",
+        "RC-Q25",
+        "RC-Q26",
+        "RC-Q27",
+        "RC-Q28",
+        "RC-Q29",
+        "RC-Q30",
+        "RC-Q31",
+        "RC-Q32"
+      ]
     },
     {
       "id": "RC-Q08",
