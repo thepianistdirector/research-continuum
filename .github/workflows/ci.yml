@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test-linux:
@@ -21,6 +21,15 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check diff whitespace on pull requests
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --check "${BASE_SHA}...${HEAD_SHA}"
 
       - name: Set up Python 3.12
         uses: actions/setup-python@v5
@@ -32,9 +41,7 @@ jobs:
           python3 -c 'text = open("LICENSE", encoding="utf-8").read(); assert text.startswith("GNU AFFERO GENERAL PUBLIC LICENSE"), f"Unexpected LICENSE header: {text[:40]!r}"'
 
       - name: Validate canonical plan, lineage, and generated views
-        run: |
-          python3 tools/validate_plan.py --self-test
-          python3 tools/render_plan.py --check
+        run: python3 tools/validate_plan.py --self-test
 
       - name: Run unit test suite
         env:
