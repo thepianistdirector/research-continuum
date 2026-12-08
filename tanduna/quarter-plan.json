@@ -1,0 +1,467 @@
+{
+  "schemaVersion": 1,
+  "quarter": "Q1 · Dec 2026–Feb 2027",
+  "note": "Six-wave grouping for the Q1 quarter. Quests marked \"source\": \"quarter-plan\" are published in the quarter plan (poll prp_81cd48c5f748331b9bb69b3c537b9115). Quests marked \"source\": \"wave-1-plan\" are already published in the earlier wave-1 plan (tpub_efcbd45e8760a385d3a27e8c002a0312) and are not duplicated; apply this grouping with Tanduna re-plan when it ships.",
+  "waves": [
+    {
+      "name": "Wave 1 · Dec 8–21: Old results stay checkable",
+      "dates": "8–21 Dec 2026",
+      "doneWhen": "Results made with version 0.5 have a tested guarantee, the evaluator identity is visible, and newcomers have the tools to contribute.",
+      "questIds": [
+        "RC-Q03",
+        "RC-Q04",
+        "RC-Q13",
+        "RC-Q14",
+        "RC-Q15",
+        "RC-Q18",
+        "RC-Q49",
+        "RC-Q50",
+        "RC-Q51",
+        "RC-Q52",
+        "RC-Q53",
+        "RC-Q54"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q03",
+          "title": "[RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts",
+          "tandunaTaskId": "tsk_be19e0052875e8bb1cd1f8500fe65307",
+          "source": "wave-1-plan"
+        },
+        {
+          "id": "RC-Q04",
+          "title": "[RC-Q04] Persist search and filter state in offline HTML workbench URL hash",
+          "tandunaTaskId": "tsk_8e60ad1e6b800cc214827a8eb233b039",
+          "source": "wave-1-plan"
+        },
+        {
+          "id": "RC-Q13",
+          "title": "[RC-Q13] Write the design note for keeping old evidence verifiable",
+          "tandunaTaskId": "tsk_0932f74b87656625a31871ae7e363b43",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q14",
+          "title": "[RC-Q14] Add a test that an evidence bundle from version 0.5.0 still verifies",
+          "tandunaTaskId": "tsk_6dcb4ad1a377fcc459ed17adf6ca1c3e",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q15",
+          "title": "[RC-Q15] Add a command that prints the evaluator identity and the files it covers",
+          "tandunaTaskId": "tsk_58592f53a58369ab407013f92b6cb4e1",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q18",
+          "title": "[RC-Q18] Add one local command that runs every required check",
+          "tandunaTaskId": "tsk_f2662cf7c55c89ec21cb3e090f8721e4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q49",
+          "title": "[RC-Q49] Add issue and pull request templates for quests",
+          "tandunaTaskId": "tsk_6ca6001d51e8e01c106f325106d12d5a",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q50",
+          "title": "[RC-Q50] Add a doctor command that checks whether a machine can run the tool",
+          "tandunaTaskId": "tsk_a869654d6572692591a754b66345bfda",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q51",
+          "title": "[RC-Q51] Test that every command has help text and is documented",
+          "tandunaTaskId": "tsk_890f27a1b573ee62f87d5102f808d489",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q52",
+          "title": "[RC-Q52] Document and test every exit code",
+          "tandunaTaskId": "tsk_aede6ddbbac2674dce6eb0e6c42642e3",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q53",
+          "title": "[RC-Q53] Show progress while a campaign runs",
+          "tandunaTaskId": "tsk_168b31cbbf117c815ba8722ec291fd9b",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q54",
+          "title": "[RC-Q54] Write a first-contribution walkthrough",
+          "tandunaTaskId": "tsk_ad05c80e6e47c8ad9462dc50918d89b5",
+          "source": "quarter-plan"
+        }
+      ]
+    },
+    {
+      "name": "Wave 2 · Dec 22–Jan 4: A safe base for your own code",
+      "dates": "22 Dec 2026 – 4 Jan 2027",
+      "doneWhen": "Changing the tool no longer breaks older results, and a researcher's file can be loaded and checked safely.",
+      "questIds": [
+        "RC-Q08",
+        "RC-Q16",
+        "RC-Q17",
+        "RC-Q19",
+        "RC-Q20",
+        "RC-Q55",
+        "RC-Q56",
+        "RC-Q57",
+        "RC-Q58"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q08",
+          "title": "[RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06)",
+          "tandunaTaskId": "tsk_f7f336cb1631f11716a3e7bf77daeb76",
+          "source": "wave-1-plan"
+        },
+        {
+          "id": "RC-Q16",
+          "title": "[RC-Q16] Implement the evaluator identity scheme chosen in decision 004",
+          "tandunaTaskId": "tsk_f6fd3b6efd7b45d5f9bfa9d243f1a913",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q17",
+          "title": "[RC-Q17] Record each release's evaluator identity and check it against release evidence",
+          "tandunaTaskId": "tsk_0ccc7a66279f710ee8ad8b45987a0a47",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q19",
+          "title": "[RC-Q19] Load a researcher's adapter file safely and hash it",
+          "tandunaTaskId": "tsk_2f0a76ebac9e0804fe03e77a47db19fd",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q20",
+          "title": "[RC-Q20] Check a custom objective with the same controls as the built-ins",
+          "tandunaTaskId": "tsk_b4111129900b4a96a209a3a61acfa6e3",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q55",
+          "title": "[RC-Q55] Test that any single corrupted byte in a sealed result is caught",
+          "tandunaTaskId": "tsk_1a7041565f9ee797aad5e946c49644a4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q56",
+          "title": "[RC-Q56] Verify a whole folder of sealed results in one command",
+          "tandunaTaskId": "tsk_b1bc96f1b6f51671a91dd3e181f69386",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q57",
+          "title": "[RC-Q57] Preview a campaign's total cost before freezing it",
+          "tandunaTaskId": "tsk_b8c51ad3f904c36197f9c7108ac446ff",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q58",
+          "title": "[RC-Q58] Add a security policy with a private way to report problems",
+          "tandunaTaskId": "tsk_66621914f307a2b9a2fed1a6add9de48",
+          "source": "quarter-plan"
+        }
+      ]
+    },
+    {
+      "name": "Wave 3 · Jan 5–18: Bring your own function",
+      "dates": "5–18 Jan 2027",
+      "doneWhen": "A researcher can plug in their own function and get a sealed, rerunnable result tied to that exact file.",
+      "questIds": [
+        "RC-Q21",
+        "RC-Q22",
+        "RC-Q23",
+        "RC-Q24",
+        "RC-Q25",
+        "RC-Q60",
+        "RC-Q61",
+        "RC-Q63"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q21",
+          "title": "[RC-Q21] Bind the adapter file into the evaluator identity and the ledger",
+          "tandunaTaskId": "tsk_1b98f6af880c314bf12d7b05bd3a8ac9",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q22",
+          "title": "[RC-Q22] Add --adapter to every command that touches a campaign",
+          "tandunaTaskId": "tsk_cb5760186dd779ca1662690b570369df",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q23",
+          "title": "[RC-Q23] Keep researcher-code failures as readable failed attempts",
+          "tandunaTaskId": "tsk_0923a3d7ff0a0e9242106d4703361f4e",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q24",
+          "title": "[RC-Q24] Write the custom objective tutorial with a working example",
+          "tandunaTaskId": "tsk_a764cca5ba8f0781881e7e6df7a24b99",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q25",
+          "title": "[RC-Q25] Prove the full custom-objective journey end to end",
+          "tandunaTaskId": "tsk_ef25846dad28e4d75e46ba4c39c17c5a",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q60",
+          "title": "[RC-Q60] Show the researcher's file name and fingerprint in reports",
+          "tandunaTaskId": "tsk_70dd9ad961b697192ecf4e7a29f617a4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q61",
+          "title": "[RC-Q61] Explain clearly that a researcher's code is not sandboxed yet",
+          "tandunaTaskId": "tsk_ac5a7aec50d1c60224173f79ccc6a70b",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q63",
+          "title": "[RC-Q63] Show failed attempts per strategy in reports",
+          "tandunaTaskId": "tsk_b9ca272b5e0deabdd90f550320d3cc84",
+          "source": "quarter-plan"
+        }
+      ]
+    },
+    {
+      "name": "Wave 4 · Jan 19–Feb 1: Bring your own search strategy",
+      "dates": "19 Jan – 1 Feb 2027",
+      "doneWhen": "A researcher can test their own search strategy against the built-ins under the same budget, alone or in groups of experiments.",
+      "questIds": [
+        "RC-Q59",
+        "RC-Q26",
+        "RC-Q27",
+        "RC-Q28",
+        "RC-Q29",
+        "RC-Q30",
+        "RC-Q31",
+        "RC-Q32",
+        "RC-Q62"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q59",
+          "title": "[RC-Q59] Check a researcher's file without starting a campaign",
+          "tandunaTaskId": "tsk_36a348f3975a0a68b3f55625dcbd847f",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q26",
+          "title": "[RC-Q26] Run a researcher's own search strategy under a fixed budget",
+          "tandunaTaskId": "tsk_c802b16914f4274917ea9adae98771f0",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q27",
+          "title": "[RC-Q27] Refuse a study that names a strategy the adapter does not define",
+          "tandunaTaskId": "tsk_79b2cc0ed94d7915593a6211c3dda29e",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q28",
+          "title": "[RC-Q28] Explain clearly when a custom strategy does not replay the same way",
+          "tandunaTaskId": "tsk_0475c050bf02c6d66a4cf9d19f5fc26b",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q29",
+          "title": "[RC-Q29] Let a custom strategy declare itself random for honest uncertainty",
+          "tandunaTaskId": "tsk_a69b2c305489e368a7177f9b36666b72",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q30",
+          "title": "[RC-Q30] Add an example search strategy to the tutorial",
+          "tandunaTaskId": "tsk_dc425047a518267edc5245bd3b3d59af",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q31",
+          "title": "[RC-Q31] Allow custom adapters in multi-study campaigns",
+          "tandunaTaskId": "tsk_9ec5cd8dd2c5eeee29bdb0e1f4493910",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q32",
+          "title": "[RC-Q32] Show adapter changes in campaign-diff",
+          "tandunaTaskId": "tsk_ddc07afe7b955295eef9a1cc5c9ae669",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q62",
+          "title": "[RC-Q62] Add an example random-restart strategy that declares itself random",
+          "tandunaTaskId": "tsk_5c5b97fc6d2a59031415299864924456",
+          "source": "quarter-plan"
+        }
+      ]
+    },
+    {
+      "name": "Wave 5 · Feb 2–15: Harder tests and readable results",
+      "dates": "2–15 Feb 2027",
+      "doneWhen": "Benchmarks are harder to game, and anyone can compare, summarise and understand results without reading raw files.",
+      "questIds": [
+        "RC-Q33",
+        "RC-Q34",
+        "RC-Q35",
+        "RC-Q36",
+        "RC-Q37",
+        "RC-Q38",
+        "RC-Q39",
+        "RC-Q40",
+        "RC-Q41",
+        "RC-Q64"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q33",
+          "title": "[RC-Q33] Add the Himmelblau benchmark, a surface with four minima",
+          "tandunaTaskId": "tsk_92fd12b9d14168084a7b964c6f7be14e",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q34",
+          "title": "[RC-Q34] Add the Rastrigin benchmark with many local minima",
+          "tandunaTaskId": "tsk_d728246e8dc0f0bea5b2297d248ba27f",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q35",
+          "title": "[RC-Q35] Add a Latin hypercube baseline strategy",
+          "tandunaTaskId": "tsk_d0dc496e57305af2d9ecad9efbfa84e2",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q36",
+          "title": "[RC-Q36] Add a low-discrepancy (Halton) baseline strategy",
+          "tandunaTaskId": "tsk_d961d53ef11919a85fdc0dfecb736cc0",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q37",
+          "title": "[RC-Q37] Refresh the default campaign with the harder benchmarks",
+          "tandunaTaskId": "tsk_5d906d9a26e5e327e541b55e158d6915",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q38",
+          "title": "[RC-Q38] Publish a benchmark catalogue generated from the code",
+          "tandunaTaskId": "tsk_587ddf8021ccf19bf6752606423419aa",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q39",
+          "title": "[RC-Q39] Render campaign comparisons as an offline HTML page",
+          "tandunaTaskId": "tsk_5ccd6528249155afbf4ce8c2656e9cd8",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q40",
+          "title": "[RC-Q40] Add a one-screen summary of any verified bundle",
+          "tandunaTaskId": "tsk_1ef3b4f50fac0af00dc3997fdf8303c4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q41",
+          "title": "[RC-Q41] Explain verification failures in plain language",
+          "tandunaTaskId": "tsk_976f78cd0bbf9ab5831ffa97b33c38ff",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q64",
+          "title": "[RC-Q64] Add the Ackley benchmark, a nearly flat surface with one deep hole",
+          "tandunaTaskId": "tsk_e65917b233e322049e33b49b75e053f7",
+          "source": "quarter-plan"
+        }
+      ]
+    },
+    {
+      "name": "Wave 6 · Feb 16–Mar 1: Release 0.6",
+      "dates": "16 Feb – 1 Mar 2027",
+      "doneWhen": "Version 0.6 is ready to tag: installable with pip, checked end to end, and proven to rerun from Linux on macOS.",
+      "questIds": [
+        "RC-Q42",
+        "RC-Q43",
+        "RC-Q44",
+        "RC-Q45",
+        "RC-Q46",
+        "RC-Q47",
+        "RC-Q48",
+        "RC-Q65",
+        "RC-Q66",
+        "RC-Q67"
+      ],
+      "quests": [
+        {
+          "id": "RC-Q42",
+          "title": "[RC-Q42] Publish JSON schemas for evidence, summary and manifest files",
+          "tandunaTaskId": "tsk_00a8a63c3fa8c2177ffb0a54389b2c96",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q43",
+          "title": "[RC-Q43] Add automated accessibility checks to the offline reports",
+          "tandunaTaskId": "tsk_cb615dfb49bcddf569f79c0de6fcb9a0",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q44",
+          "title": "[RC-Q44] Make the tool installable with pip",
+          "tandunaTaskId": "tsk_5b1bb4c6b5e2dc7ae03734c9e02be68c",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q45",
+          "title": "[RC-Q45] Prove in CI that a Linux bundle replays on macOS",
+          "tandunaTaskId": "tsk_24a91d1a58cf1943d26bf816353c96bb",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q46",
+          "title": "[RC-Q46] Extend the release verifier for version 0.6",
+          "tandunaTaskId": "tsk_85a45bfcf1cad70dba00b170c7af3657",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q47",
+          "title": "[RC-Q47] Draft the 0.6 release notes and checklist",
+          "tandunaTaskId": "tsk_5b16146bdc65eaf559c10948bdcc51ec",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q48",
+          "title": "[RC-Q48] Write a five-minute quickstart for new researchers",
+          "tandunaTaskId": "tsk_59179538832b3560bec9575c053fb0e4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q65",
+          "title": "[RC-Q65] Rehearse the 0.6 release build without publishing",
+          "tandunaTaskId": "tsk_2df4eae9b5acd11cfcfa5aad9c050ba4",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q66",
+          "title": "[RC-Q66] Write the upgrade guide from 0.5 to 0.6",
+          "tandunaTaskId": "tsk_cd93bc60f36feceffff4b1ec88bfd5ea",
+          "source": "quarter-plan"
+        },
+        {
+          "id": "RC-Q67",
+          "title": "[RC-Q67] Start a changelog covering every release",
+          "tandunaTaskId": "tsk_6426b40619c003baa43e5d9daa058eda",
+          "source": "quarter-plan"
+        }
+      ]
+    }
+  ]
+}

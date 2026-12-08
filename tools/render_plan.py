@@ -20,6 +20,31 @@ def joined(values):
     return ', '.join(values) or 'none'
 
 
+def plain_roadmap(direction):
+    """Render the plain-language roadmap and the published quarter plan, if present."""
+    plain = direction.get('plainRoadmap')
+    if not plain:
+        return []
+    out = ['## Roadmap in plain words\n\n', '### Next 3 months\n\n']
+    for month in plain['next3Months']:
+        out += [f'**{month["month"]}** ({"; ".join(month["waves"])}). {month["text"]}\n\n']
+    out += ['### Next 12 months\n\n']
+    for quarter in plain['twelveMonths']:
+        out += [f'**{quarter["quarter"]}.** {quarter["text"]}\n\n']
+    out += ['### In 3 years\n\n', plain['threeYears'] + '\n\n',
+            '### In 5 years\n\n', plain['fiveYears'] + '\n\n']
+    quarter_plan = direction.get('quarterPlan')
+    if quarter_plan:
+        out += ['## Next 3 months: waves and quests\n\n', quarter_plan['note'] + '\n\n']
+        for wave in quarter_plan['waves']:
+            out += [f'### {wave["name"]} ({wave["dates"]})\n\n', f'Done when: {wave["doneWhen"]}\n\n',
+                    '| Quest | Size | Depends on | Tanduna task |\n| --- | --- | --- | --- |\n']
+            for quest in wave['quests']:
+                out += [f'| {quest["title"]} | {quest["size"]} | {joined(quest["dependsOn"])} | `{quest["tandunaTaskId"]}` |\n']
+            out += ['\n']
+    return out
+
+
 def generated_files(plan):
     tasks = plan['tasks']
     by_id = {task['id']: task for task in tasks}
@@ -36,7 +61,9 @@ def generated_files(plan):
         'remain unchanged in [immutable lineage](plan/lineage/manifest.json). '
         'New outcomes do not retroactively complete the original contracts.\n\n'
     )
-    roadmap = ['# Research Continuum roadmap\n\n', preface, '## Objective and limits\n\n', plan['objective'] + '\n\n']
+    roadmap = ['# Research Continuum roadmap\n\n', preface]
+    roadmap += plain_roadmap(plan.get('strategicDirection') or {})
+    roadmap += ['## Objective and limits\n\n', plan['objective'] + '\n\n']
     if plan.get('activeDelivery'):
         delivery = plan['activeDelivery']
         roadmap += [f'Active delivery: **{delivery["version"]} — {delivery["status"]}**. {delivery["scope"]} '

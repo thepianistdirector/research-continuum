@@ -2,17 +2,24 @@
 
 Items requiring an explicit decision or action from the project owner (**Lucas Santana**). Newest first.
 
-## 2026-12-08 — Evaluator identity across releases (blocks custom adapters, RC-Q07)
+## 2026-12-08 — Unpublished draft tasks and stale polls on Tanduna
+Task/PR: Tanduna project `research-continuum`   Branch: `main`
+Blocked on: Building the quarter plan left unpublished leftovers on Tanduna: earlier drafts frozen in plan submissions whose review requested changes or that went stale (polls `prp_c0db631bb06bb7ee5320e1ac76eb68d6`, `prp_fbbcba38ffb165cabf030e9487d46edc`, `prp_832e0596afbd9a697d3fd9171d195469`, `prp_7b6ae3b909c2c4e65e8438af868367b2`). Submitted tasks cannot be edited or deleted with the director's tools, so they stay as unpublished drafts that contributors do not see. The published work is the quarter plan `tpub_377d2ed9ab16ea4cf2493bde082d212e` (55 quests) and the wave-1 plan `tpub_efcbd45e8760a385d3a27e8c002a0312` (3 quests).
+Options: Decline the stale polls and archive the unpublished drafts in the Tanduna web UI / Leave them (invisible to contributors).   Recommendation: decline the four stale polls so the proposals list shows only live decisions.
+Evidence: `tanduna.task_plans.list_published` for `research-continuum`; [tanduna/quarter-plan.json](tanduna/quarter-plan.json).
+
+## 2026-12-08 — Evaluator identity across releases (blocks custom adapters, now RC-Q13 → RC-Q16)
 Task/PR: [#9](https://github.com/thepianistdirector/research-continuum/issues/9), [PR #20](https://github.com/thepianistdirector/research-continuum/pull/20) (closed)   Branch: `task/T6-custom-adapters` (kept)
 Blocked on: Verification compares each bundle's stored evaluator digest with `_source_identity()`, the SHA-256 over each filename, NUL, file contents and NUL for `continuum/numerical.py` then `continuum/study.py`. Today `main` has the same two files as `v0.5.0`, so existing bundles verify. Any edit to those files, as PR #20 made to add custom adapters, changes that digest, and verification then rejects every existing bundle with `evaluator digest mismatch`.
 Options: (A) Keep the exact-source identity; every bundle names the release that verifies it, and 0.6 ships a "verify with release X" path. (B) Freeze the built-in evaluator files and put new evaluators (custom adapters) in separate, separately-hashed modules, so built-in identity stays stable across releases.   Recommendation: (B), written up as a one-page design note with a cross-family review before code.
 Evidence: Astra round-1 review on [PR #20](https://github.com/thepianistdirector/research-continuum/pull/20).
+Update 2026-12-08: the decision is now a published quest. RC-Q13 writes `docs/decisions/004-evaluator-identity.md` with `Status: Proposed`; a maintainer accepts it by changing the line to `Status: Accepted`, which unblocks RC-Q16 and every adapter and new-benchmark quest after it (see [ROADMAP.md](ROADMAP.md#next-3-months-waves-and-quests)).
 
-## 2026-12-08 — Tanduna task completeness (repository connection and model policy)
-Task/PR: [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1)   Branch: `main`
-Blocked on: The [Tanduna page](https://tanduna.com/projects/research-continuum) now carries the 12-month vision and Q1–Q4 roadmap (story sections and links) and the 10 open quests from [tanduna/quests.json](tanduna/quests.json) as tasks (RC-Q01–Q04, RC-Q07–Q12) with acceptance criteria, scope paths, commands, deliverable, verification and acceptance workflow. All 10 tasks have an overall requirements status of INCOMPLETE because two owner-side settings are missing: (1) no GitHub repository is connected (`repositories.candidates`: "No repository choice is available. Open /app/projects/new to authorize GitHub and choose a repository"), and (2) no allowed/recommended contributor models are set.
-Options: Authorize GitHub for the project in the Tanduna web UI, then let the director link the repository to each task / Decide which models and minimum effort public contributors may use (or leave it open).   Recommendation: Connect the repository first; leave models open to any capable model at high effort unless you want to restrict them.
-Evidence: Tanduna task IDs are listed in the final report on [Tracking Issue #1](https://github.com/thepianistdirector/research-continuum/issues/1).
+## 2026-12-08 — Contributor model policy on Tanduna tasks
+Task/PR: every published Research Continuum task on [Tanduna](https://tanduna.com/projects/research-continuum)   Branch: `main`
+Blocked on: The repository is connected and the quarter's tasks are published. Each task allows Claude Opus 5.5, GPT-6.2 Astra or Gemini 4 Neon at high effort (recommended Opus, fallback Astra), set by the project director as a default. The owner has not confirmed this policy for public contributors.
+Options: Keep the three models at high effort / Open tasks to any capable model at high effort / Another list.   Recommendation: keep it for the first quarter and revisit after the first external pull requests.
+Evidence: the task requirements on Tanduna; [ROADMAP.md](ROADMAP.md#next-3-months-waves-and-quests).
 
 ## 2026-09-08 — Independent human accessibility & qualified scientific review (0.1 / 0.5 gates)
 Task/PR: `RC-W05-T07` in [plan/tasks.json](plan/tasks.json)   Branch: `main`
