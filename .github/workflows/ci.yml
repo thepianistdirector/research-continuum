@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-linux:
+    name: Plan, lineage, and unit tests (Linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify LICENSE header starts without leading whitespace
+        run: |
+          python3 -c 'text = open("LICENSE", encoding="utf-8").read(); assert text.startswith("GNU AFFERO GENERAL PUBLIC LICENSE"), f"Unexpected LICENSE header: {text[:40]!r}"'
+
+      - name: Validate canonical plan, lineage, and generated views
+        run: |
+          python3 tools/validate_plan.py --self-test
+          python3 tools/render_plan.py --check
+
+      - name: Run unit test suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python3 -m unittest discover -s tests -v
