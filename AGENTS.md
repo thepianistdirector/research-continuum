@@ -1,0 +1,49 @@
+# AGENTS.md — Research Continuum
+
+Operating guide for coding agents and human contributors working on `research-continuum`.
+
+## Mission and owner decisions (2026-12-08)
+
+Owner: **Lucas Santana** (`thepianistdirector`).
+
+- **12-month north star:** Advance directly along the autoresearch roadmap (Wave 06+): training provenance, untrusted code containment, and isolated holdouts (`owner: 2026-12-08-research-continuum-rc-north-star-12m-d0c905`).
+- **First users and contributors:** Independent ML/numerical researchers and benchmark engineers who want reproducible runs with an auditable ledger (`owner: 2026-12-08-research-continuum-rc-first-users-bf0b8f`).
+- **Next release (0.6) proof:** Extensibility without losing integrity — an external researcher adds a custom objective or policy, runs a bounded campaign, diffs bundles deterministically, and reproduces across Linux and macOS (`owner: 2026-12-08-research-continuum-rc-next-release-proof-daa13c`).
+- **Out of scope for now:** No paid GPUs, no LLM APIs, and no cloud/remote workers in core. Lightweight Python dependencies (e.g., `numpy`, `pytest`) are permitted in core when they add clarity and pass normal PR review (`owner: 2026-12-08-research-continuum-rc-out-of-scope-40d725`).
+
+## Repository map
+
+- `continuum/` — Python runtime: frozen study contracts (`study.py`), reviewed numerical objectives & policies (`numerical.py`), SQLite append-only coordinator (`store.py`), multi-study campaigns (`campaign.py`), portable bundle export/verify/reproduce (`evidence.py`), paired uncertainty (`analysis.py`), static & offline HTML reports (`report.py`, `workbench.py`), CLI (`__main__.py`).
+- `plan/` — Canonical task ledger (`plan/tasks.json`), immutable historical lineage (`plan/lineage/`), generated exports (`plan/exports/`).
+- `tools/` — Plan/lineage validator (`validate_plan.py`), view renderer (`render_plan.py`), release packager (`build_release.py`), verification scripts (`verify.py`, `verify_release.py`).
+- `tests/` — Automated unit, fault-injection, SIGKILL recovery, tampering, and CLI tests (`unittest`).
+- `docs/` — Working goals, workbench guide, architecture decisions (`docs/decisions/`), release notes.
+- `evidence/` — Retained verification evidence for 0.1.0 and 0.5.0 releases.
+
+## Verification commands
+
+Run heavy test suites on Linux CI (GitHub Actions) or a Linux build box (never on the owner's Mac):
+
+```bash
+python3 tools/validate_plan.py --self-test
+python3 tools/render_plan.py --check
+python3 -m unittest discover -s tests -v
+git diff --check
+```
+
+Note: `ROADMAP.md`, `TASKS.md`, `plan/exports/tanduna-plan.json`, and `plan/exports/tasks.csv` are generated from `plan/tasks.json`. Never hand-edit generated views; update `plan/tasks.json` (and `tools/render_plan.py` if needed) and run `python3 tools/render_plan.py`. `validate_plan.py` also checks all top-level `*.md` files for broken local links.
+
+## Protected set and scientific invariants
+
+- Never modify `plan/lineage/` or historical `evidence/` records for published 0.1.0 / 0.5.0 releases.
+- Never weaken evaluator source-identity checks, budget/retry ceilings, holdout/seed separation, or tampering falsifiers to make a test pass.
+- Failed attempts, process-death charges, and `INCONCLUSIVE` / null findings are first-class ledger records and must never be erased or hidden.
+- Do not change the `AGPL-3.0-only` license terms in `LICENSE`.
+- Zero spend: no paid APIs, cloud purchases, or external publications without explicit owner approval.
+
+## Pull requests and review workflow
+
+- One bounded task per branch, worktree, and PR; write a failing test before the fix/feature.
+- Keep PRs small and self-contained; include exact commands run and observed before/after output in the PR body.
+- Do not commit secrets, `.cache/`, local run databases, or untracked build artifacts.
+- Keep `PROGRESS.md` current when milestones move and record owner-only blockers in `BLOCKERS.md`.

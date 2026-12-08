@@ -41,6 +41,18 @@ def generated_files(plan):
         delivery = plan['activeDelivery']
         roadmap += [f'Active delivery: **{delivery["version"]} — {delivery["status"]}**. {delivery["scope"]} '
                     f'[Working goal]({delivery["goal"]}). {delivery["contractBoundary"]}\n\n']
+    if plan.get('strategicDirection'):
+        direction = plan['strategicDirection']
+        roadmap += ['## 12-month direction and near-term milestones\n\n',
+                    f'Owner-approved direction ({direction["decidedAt"]}; owner rules: `{", ".join(direction["ownerRuleIds"])}`):\n\n',
+                    f'- **12-month north star:** {direction["northStar12m"]}\n',
+                    f'- **First users and contributors:** {direction["firstUsers"]}\n',
+                    f'- **Next release proof:** {direction["nextReleaseProof"]}\n',
+                    f'- **Out of scope for now:** {direction["outOfScope"]}\n\n',
+                    '| Milestone | Focus | Observable outcomes |\n| --- | --- | --- |\n']
+        for item in direction['nearTermMilestones']:
+            roadmap += [f'| **{item["id"]}** | {item["title"]} | {item["observableOutcomes"]} |\n']
+        roadmap += ['\n']
     roadmap += ['- ' + value + '\n' for value in plan['limits']]
     roadmap += ['\nRelease horizons express scope, not dates or approved hardware/spend. Later outcomes require '
                 'their own accepted wave evidence, rights and resources. The historical training-first '
@@ -128,7 +140,7 @@ def generated_files(plan):
         'notice': 'Review/import material only. Not a platform API request, publication approval or completion claim.',
         'project': plan['project'], 'projectId': publication['projectId'],
         'contractVersion': plan['contractVersion'], 'objective': plan['objective'], 'limits': plan['limits'],
-        'activeDelivery': plan.get('activeDelivery'),
+        'activeDelivery': plan.get('activeDelivery'), 'strategicDirection': plan.get('strategicDirection'),
         'taskCount': len(tasks), 'waveCount': len(plan['waves']), 'horizonCounts': dict(counts),
         'waves': plan['waves'], 'tasks': tasks, 'sourceMappings': plan['sourceMappings'],
         'publication': publication, 'planningDecisions': plan['planningDecisions'],

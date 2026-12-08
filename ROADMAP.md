@@ -8,12 +8,28 @@ This programme contains **228 current task rows in 28 waves**, including **50 na
 
 ## Objective and limits
 
-Deliver the owner-selected local numerical research workbench through 0.5, while retaining the incomplete 0.1 native-publication and independent-review gates and the wider scientific roadmap.
+Advance directly along the autoresearch roadmap (Wave 06+: training provenance, untrusted code containment, and isolated holdouts) while delivering 0.6 extensibility and Linux/macOS portability on top of the verified 0.5 local research workbench, retaining the incomplete 0.1 gates and the 228-task scientific programme.
 
 Active delivery: **0.5 — RUNTIME VERIFIED**. Local research workbench: multiple numerical objectives and baselines, frozen multi-study campaigns, matched ablations, descriptive uncertainty, portable fresh reproduction, interactive offline evidence browser. [Working goal](docs/GOAL-0.5.md). This owner-authorized delivery slice does not satisfy unmet historical training, adaptive-search, independent-review or native-publication prerequisites.
 
-- No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1.
-- No new dependencies, cloud spend, untrusted execution, external outreach or publication without exact authority.
+## 12-month direction and near-term milestones
+
+Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuum-rc-north-star-12m-d0c905, 2026-12-08-research-continuum-rc-first-users-bf0b8f, 2026-12-08-research-continuum-rc-next-release-proof-daa13c, 2026-12-08-research-continuum-rc-out-of-scope-40d725`):
+
+- **12-month north star:** Advance directly along the autoresearch roadmap (Wave 06+): exact training provenance, enforceable untrusted-code containment, and leak-free isolated holdouts.
+- **First users and contributors:** Independent ML/numerical researchers and benchmark engineers who want reproducible campaigns with an auditable ledger.
+- **Next release proof:** 0.6 — Extensibility without losing integrity: an external user adds a custom objective or policy, runs a bounded campaign, diffs bundles deterministically, and reproduces across Linux and macOS.
+- **Out of scope for now:** No paid GPUs, no LLM APIs, and no remote/cloud workers in core. Lightweight Python dependencies (e.g., numpy, pytest) are permitted in core when they add clarity and pass PR review.
+
+| Milestone | Focus | Observable outcomes |
+| --- | --- | --- |
+| **0.6** | Extensible & Portable Workbench | Native Linux + macOS CLI and CI verification; deterministic `campaign-diff` between verified bundles; declarative custom objective/policy contract with source-digest binding and reproducible exports. |
+| **RC-W06** | Autoresearch Provenance Protocol | Pinned upstream commit identity, redistribution/license audit, reconstructed operational contract, reviewed dependency graph, lawful training-input inventory, and hardware-comparable envelope. |
+| **RC-W07** | Untrusted Execution Containment | Documented hostile-code threat model, isolated subprocess/sandbox execution boundary, filesystem/credential/network egress denials, resource ceilings, and full process-tree cancellation tests. |
+| **RC-W08** | Holdout & Confirmation Isolation | Separate evaluator execution identity, frozen partition identity before adaptive search, scoped confirmation query leases, bounded development feedback fields, and leakage quarantine tests. |
+
+- No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.
+- No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.
 - Later and exploratory outcomes are conditional on their evidence, resource and owner decisions, not promised release dates.
 
 Release horizons express scope, not dates or approved hardware/spend. Later outcomes require their own accepted wave evidence, rights and resources. The historical training-first programme remains retained; the owner separately authorizes the numerical 0.1 path and the local workbench 0.5 delivery slice.
