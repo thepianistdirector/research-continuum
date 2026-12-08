@@ -70,6 +70,20 @@ missing record without rerunning or claiming additional execution. Output paths
 must remain outside the accepted bundle. Existing records are never overwritten.
 The bundle contains data; no imported commands, scripts or plug-ins are executed.
 
+## Compare two verified bundles
+
+Compare any two exported campaign bundles deterministically without pooling
+different objective scales:
+
+```bash
+python3 -m continuum campaign-diff --base evidence/campaign-a --target evidence/campaign-b
+python3 -m continuum campaign-diff --base evidence/campaign-a --target evidence/campaign-b --format markdown --out diff.md
+```
+
+Both bundles are verified from raw evidence before any delta is computed;
+tampered or incomplete bundles fail closed with exit code 2. Existing `--out`
+files are never overwritten and output paths must stay outside both input bundles.
+
 ## Recovery and frozen state
 
 The campaign directory contains `campaign.json` and one SQLite ledger per study
