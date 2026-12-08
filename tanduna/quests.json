@@ -182,7 +182,7 @@
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/8",
       "quarter": "Q1",
       "ladders_to": "Delivers deterministic campaign-diff in 0.6 so any researcher can audit verdict, cost, and runtime deltas between capsules.",
-      "status": "open"
+      "status": "completed"
     },
     {
       "id": "RC-Q07",
