@@ -33,7 +33,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/3",
       "quarter": "Q1",
-      "ladders_to": "Expands the 0.6 multimodal benchmark suite so researchers can falsify optimizers beyond unimodal surfaces."
+      "ladders_to": "Expands the 0.6 multimodal benchmark suite so researchers can falsify optimizers beyond unimodal surfaces.",
+      "status": "open"
     },
     {
       "id": "RC-Q02",
@@ -62,7 +63,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/4",
       "quarter": "Q1",
-      "ladders_to": "Adds stratified space-filling baselines to 0.6 so equal-budget optimizer claims survive stronger controls."
+      "ladders_to": "Adds stratified space-filling baselines to 0.6 so equal-budget optimizer claims survive stronger controls.",
+      "status": "open"
     },
     {
       "id": "RC-Q03",
@@ -91,7 +93,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/5",
       "quarter": "Q1",
-      "ladders_to": "Makes 0.6 portable evidence capsules directly consumable in notebooks and spreadsheets without losing manifest integrity."
+      "ladders_to": "Makes 0.6 portable evidence capsules directly consumable in notebooks and spreadsheets without losing manifest integrity.",
+      "status": "open"
     },
     {
       "id": "RC-Q04",
@@ -119,7 +122,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/6",
       "quarter": "Q1",
-      "ladders_to": "Lets researchers share exact bookmarked views of 0.6 offline evidence capsules with zero web servers."
+      "ladders_to": "Lets researchers share exact bookmarked views of 0.6 offline evidence capsules with zero web servers.",
+      "status": "open"
     },
     {
       "id": "RC-Q05",
@@ -148,7 +152,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/7",
       "quarter": "Q1",
-      "ladders_to": "Unlocks native Linux + macOS portability required for independent cross-machine capsule replay in 0.6 and 1.0."
+      "ladders_to": "Unlocks native Linux + macOS portability required for independent cross-machine capsule replay in 0.6 and 1.0.",
+      "status": "completed"
     },
     {
       "id": "RC-Q06",
@@ -176,7 +181,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/8",
       "quarter": "Q1",
-      "ladders_to": "Delivers deterministic campaign-diff in 0.6 so any researcher can audit verdict, cost, and runtime deltas between capsules."
+      "ladders_to": "Delivers deterministic campaign-diff in 0.6 so any researcher can audit verdict, cost, and runtime deltas between capsules.",
+      "status": "open"
     },
     {
       "id": "RC-Q07",
@@ -207,7 +213,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/9",
       "quarter": "Q1",
-      "ladders_to": "Proves 0.6 extensibility without losing integrity: external objectives and policies execute under strict SHA-256 source binding."
+      "ladders_to": "Proves 0.6 extensibility without losing integrity: external objectives and policies execute under strict SHA-256 source binding.",
+      "status": "open"
     },
     {
       "id": "RC-Q08",
@@ -234,7 +241,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/10",
       "quarter": "Q2",
-      "ladders_to": "Establishes exact Wave 06 upstream autoresearch provenance and redistribution boundaries before any training benchmark runs."
+      "ladders_to": "Establishes exact Wave 06 upstream autoresearch provenance and redistribution boundaries before any training benchmark runs.",
+      "status": "open"
     },
     {
       "id": "RC-Q09",
@@ -261,7 +269,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/11",
       "quarter": "Q2",
-      "ladders_to": "Builds the isolated subprocess resource-limit and process-tree kill primitive required for Wave 07 hostile-code containment."
+      "ladders_to": "Builds the isolated subprocess resource-limit and process-tree kill primitive required for Wave 07 hostile-code containment.",
+      "status": "open"
     },
     {
       "id": "RC-Q10",
@@ -289,7 +298,8 @@
       ],
       "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/12",
       "quarter": "Q2",
-      "ladders_to": "Builds the scoped confirmation lease engine required for Wave 08 zero-leakage holdout vaults."
+      "ladders_to": "Builds the scoped confirmation lease engine required for Wave 08 zero-leakage holdout vaults.",
+      "status": "open"
     },
     {
       "id": "RC-Q11",
@@ -316,7 +326,8 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/16"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/16",
+      "status": "open"
     },
     {
       "id": "RC-Q12",
@@ -344,7 +355,8 @@
         "quest",
         "enhancement"
       ],
-      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/17"
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/17",
+      "status": "open"
     }
   ],
   "vision_summary": "End trust-me reproducibility: make Research Continuum 1.0 the open, zero-trust execution standard for human and autonomous ML/numerical research across Q1 (0.6 extensible Linux/macOS capsules), Q2 (0.7 hostile-code containment & zero-leakage holdout vaults), Q3 (0.8 lawful training & equal-cost agent arena), and Q4 (1.0 multi-domain verifiable science network & evidence graphs)."

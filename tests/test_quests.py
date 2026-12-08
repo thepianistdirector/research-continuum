@@ -20,11 +20,13 @@ REQUIRED_FIELDS = (
     "test_command",
     "expected_deliverable",
     "difficulty",
+    "status",
     "labels",
     "issue_url",
 )
 VALID_DIFFICULTIES = {"good first issue", "medium", "hard"}
 VALID_QUARTERS = {"Q1", "Q2", "Q3", "Q4"}
+VALID_STATUSES = {"open", "completed"}
 
 
 class QuestCatalogTests(unittest.TestCase):
@@ -56,6 +58,7 @@ class QuestCatalogTests(unittest.TestCase):
             seen_titles.add(title.casefold())
 
             self.assertIn(quest["difficulty"], VALID_DIFFICULTIES)
+            self.assertIn(quest["status"], VALID_STATUSES)
             self.assertIn(quest["quarter"], VALID_QUARTERS)
             self.assertIsInstance(quest["ladders_to"], str)
             self.assertTrue(quest["ladders_to"].strip())
