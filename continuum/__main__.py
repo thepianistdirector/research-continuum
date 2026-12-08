@@ -92,10 +92,13 @@ def parser() -> argparse.ArgumentParser:
     return p
 
 
+SUPPORTED_PLATFORMS = ("linux", "darwin")
+
+
 def main(argv: list[str] | None = None) -> int:
     args = parser().parse_args(argv)
-    if sys.platform != "linux" or sys.version_info < (3, 12):
-        print("ERROR: This release requires Linux and Python 3.12 or newer; see verified environment limits.", file=sys.stderr)
+    if sys.platform not in SUPPORTED_PLATFORMS or sys.version_info < (3, 12):
+        print("ERROR: This release requires Linux or macOS and Python 3.12 or newer; see verified environment limits.", file=sys.stderr)
         return 2
     from . import store
     from .evidence import canonical_bytes, compare_reproduction, export_bundle, summarize, verify_bundle

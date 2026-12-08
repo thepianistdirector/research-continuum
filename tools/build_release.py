@@ -40,7 +40,7 @@ def sources() -> list[Path]:
 def build(destination: Path) -> dict:
     inputs = sources()
     manifest = {"schema_version": 1, "package": "research-continuum", "version": VERSION,
-                "license": "AGPL-3.0-only", "runtime": "Python standard library; Linux",
+                "license": "AGPL-3.0-only", "runtime": "Python standard library; Linux and macOS",
                 "files": [{"path": str(p.relative_to(ROOT)), "sha256": hashlib.sha256(p.read_bytes()).hexdigest(),
                            "bytes": p.stat().st_size} for p in inputs]}
     # Materialize bytes once: the manifest and archive must describe the same snapshot.

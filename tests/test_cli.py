@@ -1,6 +1,8 @@
 """The public command workflow must execute fresh work and preserve accepted files."""
+import contextlib
 import copy
 import hashlib
+import io
 import json
 import os
 import signal
@@ -9,7 +11,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+from continuum import __main__ as cli
 from continuum import store
 from continuum.evidence import canonical_bytes, export_bundle
 from continuum.study import DEFAULT_STUDY, Study
@@ -136,6 +140,22 @@ cli.main(sys.argv[1:])
         result = self.cli("init", "--study", invalid, "--db", database)
         self.assertEqual(result.returncode, 2)
         self.assertFalse(database.exists())
+
+    def test_platform_gate_accepts_linux_and_darwin_and_rejects_unsupported(self):
+        self.assertEqual(cli.SUPPORTED_PLATFORMS, ("linux", "darwin"))
+        for platform_name in ("linux", "darwin"):
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(sys, "platform", platform_name), \
+                    contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+                code = cli.main(["study"])
+            self.assertEqual(code, 0, err.getvalue())
+            self.assertIn("rosenbrock-2d-v1", out.getvalue())
+        out, err = io.StringIO(), io.StringIO()
+        with mock.patch.object(sys, "platform", "win32"), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = cli.main(["study"])
+        self.assertEqual(code, 2)
+        self.assertIn("Linux or macOS", err.getvalue())
 
 
 if __name__ == "__main__":

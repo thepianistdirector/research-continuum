@@ -6,7 +6,7 @@ without network access, accounts, model services or a package installation.
 
 ## First campaign
 
-From the extracted source directory, use Linux and Python 3.12 or newer:
+From the extracted source directory, use Linux or macOS and Python 3.12 or newer:
 
 ```bash
 python3 -m continuum --version
@@ -48,7 +48,7 @@ outcome, not an error to remove from the report.
 ## Portable reproduction
 
 Copy the complete exported directory and the exact matching source release to
-another supported Linux environment. Retain all nested member bundles. Then run:
+another supported Linux or macOS environment. Retain all nested member bundles. Then run:
 
 ```bash
 python3 -m continuum campaign-verify --bundle evidence/my-campaign
@@ -93,7 +93,9 @@ fixed complete inventory with checksums and independently recomputed derivations
 Source and runtime identities are strict. Finish or resume using the unchanged
 release that froze the campaign. Keep 0.1 databases and bundles with version 0.1.0;
 0.5 does not silently migrate or relabel their evidence. Process-death tests do not
-establish hardware power-loss durability. Native macOS and Windows are not claimed.
+establish hardware power-loss durability. Native Windows is not claimed; cross-OS
+reproduction (e.g., Linux bundle replayed on macOS) retains platform deviations
+explicitly in the reproduction record.
 
 ## New supported studies
 

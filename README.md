@@ -18,7 +18,7 @@ Created and maintained by **Lucas Santana** ([thepianistdirector](https://github
 
 ## Quickstart: run a campaign
 
-Currently verified on **Linux and Python 3.12+** (native macOS support is scoped for 0.6). No network access, account, model service, or paid compute is required.
+Verified on **Linux and macOS with Python 3.12+** (Windows is not supported). No network access, account, model service, or paid compute is required.
 
 ```bash
 python3 -m continuum --version
