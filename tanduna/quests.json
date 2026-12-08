@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "project": "research-continuum",
+  "repo": "https://github.com/thepianistdirector/research-continuum",
+  "tanduna_url": "https://tanduna.com/projects/research-continuum",
+  "license": "AGPL-3.0-only",
+  "updated_at": "2026-12-08",
+  "quests": [
+    {
+      "id": "RC-Q01",
+      "title": "Add 2D Himmelblau multimodal objective fixture (himmelblau-2d-v1)",
+      "milestone": "0.6",
+      "objective": "Extend the reviewed numerical objective registry with himmelblau-2d-v1 so schema-2 studies can benchmark search policies on a multimodal surface with four known global minima.",
+      "acceptance_criteria": [
+        "himmelblau-2d-v1 computes (x^2 + y - 11)^2 + (x + y^2 - 7)^2 with known minimum (3.0, 2.0) -> 0.0 and nonzero control (0.0, 0.0) -> 170.0.",
+        "Schema-2 studies accept evaluator='himmelblau-2d-v1' and run deterministically through init, run, export, verify, and reproduce.",
+        "Schema-1 studies still reject himmelblau-2d-v1 and evaluator source-identity tampering still fails closed.",
+        "Unit tests cover known minima, control checks, schema-1 non-regression, and runtime replacement rejection."
+      ],
+      "scope_paths": [
+        "continuum/numerical.py",
+        "continuum/study.py",
+        "tests/test_workbench.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request adding himmelblau-2d-v1 to the reviewed built-in registry with passing unit and control tests.",
+      "difficulty": "good first issue",
+      "labels": [
+        "quest",
+        "good first issue",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/3"
+    },
+    {
+      "id": "RC-Q02",
+      "title": "Add seeded Latin Hypercube baseline policy (latin_hypercube)",
+      "milestone": "0.6",
+      "objective": "Implement a deterministic 2D Latin Hypercube baseline policy for schema-2 studies so researchers can compare coordinate refinement against stratified space-filling sampling at equal evaluation budgets.",
+      "acceptance_criteria": [
+        "latin_hypercube partitions each coordinate axis into N equal strata for budget N and samples exactly one point per stratum per axis using the trial seed.",
+        "Proposals stay inside the closed study domain and consume exact finite evaluation allowance with zero cross-trial state leakage.",
+        "Identical seeds replay byte-for-byte identically; schema-1 studies continue to reject latin_hypercube.",
+        "Unit tests verify stratification invariants, determinism, and end-to-end study verification."
+      ],
+      "scope_paths": [
+        "continuum/numerical.py",
+        "continuum/study.py",
+        "tests/test_workbench.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request implementing latin_hypercube in continuum/numerical.py with deterministic stratification tests.",
+      "difficulty": "good first issue",
+      "labels": [
+        "quest",
+        "good first issue",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/4"
+    },
+    {
+      "id": "RC-Q03",
+      "title": "Export checksummed CSV tables for campaign summaries and ablation contrasts",
+      "milestone": "0.6",
+      "objective": "Emit campaign-summary.csv and ablation-contrasts.csv during campaign-export and include both files in the verified bundle manifest so researchers can load verified campaign outputs directly into notebooks or spreadsheets.",
+      "acceptance_criteria": [
+        "campaign-export writes campaign-summary.csv and ablation-contrasts.csv with deterministic row order and RFC-4180 escaping.",
+        "Both CSV files are hashed into the campaign bundle manifest and verified by campaign-verify.",
+        "Tampering with any CSV cell causes campaign-verify to fail closed.",
+        "Unit tests verify CSV headers, retained failed/inconclusive rows, and tampering rejection."
+      ],
+      "scope_paths": [
+        "continuum/campaign.py",
+        "continuum/workbench.py",
+        "tests/test_workbench.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request adding verified CSV exports to portable campaign bundles with unit tests.",
+      "difficulty": "good first issue",
+      "labels": [
+        "quest",
+        "good first issue",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/5"
+    },
+    {
+      "id": "RC-Q04",
+      "title": "Persist search and filter state in offline HTML workbench URL hash",
+      "milestone": "0.6",
+      "objective": "Encode active objective, verdict, and search filter selections in the offline index.html URL hash alongside selected trial IDs so researchers can bookmark exact filtered views without any web server.",
+      "acceptance_criteria": [
+        "Selecting an objective or verdict filter updates location.hash deterministically and restores cleanly on page reload.",
+        "Filtered views never alter frozen campaign totals, budgets, or ablation contrasts.",
+        "Untrusted study text remains strictly HTML-escaped and the zero-JavaScript fallback links stay intact.",
+        "Unit tests verify serialized markup, escaping invariants, and hash parameter structure."
+      ],
+      "scope_paths": [
+        "continuum/workbench.py",
+        "tests/test_workbench.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request updating the offline workbench HTML generator with bookmarkable filter state and tests.",
+      "difficulty": "good first issue",
+      "labels": [
+        "quest",
+        "good first issue",
+        "accessibility"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/6"
+    },
+    {
+      "id": "RC-Q05",
+      "title": "Support native macOS (darwin) alongside Linux in CLI and CI",
+      "milestone": "0.6",
+      "objective": "Enable Research Continuum CLI execution on macOS (darwin) with Python 3.12+, verifying POSIX flock, atomic hard-link writes, and SIGKILL recovery in a macos-latest GitHub Actions job.",
+      "acceptance_criteria": [
+        "continuum/__main__.py allows linux and darwin with Python 3.12+ while continuing to reject unsupported platforms with exit code 2.",
+        "GitHub Actions CI runs the full unittest suite and plan validation on both ubuntu-latest and macos-latest.",
+        "README.md and docs/workbench.md document verified Linux and macOS support accurately.",
+        "Unit tests verify platform acceptance/rejection behavior."
+      ],
+      "scope_paths": [
+        "continuum/__main__.py",
+        ".github/workflows/ci.yml",
+        "tests/test_cli.py",
+        "README.md",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request enabling native macOS support with green Linux and macOS CI checks.",
+      "difficulty": "medium",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/7"
+    },
+    {
+      "id": "RC-Q06",
+      "title": "Add deterministic campaign-diff CLI command for comparing verified bundles",
+      "milestone": "0.6",
+      "objective": "Implement python3 -m continuum campaign-diff --base <bundleA> --target <bundleB> to verify both bundles and report structured per-study verdict, confirmation median, cost, failure, and runtime provenance deltas.",
+      "acceptance_criteria": [
+        "campaign-diff verifies both input bundles first and refuses unverified or tampered bundles with a non-zero exit code.",
+        "Outputs deterministic JSON (and optional --format markdown) listing added/removed studies, verdict changes, median deltas, charged-cost deltas, and runtime environment differences without pooling across objectives.",
+        "Identical bundles produce an explicit zero-delta summary.",
+        "Unit tests in tests/test_diff.py cover identical bundles, changed outcomes/costs, inventory mismatches, and tampered bundles."
+      ],
+      "scope_paths": [
+        "continuum/diff.py",
+        "continuum/__main__.py",
+        "tests/test_diff.py",
+        "docs/workbench.md"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request implementing continuum/diff.py, the campaign-diff CLI subcommand, and comprehensive unit tests.",
+      "difficulty": "medium",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/8"
+    },
+    {
+      "id": "RC-Q07",
+      "title": "Add declarative custom objective and policy adapter contract with source-digest binding",
+      "milestone": "0.6",
+      "objective": "Allow external researchers to supply a bounded custom numerical objective or search policy under an explicit contract whose source SHA-256 digest is bound into the SQLite ledger and portable evidence bundle.",
+      "acceptance_criteria": [
+        "A researcher can register a local Python objective or policy module declaring domain, known controls, and finite bounds without modifying continuum/ built-ins.",
+        "The adapter file's SHA-256 digest is recorded in the frozen study metadata and verified before every execution, resume, and reproduction.",
+        "Mutating the adapter file after freeze fails closed with EvaluatorMismatch; built-in schema-1 and schema-2 studies remain completely unchanged.",
+        "tests/test_custom_adapters.py proves end-to-end init, run, export, verify, reproduce, and source-mutation rejection."
+      ],
+      "scope_paths": [
+        "continuum/adapters.py",
+        "continuum/study.py",
+        "continuum/numerical.py",
+        "continuum/store.py",
+        "continuum/evidence.py",
+        "continuum/__main__.py",
+        "tests/test_custom_adapters.py"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request delivering the source-bound custom adapter contract and full end-to-end test suite.",
+      "difficulty": "hard",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/9"
+    },
+    {
+      "id": "RC-Q08",
+      "title": "Document pinned autoresearch operational contract and provenance checklist (RC-W06)",
+      "milestone": "RC-W06",
+      "objective": "Produce a reviewable provenance and operational-contract specification under docs/baselines/ for the upstream autoresearch comparison (commit pinning, editable vs fixed files, five-minute accounting, val_bpb direction, and redistribution status) without claiming execution or copying upstream code.",
+      "acceptance_criteria": [
+        "Records the exact pinned commit SHA and any observed drift separately from mutable branch names.",
+        "Documents editable vs immutable files, accounting boundaries, val_bpb optimization direction, keep/discard/crash semantics, and unresolved license/redistribution status.",
+        "Includes a machine-checkable checklist verified by tests or validate_plan.py with zero broken local links.",
+        "Makes no execution, hardware-parity, or superiority claims."
+      ],
+      "scope_paths": [
+        "docs/baselines/",
+        "tests/"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request adding the structured Wave 06 provenance specification and verification test.",
+      "difficulty": "good first issue",
+      "labels": [
+        "quest",
+        "good first issue",
+        "documentation"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/10"
+    },
+    {
+      "id": "RC-Q09",
+      "title": "Build isolated subprocess policy worker with rlimits and process-tree kill (RC-W07)",
+      "milestone": "RC-W07",
+      "objective": "Implement isolated subprocess policy-worker mechanics (stripped environment variables, explicit CPU/memory rlimits, strict JSON-over-stdio validation, and process-group cancellation on timeout) verified against repository-controlled adversarial fixtures; third-party untrusted policy execution remains disabled until the full Wave 07 containment boundary is accepted.",
+      "acceptance_criteria": [
+        "Worker starts in a new session/process group with an empty/minimal environment so parent credentials and variables are not inherited.",
+        "Enforces strict resource.setrlimit CPU and address-space ceilings plus wall-clock timeout with full process-group SIGKILL cleanup.",
+        "Validates every JSON proposal strictly (finite floats, closed domain, bounded byte size) before crossing into the evaluator.",
+        "tests/test_sandbox.py proves repository-controlled adversarial fixtures (infinite loops, memory-allocation bombs, environment-secret probes, and spawned grandchildren) are terminated and charged cleanly, while keeping untrusted third-party execution disabled pending full Wave 07 filesystem/network containment."
+      ],
+      "scope_paths": [
+        "continuum/sandbox.py",
+        "tests/test_sandbox.py",
+        "docs/decisions/"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request delivering continuum/sandbox.py and adversarial containment tests.",
+      "difficulty": "hard",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/11"
+    },
+    {
+      "id": "RC-Q10",
+      "title": "Enforce scoped confirmation query leases and feedback minimization (RC-W08)",
+      "milestone": "RC-W08",
+      "objective": "Separate development and confirmation evaluation authority with single-use scoped leases so adaptive policies receive only bounded scalar development feedback and cannot probe confirmation seeds early or replay expired leases.",
+      "acceptance_criteria": [
+        "Confirmation seeds are sealed behind explicit scoped lease tokens issued only after development completes or under frozen schedule rules.",
+        "Failed, malformed, and lost evaluator requests still debit finite lease capacity; expired or replayed leases fail closed.",
+        "Development feedback payloads are strictly schema-filtered to approved scalar fields with zero confirmation metadata.",
+        "tests/test_leases.py proves early confirmation probing, lease replay, budget overrun, and extra-field leakage are rejected."
+      ],
+      "scope_paths": [
+        "continuum/leases.py",
+        "continuum/store.py",
+        "tests/test_leases.py",
+        "docs/decisions/"
+      ],
+      "test_command": "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+      "expected_deliverable": "Pull request implementing scoped confirmation query leases and adversarial leakage tests.",
+      "difficulty": "hard",
+      "labels": [
+        "quest",
+        "enhancement"
+      ],
+      "issue_url": "https://github.com/thepianistdirector/research-continuum/issues/12"
+    }
+  ]
+}
