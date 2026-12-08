@@ -6,9 +6,8 @@ Thank you for contributing to Research Continuum! Whether you join via [Tanduna]
 
 1. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), and [PROGRESS.md](PROGRESS.md).
 2. Pick one scoped task from:
-   - [Tanduna quests](https://tanduna.com/projects/research-continuum)
    - GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-   - The structured quest catalog in `tanduna/quests.json` (once published)
+   - [Tanduna project page](https://tanduna.com/projects/research-continuum) and the structured quest catalog in `tanduna/quests.json` (upcoming; see [BLOCKERS.md](BLOCKERS.md))
 3. Keep each PR focused on one bounded outcome (ideally under ~600 changed lines) with a test that fails before the change and passes after.
 
 ## Local verification

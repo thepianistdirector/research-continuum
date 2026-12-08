@@ -40,6 +40,8 @@ python3 -m continuum campaign-reproduce \
   --record evidence/campaign-reproduction.json
 ```
 
+If reproduction is interrupted, repeat the command with the same directory and an unused record path. Keep every source-bound database and bundle with its original unchanged release (use `0.1.0` to inspect or resume `0.1` evidence).
+
 See the [complete workbench guide](docs/workbench.md) for single-study commands, recovery semantics, exit codes, and [Decision 003](docs/decisions/003-numerical-workbench.md) for formulas, ablations, and resampling rules.
 
 ## Verify locally
@@ -51,13 +53,13 @@ python3 -m unittest discover -s tests -v
 python3 tools/build_release.py --out .build/research-continuum-0.5.0.tar.gz
 ```
 
-## Contribute via Tanduna or GitHub PR
+## Contribute via GitHub PR or Tanduna
 
 Contributions from researchers, benchmark engineers, and Python/HTML developers are welcome!
 
-1. **Pick a scoped quest:** Browse open quests on [Tanduna](https://tanduna.com/projects/research-continuum), inspect GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), or check the machine-readable quest catalog in `tanduna/quests.json`.
+1. **Pick a scoped quest:** Browse open GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). The machine-readable quest catalog (`tanduna/quests.json`, tracked in PR #14) and native quest publication on [Tanduna](https://tanduna.com/projects/research-continuum) are upcoming (see [BLOCKERS.md](BLOCKERS.md)).
 2. **Read the project rules:** Review [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md).
-3. **Open a focused PR:** Write a failing test first, run the verification commands above, and open a pull request on GitHub against `main` (or submit through Tanduna).
+3. **Open a focused PR:** Write a failing test first, run the verification commands above, and open a pull request on GitHub against `main`.
 
 ## Scientific limits and honesty
 
