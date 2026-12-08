@@ -58,9 +58,7 @@ def generated_files(plan):
         roadmap += ['### 12-month quarterly arc\n\n',
                     '| Quarter | Milestone | What a user can do | Observable outcomes |\n| --- | --- | --- | --- |\n']
         for item in direction['nearTermMilestones']:
-            quarter = item.get('quarter', '—')
-            user_outcome = item.get('userOutcome', item['title'])
-            roadmap += [f'| **{quarter}** | **{item["id"]}** — {item["title"]} | {user_outcome} | {item["observableOutcomes"]} |\n']
+            roadmap += [f'| **{item["quarter"]}** | **{item["id"]}** — {item["title"]} | {item["userOutcome"]} | {item["observableOutcomes"]} |\n']
         roadmap += ['\n']
     roadmap += ['- ' + value + '\n' for value in plan['limits']]
     roadmap += ['\nRelease horizons express scope, not dates or approved hardware/spend. Later outcomes require '
