@@ -57,7 +57,7 @@ python3 tools/build_release.py --out .build/research-continuum-0.5.0.tar.gz
 
 Contributions from researchers, benchmark engineers, and Python/HTML developers are welcome!
 
-1. **Pick a scoped quest:** Browse open GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). The machine-readable quest catalog (`tanduna/quests.json`) and native quest publication on [Tanduna](https://tanduna.com/projects/research-continuum) are upcoming (see [BLOCKERS.md](BLOCKERS.md)).
+1. **Pick a scoped quest:** Browse open GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22), or inspect the machine-readable quest catalog in [tanduna/quests.json](tanduna/quests.json). Native quest publication on [Tanduna](https://tanduna.com/projects/research-continuum) is pending platform sync (see [BLOCKERS.md](BLOCKERS.md)).
 2. **Read the project rules:** Review [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md), and [ROADMAP.md](ROADMAP.md).
 3. **Open a focused PR:** Write a failing test first, run the verification commands above, and open a pull request on GitHub against `main`.
 

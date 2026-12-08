@@ -17,7 +17,7 @@ VERSION = "0.5.0"
 FILES = ["README.md", "LICENSE", "CONTRIBUTING.md", "ARCHITECTURE.md", "EXPERIMENTS.md",
          "SOURCES.md", "ROADMAP.md", "TASKS.md", "STATUS.md", "AGENTS.md", "PROGRESS.md",
          "BLOCKERS.md"]
-DIRECTORIES = ["continuum", "examples", "tests", "tools", "docs", "plan", "evidence"]
+DIRECTORIES = ["continuum", "examples", "tests", "tools", "docs", "plan", "evidence", "tanduna"]
 SUFFIXES = {".py", ".json", ".md", ".html", ".txt", ".csv", ".png"}
 
 
