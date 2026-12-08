@@ -101,9 +101,11 @@ def diff_campaigns(base_bundle: str | Path, target_bundle: str | Path) -> dict:
             base_data["snapshots"][study_id]["environment"],
             target_data["snapshots"][study_id]["environment"],
         )
+        objective_changed = left["objective"] != right["objective"]
         protocol_changed = left_sum["study_digest"] != right_sum["study_digest"]
         verdict_changed = left_sum["verdict"] != right_sum["verdict"]
         changed = any((
+            objective_changed,
             protocol_changed,
             verdict_changed,
             base_b_med != target_b_med,
@@ -111,7 +113,6 @@ def diff_campaigns(base_bundle: str | Path, target_bundle: str | Path) -> dict:
             left_sum["charged_evaluations"] != right_sum["charged_evaluations"],
             left_sum["recorded_evaluations"] != right_sum["recorded_evaluations"],
             left_sum["failed_attempts"] != right_sum["failed_attempts"],
-            bool(env_diff),
         ))
         if changed:
             any_study_changed = True
@@ -119,7 +120,9 @@ def diff_campaigns(base_bundle: str | Path, target_bundle: str | Path) -> dict:
         studies.append({
             "id": study_id,
             "status": "changed" if changed else "unchanged",
+            "objective_changed": objective_changed,
             "protocol_changed": protocol_changed,
+            "environment_changed": bool(env_diff),
             "objective": {"base": left["objective"], "target": right["objective"]},
             "baseline": {"base": left["baseline"], "target": right["baseline"]},
             "candidate": {"base": left["candidate"], "target": right["candidate"]},
@@ -127,12 +130,12 @@ def diff_campaigns(base_bundle: str | Path, target_bundle: str | Path) -> dict:
             "baseline_confirmation_median": {
                 "base": base_b_med,
                 "target": target_b_med,
-                "delta": _numeric_delta(base_b_med, target_b_med),
+                "delta": None if objective_changed else _numeric_delta(base_b_med, target_b_med),
             },
             "candidate_confirmation_median": {
                 "base": base_c_med,
                 "target": target_c_med,
-                "delta": _numeric_delta(base_c_med, target_c_med),
+                "delta": None if objective_changed else _numeric_delta(base_c_med, target_c_med),
             },
             "charged_evaluations": {
                 "base": left_sum["charged_evaluations"],
@@ -166,11 +169,13 @@ def diff_campaigns(base_bundle: str | Path, target_bundle: str | Path) -> dict:
             "base": _study_snapshot_summary(base_entries[study_id]),
         })
 
+    same_plan = base_data["frozen"]["plan_digest"] == target_data["frozen"]["plan_digest"]
     return {
         "schema_version": 1,
         "type": "CampaignDiff",
-        "same_plan": base_data["frozen"]["plan_digest"] == target_data["frozen"]["plan_digest"],
-        "has_changes": any_study_changed,
+        "same_plan": same_plan,
+        "has_changes": (not same_plan) or any_study_changed,
+        "environment_changed": any(bool(item.get("environment_differences")) for item in studies),
         "base": _bundle_header(base_data, base_summary),
         "target": _bundle_header(target_data, target_summary),
         "inventory": {
@@ -216,13 +221,13 @@ def render_markdown(diff_record: dict) -> str:
             info = item["target"]
             lines.append(
                 f"| `{sid}` | added | `{_cell(info['objective'])}` | — -> `{_cell(info['verdict'])}` "
-                f"| n/a | n/a | +{info['charged_evaluations']} | +{info['failed_attempts']} | — |"
+                f"| n/a | n/a | {_fmt_num(info['charged_evaluations'])} | {_fmt_num(info['failed_attempts'])} | — |"
             )
         elif status == "removed":
             info = item["base"]
             lines.append(
                 f"| `{sid}` | removed | `{_cell(info['objective'])}` | `{_cell(info['verdict'])}` -> — "
-                f"| n/a | n/a | -{info['charged_evaluations']} | -{info['failed_attempts']} | — |"
+                f"| n/a | n/a | {_fmt_num(-info['charged_evaluations'])} | {_fmt_num(-info['failed_attempts'])} | — |"
             )
         else:
             obj = (

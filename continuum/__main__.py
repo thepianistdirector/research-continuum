@@ -153,22 +153,26 @@ def main(argv: list[str] | None = None) -> int:
                 return 0 if proof["status"] == "MATCH" else 1
             elif args.command == "campaign-diff":
                 from . import diff
+                out_path: Path | None = None
                 if args.out:
                     out_path = Path(args.out).resolve()
                     base_path, target_path = Path(args.base).resolve(), Path(args.target).resolve()
-                    if any(out_path == b or b in out_path.parents for b in (base_path, target_path)):
-                        raise ValueError("Diff output must stay outside the accepted input bundles")
-                    if os.path.lexists(args.out):
+                    candidates = (out_path, *out_path.parents)
+                    for protected in (base_path, target_path):
+                        if any(p == protected or (p.exists() and protected.exists() and os.path.samefile(p, protected))
+                               for p in candidates):
+                            raise ValueError("Diff output must stay outside the accepted input bundles")
+                    if os.path.lexists(out_path):
                         raise ValueError("Diff output path already exists; choose a new path")
                 record = diff.diff_campaigns(args.base, args.target)
                 if args.format == "markdown":
                     rendered = diff.render_markdown(record)
-                    if args.out:
-                        write_new_text(args.out, rendered)
+                    if out_path is not None:
+                        write_new_text(out_path, rendered)
                     print(rendered, end="")
                 else:
-                    if args.out:
-                        write_new_json(args.out, record)
+                    if out_path is not None:
+                        write_new_json(out_path, record)
                     emit(record)
         elif args.command == "study":
             study = (builtin_study(args.objective or OBJECTIVES[0], args.baseline or "uniform_random",

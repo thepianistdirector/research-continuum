@@ -64,33 +64,43 @@ class CampaignDiffTests(unittest.TestCase):
     def test_identical_and_reproduced_bundles_report_zero_deltas(self) -> None:
         entries = [{"id": "sphere", "study": _mini_study("sphere-2d-v1"), "ablation_of": None, "factor": None}]
         bundle_a = _build_bundle(self.root, "alpha", entries)
-        bundle_b = _build_bundle(self.root, "beta", entries)
+        # Fresh execution of the exact same plan (same plan_digest, new execution_id)
+        repro_dir = self.root / "run-alpha-fresh"
+        campaign.create(campaign.verify(bundle_a)["frozen"]["plan"], repro_dir)
+        bundle_repro = campaign.export(campaign.run(repro_dir), self.root / "bundle-alpha-fresh")
+        # Distinct campaign question/id with identical study protocols
+        bundle_revised = _build_bundle(self.root, "beta", entries, mutate_plan_question="Revised campaign question.")
 
-        same = diff.diff_campaigns(bundle_a, bundle_a)
+        same = diff.diff_campaigns(bundle_a, bundle_repro)
         self.assertEqual(same["type"], "CampaignDiff")
         self.assertTrue(same["same_plan"])
         self.assertFalse(same["has_changes"])
+        self.assertFalse(same["environment_changed"])
+        self.assertNotEqual(same["base"]["execution_id"], same["target"]["execution_id"])
         self.assertEqual(same["inventory"], {"shared": ["sphere"], "added": [], "removed": []})
         row = same["studies"][0]
         self.assertEqual(row["status"], "unchanged")
+        self.assertFalse(row["objective_changed"])
         self.assertEqual(row["candidate_confirmation_median"]["delta"], 0.0)
         self.assertEqual(row["charged_evaluations"]["delta"], 0)
         self.assertEqual(row["failed_attempts"]["delta"], 0)
         self.assertEqual(row["environment_differences"], {})
 
-        # Separate executions of distinct campaign_ids with identical study protocols also have zero study deltas.
-        cross = diff.diff_campaigns(bundle_a, bundle_b)
-        self.assertFalse(cross["same_plan"])
-        self.assertFalse(cross["has_changes"])
-        self.assertEqual(cross["studies"][0]["status"], "unchanged")
+        # Revising the frozen campaign plan/question sets same_plan=False and has_changes=True.
+        revised = diff.diff_campaigns(bundle_a, bundle_revised)
+        self.assertFalse(revised["same_plan"])
+        self.assertTrue(revised["has_changes"])
+        self.assertEqual(revised["studies"][0]["status"], "unchanged")
 
     def test_protocol_and_outcome_changes_and_inventory_deltas_are_reported(self) -> None:
         base_entries = [
             {"id": "sphere", "study": _mini_study("sphere-2d-v1", candidate="coordinate_refinement"), "ablation_of": None, "factor": None},
+            {"id": "shared-scale", "study": _mini_study("sphere-2d-v1"), "ablation_of": None, "factor": None},
             {"id": "rosenbrock", "study": _mini_study("rosenbrock-2d-v1"), "ablation_of": None, "factor": None},
         ]
         target_entries = [
             {"id": "sphere", "study": _mini_study("sphere-2d-v1", candidate="coordinate_fixed_step", initial_step=1.5), "ablation_of": None, "factor": None},
+            {"id": "shared-scale", "study": _mini_study("rosenbrock-2d-v1"), "ablation_of": None, "factor": None},
             {"id": "ellipsoid", "study": _mini_study("ellipsoid-2d-v1"), "ablation_of": None, "factor": None},
         ]
         bundle_a = _build_bundle(self.root, "base-cmp", base_entries)
@@ -99,14 +109,32 @@ class CampaignDiffTests(unittest.TestCase):
         result = diff.diff_campaigns(bundle_a, bundle_b)
         self.assertTrue(result["has_changes"])
         self.assertFalse(result["same_plan"])
-        self.assertEqual(result["inventory"], {"shared": ["sphere"], "added": ["ellipsoid"], "removed": ["rosenbrock"]})
+        self.assertEqual(
+            result["inventory"],
+            {"shared": ["sphere", "shared-scale"], "added": ["ellipsoid"], "removed": ["rosenbrock"]},
+        )
 
         by_id = {item["id"]: item for item in result["studies"]}
         self.assertEqual(by_id["sphere"]["status"], "changed")
+        self.assertFalse(by_id["sphere"]["objective_changed"])
         self.assertTrue(by_id["sphere"]["protocol_changed"])
         self.assertEqual(by_id["sphere"]["candidate"]["base"], "coordinate_refinement")
         self.assertEqual(by_id["sphere"]["candidate"]["target"], "coordinate_fixed_step")
         self.assertIsNotNone(by_id["sphere"]["candidate_confirmation_median"]["delta"])
+
+        # Never subtract medians across different objective scales on a shared study id.
+        self.assertEqual(by_id["shared-scale"]["status"], "changed")
+        self.assertTrue(by_id["shared-scale"]["objective_changed"])
+        self.assertIsNone(by_id["shared-scale"]["baseline_confirmation_median"]["delta"])
+        self.assertIsNone(by_id["shared-scale"]["candidate_confirmation_median"]["delta"])
+        self.assertIsNotNone(by_id["shared-scale"]["baseline_confirmation_median"]["base"])
+        self.assertIsNotNone(by_id["shared-scale"]["baseline_confirmation_median"]["target"])
+        markdown = diff.render_markdown(result)
+        self.assertIn("| `shared-scale` | changed | `sphere-2d-v1` -> `rosenbrock-2d-v1` |", markdown)
+        self.assertIn("| n/a | n/a |", markdown)
+        self.assertNotIn("+0", markdown)
+        self.assertNotIn("-0", markdown)
+
         self.assertEqual(by_id["ellipsoid"]["status"], "added")
         self.assertEqual(by_id["ellipsoid"]["target"]["objective"], "ellipsoid-2d-v1")
         self.assertEqual(by_id["rosenbrock"]["status"], "removed")
@@ -144,17 +172,26 @@ class CampaignDiffTests(unittest.TestCase):
         self.assertEqual(again.returncode, 2)
         self.assertIn("already exists", again.stderr)
 
-        # Refuse writing inside an input bundle
-        inside = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b, "--out", bundle_a / "diff.json")
+        # Refuse writing inside an input bundle (including nested non-existent subdirectories)
+        inside = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b, "--out", bundle_a / "nested" / "diff.json")
         self.assertEqual(inside.returncode, 2)
         self.assertIn("outside the accepted input bundles", inside.stderr)
+        self.assertFalse((bundle_a / "nested").exists())
+
+        # Traversal path resolving outside must never create intermediate dirs inside base
+        traversal = bundle_a / "new" / ".." / ".." / "outside-diff.json"
+        tr_res = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b, "--out", traversal)
+        self.assertEqual(tr_res.returncode, 0, tr_res.stderr)
+        self.assertFalse((bundle_a / "new").exists())
+        self.assertTrue((self.root / "outside-diff.json").is_file())
+        campaign.verify(bundle_a)
 
         # JSON output parses cleanly
         res_json = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b)
         self.assertEqual(res_json.returncode, 0, res_json.stderr)
         parsed = json.loads(res_json.stdout)
         self.assertEqual(parsed["type"], "CampaignDiff")
-        self.assertFalse(parsed["has_changes"])
+        self.assertTrue(parsed["has_changes"])
 
 
 if __name__ == "__main__":
