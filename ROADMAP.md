@@ -36,7 +36,7 @@ In five years, no result in computational research has to be taken on trust. Che
 
 ## Next 3 months: waves and quests
 
-Every quest below is published on the [Tanduna project page](https://tanduna.com/projects/research-continuum) as one quarter plan with its goal, instructions, allowed paths, required commands and acceptance checks. Sizes follow Tanduna's Gauntlet classes (S up to 250 changed lines, M up to 400). Quests that depend on others start only after those merge; RC-Q16 also waits until the design note from RC-Q13 reads `Status: Accepted` on `main`. The earlier wave-1 quests RC-Q03, RC-Q04 and RC-Q08 stay published in their own plan and are not duplicated; their place in these six waves is recorded in [tanduna/quarter-plan.json](tanduna/quarter-plan.json) and will be applied when Tanduna's re-plan feature ships; RC-Q33, RC-Q35 and the adapter quests supersede the catalog entries RC-Q01, RC-Q02 and RC-Q07.
+Every quest below is published on the [Tanduna project page](https://tanduna.com/projects/research-continuum) as one quarter plan with its goal, instructions, allowed paths, required commands and acceptance checks. Sizes follow Tanduna's Gauntlet classes (S up to 250 changed lines, M up to 400). Quests that depend on others start only after those merge; RC-Q16 also waits until the design note from RC-Q13 reads `Status: Accepted` on `main`. The quarter plan holds 55 new quests. The earlier wave-1 quests RC-Q03, RC-Q04 and RC-Q08 are listed in the waves where they belong but stay published in their own plan and are not duplicated; [tanduna/quarter-plan.json](tanduna/quarter-plan.json) records this grouping for Tanduna's re-plan feature; RC-Q33, RC-Q35 and the adapter quests supersede the catalog entries RC-Q01, RC-Q02 and RC-Q07.
 
 ### Wave 1 · Dec 8–21: Old results stay checkable (8–21 Dec 2026)
 
@@ -44,6 +44,8 @@ Done when: Results made with version 0.5 have a tested guarantee, the evaluator 
 
 | Quest | Size | Depends on | Tanduna task |
 | --- | --- | --- | --- |
+| [RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts (published earlier in the wave-1 plan) | — | none | `tsk_be19e0052875e8bb1cd1f8500fe65307` |
+| [RC-Q04] Persist search and filter state in offline HTML workbench URL hash (published earlier in the wave-1 plan) | — | none | `tsk_8e60ad1e6b800cc214827a8eb233b039` |
 | [RC-Q13] Write the design note for keeping old evidence verifiable | S | none | `tsk_0932f74b87656625a31871ae7e363b43` |
 | [RC-Q14] Add a test that an evidence bundle from version 0.5.0 still verifies | S | none | `tsk_6dcb4ad1a377fcc459ed17adf6ca1c3e` |
 | [RC-Q15] Add a command that prints the evaluator identity and the files it covers | S | none | `tsk_58592f53a58369ab407013f92b6cb4e1` |
@@ -61,6 +63,7 @@ Done when: Changing the tool no longer breaks older results, and a researcher's 
 
 | Quest | Size | Depends on | Tanduna task |
 | --- | --- | --- | --- |
+| [RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06) (published earlier in the wave-1 plan) | — | none | `tsk_f7f336cb1631f11716a3e7bf77daeb76` |
 | [RC-Q16] Implement the evaluator identity scheme chosen in decision 004 | M | RC-Q13, RC-Q14 | `tsk_f6fd3b6efd7b45d5f9bfa9d243f1a913` |
 | [RC-Q17] Record each release's evaluator identity and check it against release evidence | S | RC-Q15, RC-Q16 | `tsk_0ccc7a66279f710ee8ad8b45987a0a47` |
 | [RC-Q19] Load a researcher's adapter file safely and hash it | S | RC-Q16 | `tsk_2f0a76ebac9e0804fe03e77a47db19fd` |

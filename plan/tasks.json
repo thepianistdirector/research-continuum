@@ -11356,13 +11356,25 @@
       "fiveYears": "In five years, no result in computational research has to be taken on trust. Checking a paper's main claim takes minutes on a laptop, and repeating someone else's study is cheap and routine instead of a heroic project. The shared record of results has become the field's memory: it keeps the failures and contradictions that papers leave out, so people and AI agents stop repeating dead ends and can see which findings have actually held up across independent machines. Labs and funders use it to audit large automated research campaigns, and anyone, anywhere, can challenge a claim with evidence rather than opinion."
     },
     "quarterPlan": {
-      "note": "Every quest below is published on the [Tanduna project page](https://tanduna.com/projects/research-continuum) as one quarter plan with its goal, instructions, allowed paths, required commands and acceptance checks. Sizes follow Tanduna's Gauntlet classes (S up to 250 changed lines, M up to 400). Quests that depend on others start only after those merge; RC-Q16 also waits until the design note from RC-Q13 reads `Status: Accepted` on `main`. The earlier wave-1 quests RC-Q03, RC-Q04 and RC-Q08 stay published in their own plan and are not duplicated; their place in these six waves is recorded in [tanduna/quarter-plan.json](tanduna/quarter-plan.json) and will be applied when Tanduna's re-plan feature ships; RC-Q33, RC-Q35 and the adapter quests supersede the catalog entries RC-Q01, RC-Q02 and RC-Q07.",
+      "note": "Every quest below is published on the [Tanduna project page](https://tanduna.com/projects/research-continuum) as one quarter plan with its goal, instructions, allowed paths, required commands and acceptance checks. Sizes follow Tanduna's Gauntlet classes (S up to 250 changed lines, M up to 400). Quests that depend on others start only after those merge; RC-Q16 also waits until the design note from RC-Q13 reads `Status: Accepted` on `main`. The quarter plan holds 55 new quests. The earlier wave-1 quests RC-Q03, RC-Q04 and RC-Q08 are listed in the waves where they belong but stay published in their own plan and are not duplicated; [tanduna/quarter-plan.json](tanduna/quarter-plan.json) records this grouping for Tanduna's re-plan feature; RC-Q33, RC-Q35 and the adapter quests supersede the catalog entries RC-Q01, RC-Q02 and RC-Q07.",
       "waves": [
         {
           "name": "Wave 1 · Dec 8–21: Old results stay checkable",
           "dates": "8–21 Dec 2026",
           "doneWhen": "Results made with version 0.5 have a tested guarantee, the evaluator identity is visible, and newcomers have the tools to contribute.",
           "quests": [
+            {
+              "title": "[RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts (published earlier in the wave-1 plan)",
+              "size": "—",
+              "dependsOn": [],
+              "tandunaTaskId": "tsk_be19e0052875e8bb1cd1f8500fe65307"
+            },
+            {
+              "title": "[RC-Q04] Persist search and filter state in offline HTML workbench URL hash (published earlier in the wave-1 plan)",
+              "size": "—",
+              "dependsOn": [],
+              "tandunaTaskId": "tsk_8e60ad1e6b800cc214827a8eb233b039"
+            },
             {
               "title": "[RC-Q13] Write the design note for keeping old evidence verifiable",
               "size": "S",
@@ -11433,6 +11445,12 @@
           "dates": "22 Dec 2026 – 4 Jan 2027",
           "doneWhen": "Changing the tool no longer breaks older results, and a researcher's file can be loaded and checked safely.",
           "quests": [
+            {
+              "title": "[RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06) (published earlier in the wave-1 plan)",
+              "size": "—",
+              "dependsOn": [],
+              "tandunaTaskId": "tsk_f7f336cb1631f11716a3e7bf77daeb76"
+            },
             {
               "title": "[RC-Q16] Implement the evaluator identity scheme chosen in decision 004",
               "size": "M",

@@ -4,11 +4,11 @@
 
 **Research Continuum lets anyone check the result of a computer experiment with one command, instead of taking the author's word for it.**
 
-**What it is:** a free, open-source command-line tool (AGPL-3.0). It runs your experiment, records every attempt including the failures, gives every method exactly the same computing budget, and seals the result in a folder. Anyone on Linux or macOS can check that the folder was not changed and rerun the whole experiment to see whether it gives the same answer.
+**What it is:** a free, open-source command-line tool (AGPL-3.0). It runs your experiment, records every attempt including the failures, gives every method exactly the same computing budget, and seals the result in a folder. Anyone can check that the folder was not changed and rerun the whole experiment to see whether it gives the same answer, on Linux with release 0.5 and also on macOS with the current `main` branch.
 
 **Who it is for:** researchers and engineers who compare optimisation or machine-learning methods and want their results believed, and reviewers who want to check a claim instead of trusting a table.
 
-**What changes for you:** no more trust-me tables or failed runs that quietly disappear. Today (version 0.5) this works for small numerical experiments on built-in test functions, with no internet, no account and no paid computing. By March 2027 (version 0.6) you can plug in your own function or search strategy and get a sealed, rerunnable result tied to the exact file you used. Later this year: a sandbox for code you do not trust, sealed test data, small training experiments, and reruns signed by independent strangers.
+**What changes for you:** no more trust-me tables or failed runs that quietly disappear. Today (release 0.5, plus native macOS support on `main`) this works for small numerical experiments on built-in test functions, with no internet, no account and no paid computing. By March 2027 (version 0.6) you can plug in your own function or search strategy and get a sealed, rerunnable result tied to the exact file you used. Later in 2027: a sandbox for code you do not trust, sealed test data, small training experiments, and reruns signed by independent strangers.
 
 **How to help today:** pick a Wave 1 quest on the [Tanduna project page](https://tanduna.com/projects/research-continuum/roadmap). Each one is a single small pull request with clear steps, the files you may touch and the checks that must pass, sized so one person or one coding agent can finish it in one sitting.
 

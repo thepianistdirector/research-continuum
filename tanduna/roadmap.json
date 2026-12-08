@@ -41,7 +41,7 @@
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
       "theme": "Bring your own code without losing integrity: release 0.6",
-      "summary": "Six two-week waves, 55 quests. First we prove that results made with 0.5 still verify and make the tool friendly to newcomers. Then a researcher's own function and search strategy load safely, are bound to their exact file in the evidence, and compete with the built-ins under the same budget. Harder benchmarks and readable comparisons follow, and the quarter ends with 0.6: pip-installable, verified end to end, and proven to rerun from Linux on macOS.",
+      "summary": "Six two-week waves: 55 new quests plus 3 published earlier. First we prove that results made with 0.5 still verify and make the tool friendly to newcomers. Then a researcher's own function and search strategy load safely, are bound to their exact file in the evidence, and compete with the built-ins under the same budget. Harder benchmarks and readable comparisons follow, and the quarter ends with 0.6: pip-installable, verified end to end, and proven to rerun from Linux on macOS.",
       "goals": [
         "Results sealed with version 0.5 are guaranteed by a test to keep verifying as the tool changes.",
         "A researcher's own objective file is loaded, checked, fingerprinted and bound to the sealed result.",
