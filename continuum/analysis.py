@@ -40,12 +40,23 @@ def paired_uncertainty(pairs, *, stochastic, eligible=True):
     return result
 
 
-def study_uncertainty(study, summary):
+def _is_stochastic(name: str, adapter: object | None = None) -> bool:
+    if name in STOCHASTIC:
+        return True
+    if adapter is not None and name in adapter.policies:
+        return bool(adapter.policies[name].stochastic)
+    return False
+
+
+def study_uncertainty(study, summary, adapter=None):
     rows = {(r['policy'], r['seed']): r for r in summary['trials'] if r['phase'] == 'confirmation'}
     pairs = []
     for seed in study.confirmation_seeds:
         base, candidate = (rows[(name, seed)] for name in (study.baseline, study.candidate))
         if base['status'] == candidate['status'] == 'COMPLETED':
             pairs.append((base['best'], candidate['best']))
-    return paired_uncertainty(pairs, stochastic=bool({study.baseline, study.candidate} & STOCHASTIC),
-                              eligible=summary['verdict'] != 'INCONCLUSIVE')
+    return paired_uncertainty(
+        pairs,
+        stochastic=any(_is_stochastic(name, adapter) for name in (study.baseline, study.candidate)),
+        eligible=summary['verdict'] != 'INCONCLUSIVE',
+    )

@@ -10,6 +10,11 @@ import re
 
 OBJECTIVES = ("rosenbrock-2d-v1", "sphere-2d-v1", "ellipsoid-2d-v1")
 POLICIES = ("uniform_random", "grid_search", "coordinate_refinement", "coordinate_fixed_step")
+CUSTOM_ID_RE = re.compile(r"custom:[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+
+
+def is_custom_identifier(value: object) -> bool:
+    return type(value) is str and CUSTOM_ID_RE.fullmatch(value) is not None
 
 
 class StudyError(ValueError):
@@ -77,7 +82,7 @@ class Study:
     attempt_timeout_seconds: int
 
     def __post_init__(self) -> None:
-        _integer(self.schema_version, "schema_version", 1, 2)
+        _integer(self.schema_version, "schema_version", 1, 3)
         for name in ("study_id", "revision"):
             value = _text(getattr(self, name), name, 80)
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value):
@@ -99,6 +104,16 @@ class Study:
                 del constants[name]
             if self.baseline == self.candidate:
                 raise StudyError("baseline and candidate must be distinct policies")
+        elif self.schema_version == 3:
+            for name, choices in (("evaluator", OBJECTIVES), ("baseline", POLICIES), ("candidate", POLICIES)):
+                value = getattr(self, name)
+                if type(value) is not str or (value not in choices and not is_custom_identifier(value)):
+                    raise StudyError(f"{name} must be a reviewed built-in or custom:<id>")
+                del constants[name]
+            if not any(is_custom_identifier(v) for v in (self.evaluator, self.baseline, self.candidate)):
+                raise StudyError("schema_version 3 requires at least one custom:<id> evaluator or policy")
+            if self.baseline == self.candidate:
+                raise StudyError("baseline and candidate must be distinct policies")
         for name, expected in constants.items():
             if type(getattr(self, name)) is not str or getattr(self, name) != expected:
                 raise StudyError(f"{name} must be {expected!r}")
@@ -107,7 +122,10 @@ class Study:
             for axis in _sequence(self.domain, "domain", 2)
         )
         for low, high in domain:
-            if not (-10.0 <= low <= 0.0 and 1.0 <= high <= 10.0):
+            if self.schema_version == 3:
+                if not (-10.0 <= low < high <= 10.0):
+                    raise StudyError("domain must lie in [-10,10]^2 with low < high")
+            elif not (-10.0 <= low <= 0.0 and 1.0 <= high <= 10.0):
                 raise StudyError("domain must lie in [-10,10]^2 and contain controls (0,0) and (1,1)")
         object.__setattr__(self, "domain", domain)
         start = tuple(_number(v, "start coordinate") for v in _sequence(self.start, "start", 2))
@@ -231,4 +249,19 @@ def builtin_study(evaluator="rosenbrock-2d-v1", baseline="uniform_random", candi
                 hypothesis=f"{candidate} will obtain a lower confirmation median best objective than {baseline}.")
     if evaluator != "rosenbrock-2d-v1":
         data.update(domain=[[-2.0, 2.0], [-2.0, 2.0]], start=[-1.2, 1.0])
+    return Study.from_dict(data)
+
+
+def custom_study(evaluator: str, baseline: str = "uniform_random",
+                 candidate: str = "coordinate_refinement", *,
+                 domain: list[list[float]] | None = None,
+                 start: list[float] | None = None) -> Study:
+    """New schema-3 draft referencing at least one source-bound custom:<id> adapter."""
+    slug = re.sub(r"[^A-Za-z0-9._-]+", "-", f"{evaluator}-{candidate}-v-{baseline}").strip("-")[:80]
+    data = dict(DEFAULT_STUDY, schema_version=3, evaluator=evaluator, baseline=baseline, candidate=candidate,
+                study_id=slug,
+                question=f"On {evaluator}, does {candidate} obtain a lower confirmation median best objective than {baseline} at equal evaluation allowance?",
+                hypothesis=f"{candidate} will obtain a lower confirmation median best objective than {baseline}.")
+    data["domain"] = domain if domain is not None else [[-2.0, 2.0], [-2.0, 2.0]]
+    data["start"] = start if start is not None else [-1.2, 1.0]
     return Study.from_dict(data)

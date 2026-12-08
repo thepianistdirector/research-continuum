@@ -166,17 +166,22 @@ CREATE TRIGGER observations_no_staging BEFORE INSERT ON observations
 
 
 def create(study: Study, database: str | Path, *, expected_evaluator: str | None = None,
-           reproduction_source: dict | None = None, campaign_source: dict | None = None) -> dict:
+           reproduction_source: dict | None = None, campaign_source: dict | None = None,
+           adapter: object | None = None) -> dict:
     """Freeze a new campaign; refuse replacing any existing database, even a partial one."""
+    if study.schema_version == 3 and adapter is None:
+        raise CampaignError("schema_version 3 studies require a loaded custom adapter")
+    if study.schema_version in (1, 2) and adapter is not None:
+        raise CampaignError("schema_version 1 and 2 studies do not accept custom adapters")
     path = _path(database)
     path.parent.mkdir(parents=True, exist_ok=True)
     with _writer_lock(path):
         if path.exists():
             raise CampaignError("Database already exists; resume it or choose a new path")
-        expected = expected_evaluator or evaluator_identity()
+        expected = expected_evaluator or evaluator_identity(adapter)
         # Validate the requested source identity before creating an accepted campaign.
-        Evaluator(study, expected_identity=expected)
-        control_results = controls(study)
+        Evaluator(study, expected_identity=expected, adapter=adapter)
+        control_results = controls(study, adapter=adapter)
         if not all(c.get("passed") is True for c in control_results):
             raise CampaignError("Evaluator controls failed; no campaign was admitted")
         meta = {
@@ -189,6 +194,12 @@ def create(study: Study, database: str | Path, *, expected_evaluator: str | None
             "trial_specs": trial_specs(study), "allocations": allocations(study),
             "controls": control_results,
         }
+        if adapter is not None:
+            meta["source_records"].append({
+                "id": "source-custom-adapter", "type": "SourceRecord", "schema_version": 1,
+                "description": f"Source-bound local custom adapter {adapter.path.name} (trusted local process, not a Wave 07 sandbox)",
+                "license": "USER-SUPPLIED", "locator": "sha256:" + adapter.sha256,
+            })
         if campaign_source is not None:
             if (type(campaign_source) is not dict or set(campaign_source) != {"id", "digest"}
                     or type(campaign_source["id"]) is not str or not campaign_source["id"]
@@ -259,7 +270,7 @@ def _snapshot(db: sqlite3.Connection) -> dict:
     return result
 
 
-def inspect(database: str | Path, *, validate: bool = True) -> dict:
+def inspect(database: str | Path, *, validate: bool = True, adapter: object | None = None) -> dict:
     """Read one committed snapshot. Inspection never starts or reconciles work."""
     db = _connect(_path(database), readonly=True)
     try:
@@ -272,7 +283,7 @@ def inspect(database: str | Path, *, validate: bool = True) -> dict:
         db.close()
     if validate:
         from .evidence import validate_snapshot
-        validate_snapshot(result)
+        validate_snapshot(result, adapter=adapter)
     return result
 
 
@@ -333,8 +344,9 @@ def _fault(point: str, requested: str | None) -> None:
         os.kill(os.getpid(), signal.SIGKILL)
 
 
-def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str | None = None) -> dict:
-    """Reconcile process death and execute finite built-in work under the campaign lock.
+def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str | None = None,
+        adapter: object | None = None) -> dict:
+    """Reconcile process death and execute finite built-in or adapter work under the campaign lock.
 
     max_trials pauses after that many logical trials without changing frozen budgets.
     _crash_at is a test seam, never accepted from a study or an exported bundle.
@@ -351,11 +363,11 @@ def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str |
         try:
             from .evidence import validate_snapshot
             snapshot = _snapshot(db)
-            validate_snapshot(snapshot)
+            validate_snapshot(snapshot, adapter=adapter)
             study = Study.from_dict(snapshot["study"])
             if study.digest != snapshot["study_digest"]:
                 raise CampaignError("Accepted study identity changed")
-            evaluator = Evaluator(study, expected_identity=snapshot["evaluator_digest"])
+            evaluator = Evaluator(study, expected_identity=snapshot["evaluator_digest"], adapter=adapter)
             if environment() != snapshot["environment"]:
                 raise CampaignError("Runtime identity changed; resume using the original release and environment")
             # Only a process holding flock can reconcile. A live owner cannot be presumed dead.
@@ -380,7 +392,7 @@ def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str |
                     start_wall, start_cpu = time.monotonic(), time.process_time()
                     _fault("after-admission", _crash_at)
                     try:
-                        policy = make_policy(trial["policy"], study, trial["seed"])
+                        policy = make_policy(trial["policy"], study, trial["seed"], adapter=adapter)
                         for index in range(study.evaluations_per_policy):
                             if time.monotonic() - start_wall >= study.attempt_timeout_seconds:
                                 raise TimeoutError("Attempt elapsed-time limit reached")
@@ -411,10 +423,10 @@ def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str |
                         _terminal(db, attempt_id, _result(db, attempt_id, "TIMED_OUT", "Attempt elapsed-time limit reached",
                                                          start_wall, start_cpu))
                     except (ValueError, RuntimeError, StopIteration):
-                        _terminal(db, attempt_id, _result(db, attempt_id, "INVALID", "Built-in proposal or evaluator contract rejected",
+                        _terminal(db, attempt_id, _result(db, attempt_id, "INVALID", "Proposal or evaluator contract rejected",
                                                          start_wall, start_cpu))
                         # Contract rejection is a fail-closed campaign stop, not another exploratory query.
-                        raise CampaignError("Built-in contract rejected; retained invalid attempt, review before resuming") from None
+                        raise CampaignError("Contract rejected; retained invalid attempt, review before resuming") from None
                     except sqlite3.DatabaseError:
                         # Storage ambiguity must remain recoverable. Never invent a terminal after a failed commit.
                         raise CampaignError("Storage write failed; preserve database and resume after resolving the cause") from None
@@ -422,7 +434,7 @@ def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str |
                 if max_trials is not None and processed >= max_trials:
                     break
             result = _snapshot(db)
-            validate_snapshot(result)
+            validate_snapshot(result, adapter=adapter)
             return result
         finally:
             db.close()

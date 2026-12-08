@@ -63,11 +63,25 @@ def _source_identity() -> str:
 _IMPORTED_SOURCE_IDENTITY = _source_identity()
 
 
-def evaluator_identity() -> str:
-    # Bind acceptance to this imported release, not to subsequently edited disk bytes.
+def evaluator_identity(adapter: object | None = None) -> str:
+    # Bind acceptance to this imported release (and custom adapter bytes when supplied).
     if _source_identity() != _IMPORTED_SOURCE_IDENTITY:
         raise EvaluatorMismatch("source changed since import; restart using one unchanged release")
-    return _IMPORTED_SOURCE_IDENTITY
+    if adapter is None:
+        return _IMPORTED_SOURCE_IDENTITY
+    adapter.verify_unchanged()
+    digest = hashlib.sha256()
+    digest.update(_IMPORTED_SOURCE_IDENTITY.encode("ascii") + b"\0custom-adapter\0")
+    digest.update(adapter.sha256.encode("ascii"))
+    return digest.hexdigest()
+
+
+def objective_info(study: Study, adapter: object | None = None) -> dict:
+    if study.evaluator in OBJECTIVE_INFO:
+        return OBJECTIVE_INFO[study.evaluator]
+    if study.schema_version == 3 and adapter is not None and study.evaluator in adapter.objectives:
+        return adapter.objectives[study.evaluator].info()
+    raise ValueError(f"unknown objective {study.evaluator!r} for schema_version {study.schema_version}")
 
 
 def _finite_number(value: object, name: str) -> float:
@@ -93,16 +107,28 @@ def _valid_point(point: object, domain: tuple) -> Point:
 
 
 class Evaluator:
-    """Only validated proposals cross the reviewed objective boundary."""
+    """Only validated proposals cross the reviewed or source-bound objective boundary."""
 
-    __slots__ = ("_domain", "_identity", "_objective_calls", "_function")
+    __slots__ = ("_domain", "_identity", "_objective_calls", "_function", "_adapter", "_custom_spec")
 
-    def __init__(self, study: Study, expected_identity: str | None = None):
+    def __init__(self, study: Study, expected_identity: str | None = None, adapter: object | None = None):
         if type(study) is not Study:
             raise ValueError("evaluator requires a validated Study")
-        self._function = _OBJECTIVES[study.evaluator]
+        if study.schema_version in (1, 2) and adapter is not None:
+            raise ValueError("schema_version 1 and 2 studies do not accept custom adapters")
+        if study.schema_version == 3 and adapter is None:
+            raise ValueError("schema_version 3 studies require a loaded custom adapter")
+        self._adapter = adapter
+        self._custom_spec = None
+        if study.evaluator in _OBJECTIVES:
+            self._function = _OBJECTIVES[study.evaluator]
+        elif study.schema_version == 3 and study.evaluator in adapter.objectives:
+            self._custom_spec = adapter.objectives[study.evaluator]
+            self._function = self._custom_spec.fn
+        else:
+            raise ValueError(f"evaluator {study.evaluator!r} is not declared in built-ins or adapter")
         self._domain = study.domain
-        self._identity = evaluator_identity() if expected_identity is None else expected_identity
+        self._identity = evaluator_identity(adapter) if expected_identity is None else expected_identity
         self._objective_calls = 0
         self.verify_identity()
 
@@ -114,9 +140,15 @@ class Evaluator:
         if (objective is not _ORIGINAL_OBJECTIVE or objective.__code__ is not _ORIGINAL_CODE
                 or _OBJECTIVES != _ORIGINAL_REGISTRY
                 or any(globals()[name] is not func or func.__code__ is not code
-                       for name, func, code in _ORIGINAL_FUNCTIONS)
-                or self._function not in tuple(f for _, f, _ in _ORIGINAL_FUNCTIONS)
-                or evaluator_identity() != self._identity):
+                       for name, func, code in _ORIGINAL_FUNCTIONS)):
+            raise EvaluatorMismatch("frozen evaluator identity changed; use the accepted original release")
+        if self._custom_spec is None:
+            if self._function not in tuple(f for _, f, _ in _ORIGINAL_FUNCTIONS):
+                raise EvaluatorMismatch("frozen evaluator identity changed; use the accepted original release")
+        else:
+            if self._function is not self._custom_spec.fn or getattr(self._function, "__code__", None) is not self._custom_spec.code:
+                raise EvaluatorMismatch("custom objective mutated in memory")
+        if evaluator_identity(self._adapter) != self._identity:
             raise EvaluatorMismatch("frozen evaluator identity changed; use the accepted original release")
 
     def evaluate(self, point: Point) -> float:
@@ -227,25 +259,35 @@ class CoordinateRefinement(_Policy):
                 self._sweep_improved = False
 
 
-def make_policy(name: str, study: Study, seed: int) -> _Policy:
+def make_policy(name: str, study: Study, seed: int, adapter: object | None = None) -> _Policy:
     if type(study) is not Study:
         raise ValueError("policy requires a validated Study")
     if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
         raise ValueError("seed must be an integer from zero to 2^32-1")
+    if study.schema_version in (1, 2) and adapter is not None:
+        raise ValueError("schema_version 1 and 2 studies do not accept custom adapters")
+    if study.schema_version == 3 and adapter is None:
+        raise ValueError("schema_version 3 studies require a loaded custom adapter")
     if name == "uniform_random":
         return UniformRandom(study.domain, study.evaluations_per_policy, seed)
-    if name == "grid_search" and study.schema_version == 2:
+    if name == "grid_search" and study.schema_version in (2, 3):
         return GridSearch(study.domain, study.evaluations_per_policy)
-    if name == "coordinate_refinement" or (name == "coordinate_fixed_step" and study.schema_version == 2):
+    if name == "coordinate_refinement" or (name == "coordinate_fixed_step" and study.schema_version in (2, 3)):
         return CoordinateRefinement(study.domain, study.evaluations_per_policy, study.start,
                                     study.initial_step, shrink=name == "coordinate_refinement")
-    raise ValueError("only reviewed policies for this schema version are supported")
+    if study.schema_version == 3 and adapter is not None and name in adapter.policies:
+        adapter.verify_unchanged()
+        from .adapters import BoundedCustomPolicy
+        spec = adapter.policies[name]
+        inner = spec.factory(study.domain, study.evaluations_per_policy, seed, study.start, study.initial_step)
+        return BoundedCustomPolicy(study.domain, study.evaluations_per_policy, inner)
+    raise ValueError("only reviewed built-in or declared custom policies for this schema version are supported")
 
 
-def controls(study: Study) -> list[dict]:
-    evaluator = Evaluator(study)
+def controls(study: Study, adapter: object | None = None) -> list[dict]:
+    evaluator = Evaluator(study, adapter=adapter)
     records = []
-    info = OBJECTIVE_INFO[study.evaluator]
+    info = objective_info(study, adapter=adapter)
     for name, point, expected in (
         ("known_minimum", Point(*info["minimum"]), 0.0),
         ("known_nonzero", Point(*info["control"]), info["control_value"]),
@@ -271,7 +313,7 @@ def controls(study: Study) -> list[dict]:
         records.append({"name": name, "expected": "rejected", "observed": observed,
                         "passed": observed == "rejected", "objectiveCalls": evaluator.objective_calls - before})
     try:
-        Evaluator(study, expected_identity="0" * 64)
+        Evaluator(study, expected_identity="0" * 64, adapter=adapter)
     except EvaluatorMismatch:
         observed = "rejected"
     else:

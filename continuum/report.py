@@ -52,11 +52,12 @@ def _table(caption, headings, rows, label):
             f"<table><caption>{_e(caption)}</caption><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>")
 
 
-def render(snapshot, summary):
+def render(snapshot, summary, adapter=None):
     """Render only prevalidated evidence and derived data; escape all input text."""
-    from .numerical import OBJECTIVE_INFO
+    from .numerical import objective_info
+    from .study import Study
     study = snapshot["study"]
-    formula = OBJECTIVE_INFO[study["evaluator"]]["formula"]
+    formula = objective_info(Study.from_dict(study), adapter=adapter)["formula"]
     titles = {"CANDIDATE_LOWER": f"{study['candidate']} has the lower confirmation median.",
               "BASELINE_LOWER": f"{study['baseline']} has the lower confirmation median.",
               "TIE": "The confirmation medians are tied.",

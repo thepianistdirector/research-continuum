@@ -125,19 +125,19 @@ def _terminal(value, observations, study, *, staged=False):
         _require(value["status"] == "COMPLETED", "only complete results may be staged")
 
 
-def validate_snapshot(snapshot, require_complete=False):
+def validate_snapshot(snapshot, require_complete=False, adapter=None):
     """Reject malformed accounting, evaluator drift and false computational evidence.
 
 Partial local campaigns are valid. Complete exports need every logical trial
 completed or exhausted, including all retained failed attempts and terminals.
 """
     try:
-        _validate_snapshot(snapshot, require_complete)
+        _validate_snapshot(snapshot, require_complete, adapter=adapter)
     except (KeyError, TypeError, OverflowError, RecursionError) as exc:
         raise ValueError("malformed evidence snapshot") from exc
 
 
-def _validate_snapshot(snapshot, require_complete):
+def _validate_snapshot(snapshot, require_complete, adapter=None):
     _keys(snapshot, "schema_version campaign_id study study_digest evaluator_digest environment created_at source_records trial_specs allocations controls attempts events", "snapshot")
     _require(type(snapshot["schema_version"]) is int and snapshot["schema_version"] == 1,
              "unsupported snapshot version")
@@ -146,7 +146,11 @@ def _validate_snapshot(snapshot, require_complete):
     study = Study.from_dict(snapshot["study"])
     _require(snapshot["study"] == study.to_dict(), "non-canonical study")
     _require(snapshot["study_digest"] == study.digest, "study digest mismatch")
-    _require(snapshot["evaluator_digest"] == evaluator_identity(), "evaluator digest mismatch: use original release")
+    if study.schema_version in (1, 2):
+        _require(adapter is None, "schema_version 1 and 2 studies do not accept custom adapters")
+    elif study.schema_version == 3:
+        _require(adapter is not None, "schema_version 3 studies require a loaded custom adapter")
+    _require(snapshot["evaluator_digest"] == evaluator_identity(adapter), "evaluator digest mismatch: use original release")
     _keys(snapshot["environment"], "python implementation system machine sqlite package_version runtime_digest", "environment")
     for field, value in snapshot["environment"].items():
         _text(value, "environment " + field, 256)
@@ -161,6 +165,10 @@ def _validate_snapshot(snapshot, require_complete):
             _text(source[field], "source " + field)
         _require(source["id"] not in source_ids, "duplicate source id")
         source_ids.add(source["id"])
+    if study.schema_version == 3:
+        adapter_sources = [s for s in snapshot["source_records"] if s["id"] == "source-custom-adapter"]
+        _require(len(adapter_sources) == 1 and adapter_sources[0]["locator"] == "sha256:" + adapter.sha256,
+                 "custom adapter source digest binding missing or mismatched")
     expected = {row["id"]: row for row in _schedule(study)}
     _require(type(snapshot["trial_specs"]) is list, "invalid trial schedule")
     actual = {}
@@ -187,13 +195,13 @@ def _validate_snapshot(snapshot, require_complete):
         _keys(control, "name expected observed passed objectiveCalls", "control")
         _integer(control["objectiveCalls"], "control calls")
         _require(type(control["passed"]) is bool, "control verdict must be boolean")
-    _require(snapshot["controls"] == controls(study), "evaluator controls missing or altered")
+    _require(snapshot["controls"] == controls(study, adapter=adapter), "evaluator controls missing or altered")
     _require(all(row["passed"] is True for row in snapshot["controls"]), "evaluator control failed")
 
     _require(type(snapshot["attempts"]) is list, "invalid attempts")
     _require(len(snapshot["attempts"]) <= len(expected) * study.max_attempts_per_trial, "too many attempts")
     by_id, by_trial, charges = {}, {key: [] for key in expected}, {key: 0 for key in reserves}
-    evaluator = Evaluator(study, expected_identity=snapshot["evaluator_digest"])
+    evaluator = Evaluator(study, expected_identity=snapshot["evaluator_digest"], adapter=adapter)
     for attempt in snapshot["attempts"]:
         _keys(attempt, "id trial_id number retry_of charged_evaluations started_at observations terminal staged", "attempt")
         _text(attempt["id"], "attempt id", 128)
@@ -213,7 +221,7 @@ def _validate_snapshot(snapshot, require_complete):
         observations = attempt["observations"]
         _require(type(observations) is list and len(observations) <= study.evaluations_per_policy,
                  "observation allowance exceeded")
-        policy = make_policy(spec["policy"], study, spec["seed"])
+        policy = make_policy(spec["policy"], study, spec["seed"], adapter=adapter)
         for index, observation in enumerate(observations):
             _keys(observation, "index point value", "observation")
             _integer(observation["index"], "observation index")
@@ -310,9 +318,9 @@ def _compare_sequences(original, fresh, tolerance):
     return "MATCH"
 
 
-def summarize(snapshot):
+def summarize(snapshot, adapter=None):
     """Return descriptive outcomes only; scientific review remains unfulfilled."""
-    validate_snapshot(snapshot)
+    validate_snapshot(snapshot, adapter=adapter)
     study = Study.from_dict(snapshot["study"])
     grouped = {spec["id"]: [] for spec in snapshot["trial_specs"]}
     for attempt in snapshot["attempts"]:
@@ -381,10 +389,12 @@ def summarize(snapshot):
             "reserved_evaluations": sum(r["capacity"] for r in snapshot["allocations"]),
             "control_objective_calls": sum(row["objectiveCalls"] for row in snapshot["controls"]),
             "failed_attempts": sum(g["failed_attempts"] for g in groups), "limitations": LIMITATIONS.copy()}
-    if study.schema_version == 2:
+    if study.schema_version in (2, 3):
         from .analysis import study_uncertainty
-        result["uncertainty"] = study_uncertainty(study, result)
+        result["uncertainty"] = study_uncertainty(study, result, adapter=adapter)
         result["limitations"][2] = "The frozen verdict is descriptive. Seed resampling intervals are conditional summaries, not population confidence or significance guarantees."
+    if study.schema_version == 3:
+        result["limitations"].append("Custom adapter executed in one trusted local process; not an adversarial sandbox (Wave 07 containment is separate).")
     return result
 
 
@@ -496,15 +506,15 @@ def _read_json(data):
         raise ValueError("invalid UTF-8 JSON") from exc
 
 
-def _payloads(snapshot):
+def _payloads(snapshot, adapter=None):
     from .report import render
-    summary = summarize(snapshot)
+    summary = summarize(snapshot, adapter=adapter)
     return {"evidence.json": canonical_bytes(snapshot), "summary.json": canonical_bytes(summary),
             "records.json": canonical_bytes(_records(snapshot, summary)),
-            "report.html": render(snapshot, summary).encode("utf-8")}
+            "report.html": render(snapshot, summary, adapter=adapter).encode("utf-8")}
 
 
-def verify_bundle(path):
+def verify_bundle(path, adapter=None):
     """Verify a strict regular-file inventory and replay all trusted computation."""
     path = Path(path)
     _require(path.is_dir() and not path.is_symlink(), "bundle must be a real directory")
@@ -535,9 +545,9 @@ def verify_bundle(path):
         _integer(entry["bytes"], "file bytes")
         _require(entry == {"sha256": hashlib.sha256(data[name]).hexdigest(), "bytes": len(data[name])}, "bundle checksum/size mismatch: " + name)
     snapshot = _read_json(data["evidence.json"])
-    validate_snapshot(snapshot, require_complete=True)
+    validate_snapshot(snapshot, require_complete=True, adapter=adapter)
     _require(all(manifest[field] == snapshot[field] for field in ("campaign_id", "study_digest", "evaluator_digest")), "manifest evidence identity mismatch")
-    expected = _payloads(snapshot)
+    expected = _payloads(snapshot, adapter=adapter)
     for name in FILES:
         _require(data[name] == expected[name], "derived or canonical bundle evidence differs: " + name)
     return snapshot
@@ -579,14 +589,14 @@ def _sync_directory(path):
         os.close(fd)
 
 
-def export_bundle(snapshot, destination):
+def export_bundle(snapshot, destination, adapter=None):
     """Stage, fsync, verify and atomically reveal a complete, immutable-by-policy bundle."""
-    validate_snapshot(snapshot, require_complete=True)
+    validate_snapshot(snapshot, require_complete=True, adapter=adapter)
     destination = Path(destination).absolute()
     if os.path.lexists(destination):
         raise FileExistsError(errno.EEXIST, "bundle destination already exists", str(destination))
     _require(destination.parent.is_dir(), "bundle parent directory must already exist")
-    payloads = _payloads(snapshot)
+    payloads = _payloads(snapshot, adapter=adapter)
     _require(all(len(value) <= FILE_LIMIT for value in payloads.values())
              and sum(map(len, payloads.values())) <= BUNDLE_LIMIT, "bundle size exceeds supported limits")
     manifest = {"schema_version": 1, "type": "PublicationBundle",
@@ -602,7 +612,7 @@ def export_bundle(snapshot, destination):
                 stream.flush()
                 os.fsync(stream.fileno())
         _sync_directory(staging)
-        verify_bundle(staging)
+        verify_bundle(staging, adapter=adapter)
         _rename_noreplace(staging, destination)
         _sync_directory(destination.parent)
     finally:
