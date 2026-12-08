@@ -8,8 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
-from continuum import campaign, diff
+from continuum import campaign, diff, store
 from continuum.study import builtin_study
 
 
@@ -85,6 +86,21 @@ class CampaignDiffTests(unittest.TestCase):
         self.assertEqual(row["charged_evaluations"]["delta"], 0)
         self.assertEqual(row["failed_attempts"]["delta"], 0)
         self.assertEqual(row["environment_differences"], {})
+
+        # A runtime-only difference is reported but is not an outcome change.
+        real_env = store.environment()
+        other_env = dict(real_env, machine=real_env["machine"] + "-other")
+        env_dir = self.root / "run-alpha-other-env"
+        with mock.patch.object(store, "environment", return_value=other_env):
+            campaign.create(campaign.verify(bundle_a)["frozen"]["plan"], env_dir)
+            bundle_env = campaign.export(campaign.run(env_dir), self.root / "bundle-alpha-other-env")
+        env_only = diff.diff_campaigns(bundle_a, bundle_env)
+        self.assertTrue(env_only["same_plan"])
+        self.assertTrue(env_only["environment_changed"])
+        self.assertTrue(env_only["studies"][0]["environment_changed"])
+        self.assertIn("machine", env_only["studies"][0]["environment_differences"])
+        self.assertEqual(env_only["studies"][0]["status"], "unchanged")
+        self.assertFalse(env_only["has_changes"])
 
         # Revising the frozen campaign plan/question sets same_plan=False and has_changes=True.
         revised = diff.diff_campaigns(bundle_a, bundle_revised)
@@ -192,6 +208,34 @@ class CampaignDiffTests(unittest.TestCase):
         parsed = json.loads(res_json.stdout)
         self.assertEqual(parsed["type"], "CampaignDiff")
         self.assertTrue(parsed["has_changes"])
+
+    def test_cli_refuses_dangling_symlink_output_without_creating_target(self) -> None:
+        entries = [{"id": "sphere", "study": _mini_study("sphere-2d-v1"), "ablation_of": None, "factor": None}]
+        bundle_a = _build_bundle(self.root, "link-a", entries)
+        bundle_b = _build_bundle(self.root, "link-b", entries)
+        target = self.root / "elsewhere" / "created-by-diff.json"
+        target.parent.mkdir()
+        link = self.root / "diff-link.json"
+        link.symlink_to(target)
+        res = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b, "--out", link)
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("already exists", res.stderr)
+        self.assertFalse(target.exists())
+        self.assertTrue(link.is_symlink())
+
+    def test_cli_refuses_differently_cased_bundle_path_on_case_insensitive_fs(self) -> None:
+        entries = [{"id": "sphere", "study": _mini_study("sphere-2d-v1"), "ablation_of": None, "factor": None}]
+        bundle_a = _build_bundle(self.root, "case-a", entries)
+        bundle_b = _build_bundle(self.root, "case-b", entries)
+        recased = bundle_a.parent / bundle_a.name.upper()
+        if not recased.exists():
+            self.skipTest("filesystem is case-sensitive")
+        before = sorted(p.name for p in bundle_a.iterdir())
+        res = self.cli("campaign-diff", "--base", bundle_a, "--target", bundle_b, "--out", recased / "diff.json")
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("outside the accepted input bundles", res.stderr)
+        self.assertEqual(sorted(p.name for p in bundle_a.iterdir()), before)
+        campaign.verify(bundle_a)
 
 
 if __name__ == "__main__":

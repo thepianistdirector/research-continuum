@@ -155,6 +155,10 @@ def main(argv: list[str] | None = None) -> int:
                 from . import diff
                 out_path: Path | None = None
                 if args.out:
+                    # Check the literal path first: resolving a dangling symlink would otherwise
+                    # hide the existing link and create its target.
+                    if os.path.lexists(args.out):
+                        raise ValueError("Diff output path already exists; choose a new path")
                     out_path = Path(args.out).resolve()
                     base_path, target_path = Path(args.base).resolve(), Path(args.target).resolve()
                     candidates = (out_path, *out_path.parents)
