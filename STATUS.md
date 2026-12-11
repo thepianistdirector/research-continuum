@@ -1,4 +1,6 @@
-# Current state
+# Release evidence through September 2026
+
+See [progress](PROGRESS.md) for subsequent changes and the current contributor queue.
 
 Last updated: 2026-09-08. Maintainer: Lucas Santana ([thepianistdirector](https://github.com/thepianistdirector)). The current task ledger is plan/tasks.json; generated task/roadmap views derive from it. This file records the current evidence and handoff, not a second task ledger.
 

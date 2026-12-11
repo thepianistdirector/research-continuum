@@ -8,135 +8,133 @@ This programme contains **228 current task rows in 28 waves**, including **50 na
 
 ## Roadmap in plain words
 
+A reviewer should be able to regenerate a figure, inspect every attempt and challenge a result with one command. Today the offline workbench checks small numerical studies with trusted built-ins. The next test is whether a second lab can change one input, see verification fail and explain exactly why.
+
+These are targets. See [progress](PROGRESS.md) for shipped evidence.
+
 ### Next 3 months
 
-**Month 1 (December 2026)** (Wave 1 · Dec 8–21: Old results stay checkable; Wave 2 · Dec 22–Jan 4: A safe base for your own code). We start by protecting what already exists. An automatic test proves that results made with version 0.5 still check out, a new command shows exactly which code a result is tied to, and newcomers get a doctor command, clear error codes and a first-contribution guide. Then we remove a weakness: today any change to the tool's core can make older sealed results fail their check. By early January that is designed away, a researcher's own file can be loaded and checked safely, and a security policy explains how to report a way to fake a result.
+**Month 1 (December 2026)** (Check a laptop and an old result; Price a run and catch a changed byte). Diagnose the environment, watch progress and reject a damaged bundle in CI. Submit decision 004 for maintainer review. Preview the reserve without writes, isolate the broken export in a folder and verify a legacy fixture before accepting trusted inputs.
 
-**Month 2 (January 2027)** (Wave 3 · Jan 5–18: Bring your own function; Wave 4 · Jan 19–Feb 1: Bring your own search strategy). Researchers bring their own work. First you point the tool at a file with your own function to minimise; it checks the function behaves sensibly, records exactly which version of the file was used, keeps every crash on the record, and refuses to check the result if the file later changes. Then you do the same with your own search strategy and compare it with the built-in ones under exactly the same budget, in single experiments and in larger groups of experiments.
+**Month 2 (January 2027)** (Prove which objective ran; Compare strategies at equal cost). Replay a trusted example, retain its crashes and detect a changed helper. Explain environment drift and the limits of local execution. Run a seeded policy, account for repeated samples, recover an interrupted worker and mark unfinished evidence partial.
 
-**Month 3 (February 2027)** (Wave 5 · Feb 2–15: Harder tests and readable results; Wave 6 · Feb 16–Mar 1: Release 0.6). We make claims harder to fake and results easier to read. New test functions full of traps and stronger baseline strategies raise the bar a new method has to clear. Comparisons, one-screen summaries and failure messages become readable pages and plain sentences. The quarter ends with version 0.6: installable with pip, checked end to end by one script, and proven on every release to rerun from Linux on macOS.
+**Month 3 (February 2027)** (Challenge a paper table; Rehearse 0.6 across two systems). Freeze a win rule, compare on harder fixtures and trace each accessible table row back to a verified bundle, including null results. Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.
 
 ### Next 12 months
 
-**Quarter 1 (December to February), version 0.6.** By the end of February you can test your own function or search strategy, get a sealed result tied to the exact code you used, compare two sealed results side by side, and hand them to someone on a different operating system who can rerun them. Today you can only use the built-in test functions and strategies.
+**Q1 · Dec 2026–Feb 2027 · 0.6.** A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.
 
-**Quarter 2 (March to May), version 0.7.** By the end of May you can run code you do not trust, such as a stranger's search strategy or a change proposed by an AI coding agent, on your own machine inside a locked-down sandbox that blocks the network, limits memory and time, and cannot touch your files. Final test data stays sealed until the very end, so a method that tunes itself cannot peek at it. Today the tool refuses to run untrusted code at all.
+**Q2 · Mar–May 2027 · 0.7 (RC-W06–W08).** A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.
 
-**Quarter 3 (June to August), version 0.8.** By the end of August you can run small machine-learning training experiments on an ordinary computer and pit an automated research agent against a human-designed baseline with exactly the same total computing time and retries, keeping every attempt the agent made, including the crashes and the ideas that did not work. Today the tool only handles small numerical problems.
+**Q3 · Jun–Aug 2027 · 0.8 (RC-W09–W14).** A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.
 
-**Quarter 4 (September to November), version 1.0.** By the end of November a stranger on different hardware can rerun your published result and sign a receipt saying whether it matched, and results from many studies link together so a finding and the evidence against it stay side by side. The same approach covers speed-versus-quality tests of trained models and fair tests of search over documents. Today no one outside your own machine can vouch for your result.
+**Q4 · Sep–Nov 2027 · 1.0 (RC-W15–W27).** A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim.
 
 ### In 3 years
 
-In three years, attaching a sealed, rerunnable result to a machine-learning paper or benchmark entry is as normal as attaching the code. Conference reviewers, benchmark maintainers and journal editors check a central claim with one command instead of asking for code by email. AI research agents run inside Research Continuum by default, so every claim they make arrives with its full history of attempts, failures and computing cost. A public, searchable record of rerun results, including negative ones, lets researchers see what has already been tried before they spend a week repeating it.
+A reviewer can take a paper artifact offline, replay its central comparison and file a linked counterexample. Aim for two independent verifier implementations and public negative receipts across numerical and training studies.
 
 ### In 5 years
 
-In five years, no result in computational research has to be taken on trust. Checking a paper's main claim takes minutes on a laptop, and repeating someone else's study is cheap and routine instead of a heroic project. The shared record of results has become the field's memory: it keeps the failures and contradictions that papers leave out, so people and AI agents stop repeating dead ends and can see which findings have actually held up across independent machines. Labs and funders use it to audit large automated research campaigns, and anyone, anywhere, can challenge a claim with evidence rather than opinion.
+A lab can follow a disputed figure back through studies, including failed replications. Test this by tracing a contradiction across independently maintained archives without relying on one service.
 
 ## Next 3 months: waves and quests
 
-Every quest below is published on the [Tanduna project page](https://tanduna.com/projects/research-continuum/roadmap) with its goal, instructions, allowed paths, required commands and acceptance checks; the six waves group quests from two published plans. Sizes follow Tanduna's Gauntlet classes (S up to 250 changed lines, M up to 400). Quests that depend on others start only after those merge; RC-Q16 also waits until the design note from RC-Q13 reads `Status: Accepted` on `main`. The quarter plan holds 55 new quests. The earlier wave-1 quests RC-Q03, RC-Q04 and RC-Q08 are listed in the waves where they belong but stay published in their own plan and are not duplicated; [tanduna/quarter-plan.json](tanduna/quarter-plan.json) records this grouping for Tanduna's re-plan feature; RC-Q33, RC-Q35 and the adapter quests supersede the catalog entries RC-Q01, RC-Q02 and RC-Q07.
+Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. Demo names and review order below are proposed. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.
 
-### Wave 1 · Dec 8–21: Old results stay checkable (8–21 Dec 2026)
+### Parallel · Review the evidence offline (Q1)
 
-Done when: Results made with version 0.5 have a tested guarantee, the evaluator identity is visible, and newcomers have the tools to contribute.
+Done when: Open a bookmarked trial, reconcile two checksummed CSVs and check the baseline pin without executing upstream code.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts (published earlier in the wave-1 plan) | — | none | `tsk_be19e0052875e8bb1cd1f8500fe65307` |
-| [RC-Q04] Persist search and filter state in offline HTML workbench URL hash (published earlier in the wave-1 plan) | — | none | `tsk_8e60ad1e6b800cc214827a8eb233b039` |
-| [RC-Q13] Write the design note for keeping old evidence verifiable | S | none | `tsk_0932f74b87656625a31871ae7e363b43` |
-| [RC-Q14] Add a test that an evidence bundle from version 0.5.0 still verifies | S | none | `tsk_6dcb4ad1a377fcc459ed17adf6ca1c3e` |
-| [RC-Q15] Add a command that prints the evaluator identity and the files it covers | S | none | `tsk_58592f53a58369ab407013f92b6cb4e1` |
-| [RC-Q18] Add one local command that runs every required check | S | none | `tsk_f2662cf7c55c89ec21cb3e090f8721e4` |
-| [RC-Q49] Add issue and pull request templates for quests | S | none | `tsk_6ca6001d51e8e01c106f325106d12d5a` |
-| [RC-Q50] Add a doctor command that checks whether a machine can run the tool | S | none | `tsk_a869654d6572692591a754b66345bfda` |
-| [RC-Q51] Test that every command has help text and is documented | S | none | `tsk_890f27a1b573ee62f87d5102f808d489` |
-| [RC-Q52] Document and test every exit code | S | none | `tsk_aede6ddbbac2674dce6eb0e6c42642e3` |
-| [RC-Q53] Show progress while a campaign runs | S | none | `tsk_168b31cbbf117c815ba8722ec291fd9b` |
-| [RC-Q54] Write a first-contribution walkthrough | S | RC-Q18, RC-Q49 | `tsk_ad05c80e6e47c8ad9462dc50918d89b5` |
+| [RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts | 400 | none | [Checks](docs/quests.md#rc-q03) |
+| [RC-Q04] Persist search and filter state in offline HTML workbench URL hash | 400 | none | [Checks](docs/quests.md#rc-q04) |
+| [RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06) | 250 | none | [Checks](docs/quests.md#rc-q08) |
 
-### Wave 2 · Dec 22–Jan 4: A safe base for your own code (22 Dec 2026 – 4 Jan 2027)
+### Wave 1 · Check a laptop and an old result (8–21 Dec 2026)
 
-Done when: Changing the tool no longer breaks older results, and a researcher's file can be loaded and checked safely.
+Done when: Diagnose the environment, watch progress and reject a damaged bundle in CI. Submit decision 004 for maintainer review.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06) (published earlier in the wave-1 plan) | — | none | `tsk_f7f336cb1631f11716a3e7bf77daeb76` |
-| [RC-Q16] Implement the evaluator identity scheme chosen in decision 004 | M | RC-Q13, RC-Q14 | `tsk_f6fd3b6efd7b45d5f9bfa9d243f1a913` |
-| [RC-Q17] Record each release's evaluator identity and check it against release evidence | S | RC-Q15, RC-Q16 | `tsk_0ccc7a66279f710ee8ad8b45987a0a47` |
-| [RC-Q19] Load a researcher's adapter file safely and hash it | S | RC-Q16 | `tsk_2f0a76ebac9e0804fe03e77a47db19fd` |
-| [RC-Q20] Check a custom objective with the same controls as the built-ins | M | RC-Q19 | `tsk_b4111129900b4a96a209a3a61acfa6e3` |
-| [RC-Q55] Test that any single corrupted byte in a sealed result is caught | S | none | `tsk_1a7041565f9ee797aad5e946c49644a4` |
-| [RC-Q56] Verify a whole folder of sealed results in one command | S | none | `tsk_b1bc96f1b6f51671a91dd3e181f69386` |
-| [RC-Q57] Preview a campaign's total cost before freezing it | S | none | `tsk_b8c51ad3f904c36197f9c7108ac446ff` |
-| [RC-Q58] Add a security policy with a private way to report problems | S | none | `tsk_66621914f307a2b9a2fed1a6add9de48` |
+| [RC-Q13] Write the design note for keeping old evidence verifiable | 250 | none | [Checks](docs/quests.md#rc-q13) |
+| [RC-Q50] Add a doctor command that checks whether a machine can run the tool | 250 | none | [Checks](docs/quests.md#rc-q50) |
+| [RC-Q53] Show progress while a campaign runs | 250 | none | [Checks](docs/quests.md#rc-q53) |
+| [RC-Q70] Give first-time contributors one check command, quest templates and a walkthrough | 500 | none | [Checks](docs/quests.md#rc-q70) |
+| [RC-Q71] Make every command's help text, documentation and exit codes dependable | 400 | none | [Checks](docs/quests.md#rc-q71) |
+| [RC-Q88] Verify sealed results in your own repository's CI with a ready-made GitHub Action | 400 | none | [Checks](docs/quests.md#rc-q88) |
 
-### Wave 3 · Jan 5–18: Bring your own function (5–18 Jan 2027)
+### Wave 2 · Price a run and catch a changed byte (22 Dec 2026 – 4 Jan 2027)
 
-Done when: A researcher can plug in their own function and get a sealed, rerunnable result tied to that exact file.
+Done when: Preview the reserve without writes, isolate the broken export in a folder and verify a legacy fixture before accepting trusted inputs.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q21] Bind the adapter file into the evaluator identity and the ledger | M | RC-Q20 | `tsk_1b98f6af880c314bf12d7b05bd3a8ac9` |
-| [RC-Q22] Add --adapter to every command that touches a campaign | M | RC-Q21 | `tsk_cb5760186dd779ca1662690b570369df` |
-| [RC-Q23] Keep researcher-code failures as readable failed attempts | M | RC-Q22 | `tsk_0923a3d7ff0a0e9242106d4703361f4e` |
-| [RC-Q24] Write the custom objective tutorial with a working example | S | RC-Q22 | `tsk_a764cca5ba8f0781881e7e6df7a24b99` |
-| [RC-Q25] Prove the full custom-objective journey end to end | M | RC-Q23 | `tsk_ef25846dad28e4d75e46ba4c39c17c5a` |
-| [RC-Q60] Show the researcher's file name and fingerprint in reports | S | RC-Q22 | `tsk_70dd9ad961b697192ecf4e7a29f617a4` |
-| [RC-Q61] Explain clearly that a researcher's code is not sandboxed yet | S | RC-Q19, RC-Q22, RC-Q24, RC-Q58 | `tsk_ac5a7aec50d1c60224173f79ccc6a70b` |
-| [RC-Q63] Show failed attempts per strategy in reports | S | RC-Q23 | `tsk_b9ca272b5e0deabdd90f550320d3cc84` |
+| [RC-Q55] Test that any single corrupted byte in a sealed result is caught | 250 | none | [Checks](docs/quests.md#rc-q55) |
+| [RC-Q56] Verify a whole folder of sealed results in one command | 250 | none | [Checks](docs/quests.md#rc-q56) |
+| [RC-Q57] Preview a campaign's total cost before freezing it | 250 | none | [Checks](docs/quests.md#rc-q57) |
+| [RC-Q68] Keep results sealed with 0.5.0 verifying through the evaluator identity change | 650 | RC-Q13 | [Checks](docs/quests.md#rc-q68) |
+| [RC-Q69] Show which evaluator a result was sealed with and which releases can check it | 500 | RC-Q68 | [Checks](docs/quests.md#rc-q69) |
+| [RC-Q72] Load a researcher's own objective file safely and check it before any campaign runs | 650 | RC-Q68 | [Checks](docs/quests.md#rc-q72) |
 
-### Wave 4 · Jan 19–Feb 1: Bring your own search strategy (19 Jan – 1 Feb 2027)
+### Wave 3 · Prove which objective ran (5–18 Jan 2027)
 
-Done when: A researcher can test their own search strategy against the built-ins under the same budget, alone or in groups of experiments.
+Done when: Replay a trusted example, retain its crashes and detect a changed helper. Explain environment drift and the limits of local execution.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q59] Check a researcher's file without starting a campaign | S | RC-Q20, RC-Q26 | `tsk_36a348f3975a0a68b3f55625dcbd847f` |
-| [RC-Q26] Run a researcher's own search strategy under a fixed budget | M | RC-Q21 | `tsk_c802b16914f4274917ea9adae98771f0` |
-| [RC-Q27] Refuse a study that names a strategy the adapter does not define | S | RC-Q26, RC-Q22 | `tsk_79b2cc0ed94d7915593a6211c3dda29e` |
-| [RC-Q28] Explain clearly when a custom strategy does not replay the same way | S | RC-Q26, RC-Q22 | `tsk_0475c050bf02c6d66a4cf9d19f5fc26b` |
-| [RC-Q29] Let a custom strategy declare itself random for honest uncertainty | S | RC-Q26 | `tsk_a69b2c305489e368a7177f9b36666b72` |
-| [RC-Q30] Add an example search strategy to the tutorial | S | RC-Q26, RC-Q24 | `tsk_dc425047a518267edc5245bd3b3d59af` |
-| [RC-Q31] Allow custom adapters in multi-study campaigns | M | RC-Q26, RC-Q22 | `tsk_9ec5cd8dd2c5eeee29bdb0e1f4493910` |
-| [RC-Q32] Show adapter changes in campaign-diff | S | RC-Q31 | `tsk_ddc07afe7b955295eef9a1cc5c9ae669` |
-| [RC-Q62] Add an example random-restart strategy that declares itself random | S | RC-Q29, RC-Q30 | `tsk_5c5b97fc6d2a59031415299864924456` |
+| [RC-Q75] Run campaigns with a researcher's own file and bind that file into the sealed result | 1050 | RC-Q72 | [Checks](docs/quests.md#rc-q75) |
+| [RC-Q76] Keep every crash of a researcher's code as a readable failed attempt, counted per strategy | 650 | RC-Q75 | [Checks](docs/quests.md#rc-q76) |
+| [RC-Q77] Write the custom-objective tutorial and prove it end to end in CI | 650 | RC-Q75, RC-Q76 | [Checks](docs/quests.md#rc-q77) |
+| [RC-Q73] Tell users plainly that their own code is not sandboxed yet, and how to report security problems | 400 | RC-Q72, RC-Q75, RC-Q77 | [Checks](docs/quests.md#rc-q73) |
+| [RC-Q89] Seal researcher code that spans several files, so editing any helper file is caught | 400 | RC-Q75, RC-Q77 | [Checks](docs/quests.md#rc-q89) |
+| [RC-Q90] Record the Python and package versions a researcher's code ran with, and explain rerun differences | 400 | RC-Q75 | [Checks](docs/quests.md#rc-q90) |
+| [RC-Q91] Let researchers declare real, integer and choice parameters, searched correctly by every strategy | 600 | RC-Q72 | [Checks](docs/quests.md#rc-q91) |
 
-### Wave 5 · Feb 2–15: Harder tests and readable results (2–15 Feb 2027)
+### Wave 4 · Compare strategies at equal cost (19 Jan – 1 Feb 2027)
 
-Done when: Benchmarks are harder to game, and anyone can compare, summarise and understand results without reading raw files.
+Done when: Run a seeded policy, account for repeated samples, recover an interrupted worker and mark unfinished evidence partial.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q33] Add the Himmelblau benchmark, a surface with four minima | S | RC-Q16 | `tsk_92fd12b9d14168084a7b964c6f7be14e` |
-| [RC-Q34] Add the Rastrigin benchmark with many local minima | S | RC-Q16 | `tsk_d728246e8dc0f0bea5b2297d248ba27f` |
-| [RC-Q35] Add a Latin hypercube baseline strategy | S | RC-Q16 | `tsk_d0dc496e57305af2d9ecad9efbfa84e2` |
-| [RC-Q36] Add a low-discrepancy (Halton) baseline strategy | S | RC-Q16 | `tsk_d961d53ef11919a85fdc0dfecb736cc0` |
-| [RC-Q37] Refresh the default campaign with the harder benchmarks | M | RC-Q31, RC-Q33, RC-Q34, RC-Q35, RC-Q36 | `tsk_5d906d9a26e5e327e541b55e158d6915` |
-| [RC-Q38] Publish a benchmark catalogue generated from the code | S | RC-Q33, RC-Q34, RC-Q35, RC-Q36, RC-Q64 | `tsk_587ddf8021ccf19bf6752606423419aa` |
-| [RC-Q39] Render campaign comparisons as an offline HTML page | M | RC-Q32 | `tsk_5ccd6528249155afbf4ce8c2656e9cd8` |
-| [RC-Q40] Add a one-screen summary of any verified bundle | S | RC-Q22 | `tsk_1ef3b4f50fac0af00dc3997fdf8303c4` |
-| [RC-Q41] Explain verification failures in plain language | S | RC-Q28 | `tsk_976f78cd0bbf9ab5831ffa97b33c38ff` |
-| [RC-Q64] Add the Ackley benchmark, a nearly flat surface with one deep hole | S | RC-Q16 | `tsk_e65917b233e322049e33b49b75e053f7` |
+| [RC-Q74] Run a researcher's own search strategy under exactly the built-ins' budget | 650 | RC-Q75 | [Checks](docs/quests.md#rc-q74) |
+| [RC-Q78] Report honestly when a custom strategy is random or does not replay the same way | 500 | RC-Q74, RC-Q75 | [Checks](docs/quests.md#rc-q78) |
+| [RC-Q79] Add worked strategy examples, deterministic and random, to the tutorial | 500 | RC-Q74, RC-Q77, RC-Q78 | [Checks](docs/quests.md#rc-q79) |
+| [RC-Q80] Use researchers' own files in multi-study campaigns and show file changes in campaign-diff | 650 | RC-Q74, RC-Q75 | [Checks](docs/quests.md#rc-q80) |
+| [RC-Q92] Run, verify, reproduce and compare campaigns from Python code and notebooks | 600 | RC-Q75, RC-Q80 | [Checks](docs/quests.md#rc-q92) |
+| [RC-Q93] Compare noisy objectives honestly: repeated evaluations count, and noise can mean no winner | 600 | RC-Q75, RC-Q78 | [Checks](docs/quests.md#rc-q93) |
+| [RC-Q94] Run campaigns on several cores with a sealed result identical to a one-core run | 600 | RC-Q80 | [Checks](docs/quests.md#rc-q94) |
+| [RC-Q95] Seal an unfinished campaign honestly as partial instead of losing it | 400 | RC-Q80 | [Checks](docs/quests.md#rc-q95) |
 
-### Wave 6 · Feb 16–Mar 1: Release 0.6 (16 Feb – 1 Mar 2027)
+### Wave 5 · Challenge a paper table (2–15 Feb 2027)
 
-Done when: Version 0.6 is ready to tag: installable with pip, checked end to end, and proven to rerun from Linux on macOS.
+Done when: Freeze a win rule, compare on harder fixtures and trace each accessible table row back to a verified bundle, including null results.
 
-| Quest | Size | Depends on | Tanduna task |
+| Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
-| [RC-Q42] Publish JSON schemas for evidence, summary and manifest files | M | RC-Q21, RC-Q31 | `tsk_00a8a63c3fa8c2177ffb0a54389b2c96` |
-| [RC-Q43] Add automated accessibility checks to the offline reports | S | RC-Q39 | `tsk_cb615dfb49bcddf569f79c0de6fcb9a0` |
-| [RC-Q44] Make the tool installable with pip | S | RC-Q18 | `tsk_5b1bb4c6b5e2dc7ae03734c9e02be68c` |
-| [RC-Q45] Prove in CI that a Linux bundle replays on macOS | M | RC-Q25, RC-Q44 | `tsk_24a91d1a58cf1943d26bf816353c96bb` |
-| [RC-Q46] Extend the release verifier for version 0.6 | M | RC-Q44, RC-Q14, RC-Q25, RC-Q32, RC-Q39 | `tsk_85a45bfcf1cad70dba00b170c7af3657` |
-| [RC-Q47] Draft the 0.6 release notes and checklist | S | RC-Q25, RC-Q32, RC-Q37, RC-Q39, RC-Q40, RC-Q41, RC-Q42, RC-Q43, RC-Q44, RC-Q45, RC-Q46 | `tsk_5b16146bdc65eaf559c10948bdcc51ec` |
-| [RC-Q48] Write a five-minute quickstart for new researchers | S | RC-Q24, RC-Q30, RC-Q44, RC-Q37 | `tsk_59179538832b3560bec9575c053fb0e4` |
-| [RC-Q65] Rehearse the 0.6 release build without publishing | S | RC-Q46 | `tsk_2df4eae9b5acd11cfcfa5aad9c050ba4` |
-| [RC-Q66] Write the upgrade guide from 0.5 to 0.6 | S | RC-Q16, RC-Q22, RC-Q37, RC-Q40, RC-Q41, RC-Q56, RC-Q57, RC-Q59 | `tsk_cd93bc60f36feceffff4b1ec88bfd5ea` |
-| [RC-Q67] Start a changelog covering every release | S | none | `tsk_6426b40619c003baa43e5d9daa058eda` |
+| [RC-Q40] Add a one-screen summary of any verified bundle | 250 | RC-Q75 | [Checks](docs/quests.md#rc-q40) |
+| [RC-Q41] Explain verification failures in plain language | 250 | RC-Q78 | [Checks](docs/quests.md#rc-q41) |
+| [RC-Q81] Add three harder benchmarks: Himmelblau, Rastrigin and Ackley | 750 | RC-Q68 | [Checks](docs/quests.md#rc-q81) |
+| [RC-Q82] Add Latin hypercube and Halton baselines that any claimed win must beat | 500 | RC-Q68 | [Checks](docs/quests.md#rc-q82) |
+| [RC-Q83] Make the harder benchmarks the default campaign and publish a generated catalogue | 650 | RC-Q80, RC-Q81, RC-Q82 | [Checks](docs/quests.md#rc-q83) |
+| [RC-Q84] Show campaign comparisons as an accessible offline HTML page | 650 | RC-Q80 | [Checks](docs/quests.md#rc-q84) |
+| [RC-Q96] Pre-register what counts as a win, and seal the verdict against that rule | 600 | RC-Q80, RC-Q40 | [Checks](docs/quests.md#rc-q96) |
+| [RC-Q97] Print a results table for a paper that carries the sealed result's fingerprint and check command | 400 | RC-Q80 | [Checks](docs/quests.md#rc-q97) |
+
+### Wave 6 · Rehearse 0.6 across two systems (16 Feb – 1 Mar 2027)
+
+Done when: Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.
+
+| Quest | Line target | Depends on | Review card |
+| --- | --- | --- | --- |
+| [RC-Q42] Publish JSON schemas for evidence, summary and manifest files | 400 | RC-Q75, RC-Q80 | [Checks](docs/quests.md#rc-q42) |
+| [RC-Q44] Make the tool installable with pip | 250 | RC-Q70 | [Checks](docs/quests.md#rc-q44) |
+| [RC-Q45] Prove in CI that a Linux bundle replays on macOS | 400 | RC-Q44, RC-Q77 | [Checks](docs/quests.md#rc-q45) |
+| [RC-Q85] Extend the release verifier for 0.6 and rehearse the release build | 650 | RC-Q44, RC-Q68, RC-Q77, RC-Q80, RC-Q84 | [Checks](docs/quests.md#rc-q85) |
+| [RC-Q86] Write the 0.6 release notes, the release checklist and a changelog of every release | 400 | RC-Q40, RC-Q41, RC-Q42, RC-Q44, RC-Q45, RC-Q77, RC-Q80, RC-Q83, RC-Q84, RC-Q85 | [Checks](docs/quests.md#rc-q86) |
+| [RC-Q87] Write the five-minute quickstart and the upgrade guide from 0.5 | 500 | RC-Q40, RC-Q41, RC-Q44, RC-Q56, RC-Q57, RC-Q68, RC-Q72, RC-Q75, RC-Q77, RC-Q79, RC-Q83 | [Checks](docs/quests.md#rc-q87) |
+| [RC-Q98] Publish a complete case study: tuning a small model from plain Python to a checkable result | 400 | RC-Q77, RC-Q91, RC-Q93, RC-Q96, RC-Q97 | [Checks](docs/quests.md#rc-q98) |
 
 ## Objective and limits
 
@@ -166,10 +164,10 @@ Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuu
 
 | Quarter | Milestone | What a user can do | Observable outcomes |
 | --- | --- | --- | --- |
-| **Q1 (Months 1–3)** | **0.6** — Extensible & Portable Evidence Standard | Any researcher on Linux or macOS plugs in a custom objective or search policy, runs a bounded campaign, diffs two verified bundles deterministically, exports verified CSV/HTML reports, and shares a capsule anyone can replay. | Native Linux + macOS CLI & CI (renameat2 + renamex_np); deterministic `campaign-diff`; declarative custom objective/policy adapter contract with source-SHA256 binding; multimodal & stratified benchmarks; checksummed CSV exports and bookmarkable offline workbench. |
-| **Q2 (Months 4–6)** | **0.7 (RC-W06–W08)** — Hostile-Code Containment & Zero-Leakage Holdout Vaults | Researchers benchmark untrusted optimization policies and agent-proposed code locally inside an OS-enforced sandbox while holdout evaluation runs behind a leak-proof scoped lease vault, backed by a pinned autoresearch provenance protocol. | Pinned Wave 06 autoresearch provenance & license/hardware contract; Wave 07 red-team containment suite proving CPU/memory/env/filesystem/network/process-tree denials; Wave 08 scoped confirmation lease engine rejecting early probing, replay, and extra-field leakage. |
-| **Q3 (Months 7–9)** | **0.8 (RC-W09–W14)** — Auditable Training & Equal-Cost Agent Arena | Researchers pit human baselines, classical optimizers, and autonomous hypothesis/patch agents head-to-head on lawful local training studies at strictly equal total compute/retry cost, with every patch, crash, ablation, and null finding permanently retained. | Lawful local/CPU-first training baseline adapter through shared coordinator/evaluator seams; immutable SHA-256 hypothesis & patch proposal ledger; equal-total-cost agent vs baseline arena with automated matched ablations, multiple-testing accounting, and contradiction-preserving reports. |
-| **Q4 (Months 10–12)** | **1.0 (RC-W15–W27)** — Open Verifiable Science Network & Multi-Domain Standard | Scientists publish numerical, training, inference, and retrieval claims as self-verifying Evidence Capsules; independent strangers replay them on separate hardware to emit verification receipts and link results into an open cumulative evidence graph. | Inference quality-vs-latency and leak-free retrieval/data-selection adapters sharing one capsule schema; cross-study evidence graph CLI & contradiction queries; independent third-party reproduction authority and blind multi-domain evaluation; completed external human accessibility and qualified scientific review. |
+| **Q1 (Months 1–3)** | **0.6** — Challenge a result with your own code | A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected. | Verify a retained fixture before and after the identity change. Run the same adapter under a fixed budget, keep crashes and reject changed sources. Compare two verified bundles offline and explain Linux to macOS trace and runtime differences. |
+| **Q2 (Months 4–6)** | **0.7 (RC-W06–W08)** — Keep the test set out of reach | A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass. | Pin the comparison contract, licensing and accounting boundaries. Demonstrate resource and network restrictions on disposable fixtures. Reject early, repeated and over-budget queries with an audit record. |
+| **Q3 (Months 7–9)** | **0.8 (RC-W09–W14)** — Account for the losing attempts | A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts. | Rebuild a lawful CPU fixture from a pinned recipe. Bind each hypothesis and patch before execution and reconcile retries. Reproduce a matched ablation and retain an inconclusive result. |
+| **Q4 (Months 10–12)** | **1.0 (RC-W15–W27)** — Exchange evidence across labs | A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim. | Verify the receipt and reject a changed reference. Query both sides of a contradiction across studies. Exercise inference and retrieval examples and record independent human accessibility and scientific reviews. |
 
 - No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.
 - No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.

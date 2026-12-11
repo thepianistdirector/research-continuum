@@ -5,14 +5,13 @@ Thank you for contributing to Research Continuum! Whether you join via [Tanduna]
 ## Start here
 
 1. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), and [PROGRESS.md](PROGRESS.md).
-2. Pick one scoped task from:
-   - GitHub issues labeled [`quest`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3Aquest) or [`good first issue`](https://github.com/thepianistdirector/research-continuum/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-   - The structured quest catalog in [tanduna/quests.json](tanduna/quests.json) (native sync to [Tanduna](https://tanduna.com/projects/research-continuum) pending; see [BLOCKERS.md](BLOCKERS.md))
-3. Keep each PR focused on one bounded outcome (ideally under ~600 changed lines) with a test that fails before the change and passes after.
+2. Read a [review card](docs/quests.md) and check its live project, task ID, revision, dependencies, model requirements and claim. Claim through Tanduna before submitting quest work. The [GitHub catalog](tanduna/quests.json) retains older issue references. Follow successor links to avoid duplicate work.
+3. Start with a failing test. Stay inside the published file boundaries and line target. Explain necessary overages. Use one worktree, branch and draft PR against current main for each outcome.
+4. Record commands, before and after output and limits. Require green Linux and macOS CI plus independent Opus 5.5 and Gemini 4 Neon approvals on the current head before merge. Verify the merged result against every criterion before reporting completion.
 
 ## Local verification
 
-Run these checks before opening or updating a pull request (CI runs them on Linux Python 3.12):
+Run these checks before opening or updating a pull request (CI runs them on Linux and macOS with Python 3.12):
 
 ```bash
 python3 tools/validate_plan.py --self-test

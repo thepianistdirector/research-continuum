@@ -20,12 +20,37 @@ def joined(values):
     return ', '.join(values) or 'none'
 
 
+def quest_cards(quarter):
+    out = ['# Review one contribution\n\n',
+           'Generated from `plan/tasks.json`. Check the linked brief for the current claim, '
+           'revision, model policy, branch and manual checks. Stop on conflicts. '
+           'A line target can be exceeded with a size justification. '
+           'Keep accepted evidence, evaluator checks, retry limits and disjoint seeds intact. '
+           'Retain failures. Use one failing test first for code, then a focused PR against main. '
+           'Wait for Linux and macOS CI and both independent reviews on the current head.\n\n']
+    for wave in quarter['waves']:
+        out += [f'## {wave["name"]}\n\n{wave["doneWhen"]}\n\n']
+        for quest in wave['quests']:
+            url = 'https://tanduna.com/projects/research-continuum/quests/' + quest['tandunaTaskId']
+            title = quest['title'].split('] ', 1)[1]
+            out += [f'### {quest["id"]}\n\n[{title}]({url}) · {quest["size"]} lines · revision {quest["revision"]}\n\n',
+                    f'**First step** — {quest["firstStep"]}\n\n',
+                    f'**Prerequisites** — {joined(quest["dependsOn"])}\n\n',
+                    '**Allowed** — ' + ', '.join(f"`{p}`" for p in quest['allowedPaths']) + '\n\n',
+                    '**Protected** — ' + ', '.join(f"`{p}`" for p in quest['protectedPaths']) + '\n\n',
+                    f'**Boundary** — {quest["exclude"]}\n\n']
+            out.extend(f'- [ ] {item}\n' for item in quest['acceptanceCriteria'])
+            out += ['\n```sh\n', '\n'.join(quest['requiredCommands']), '\n```\n\n']
+    return ''.join(out).rstrip() + '\n'
+
+
 def plain_roadmap(direction):
     """Render the plain-language roadmap and the published quarter plan, if present."""
     plain = direction.get('plainRoadmap')
     if not plain:
         return []
-    out = ['## Roadmap in plain words\n\n', '### Next 3 months\n\n']
+    out = ['## Roadmap in plain words\n\n', direction['publicRoadmap']['vision'] + '\n\n',
+           'These are targets. See [progress](PROGRESS.md) for shipped evidence.\n\n', '### Next 3 months\n\n']
     for month in plain['next3Months']:
         out += [f'**{month["month"]}** ({"; ".join(month["waves"])}). {month["text"]}\n\n']
     out += ['### Next 12 months\n\n']
@@ -38,9 +63,9 @@ def plain_roadmap(direction):
         out += ['## Next 3 months: waves and quests\n\n', quarter_plan['note'] + '\n\n']
         for wave in quarter_plan['waves']:
             out += [f'### {wave["name"]} ({wave["dates"]})\n\n', f'Done when: {wave["doneWhen"]}\n\n',
-                    '| Quest | Size | Depends on | Tanduna task |\n| --- | --- | --- | --- |\n']
+                    '| Quest | Line target | Depends on | Review card |\n| --- | --- | --- | --- |\n']
             for quest in wave['quests']:
-                out += [f'| {quest["title"]} | {quest["size"]} | {joined(quest["dependsOn"])} | `{quest["tandunaTaskId"]}` |\n']
+                out += [f'| {quest["title"]} | {quest["size"]} | {joined(quest["dependsOn"])} | [Checks](docs/quests.md#{quest["id"].lower()}) |\n']
             out += ['\n']
     return out
 
@@ -187,6 +212,9 @@ def generated_files(plan):
     for task in tasks:
         writer.writerow({key: json.dumps(task[key], ensure_ascii=False) if isinstance(task[key], (list, dict)) else task[key] for key in columns})
     return {
+        'tanduna/roadmap.json': json.dumps(direction['publicRoadmap'], indent=2, ensure_ascii=False) + '\n',
+        'tanduna/quarter-plan.json': json.dumps(direction['quarterPlan'], indent=2, ensure_ascii=False) + '\n',
+        'docs/quests.md': quest_cards(direction['quarterPlan']),
         'ROADMAP.md': ''.join(roadmap), 'TASKS.md': ''.join(contracts),
         'plan/exports/tanduna-plan.json': json.dumps(exported, indent=2, ensure_ascii=False) + '\n',
         'plan/exports/tasks.csv': output.getvalue(),

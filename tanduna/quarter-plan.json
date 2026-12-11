@@ -1,465 +1,1961 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "quarter": "Q1 · Dec 2026–Feb 2027",
-  "note": "Six-wave grouping for the Q1 quarter. Quests marked \"source\": \"quarter-plan\" are published in the quarter plan (poll prp_81cd48c5f748331b9bb69b3c537b9115). Quests marked \"source\": \"wave-1-plan\" are already published in the earlier wave-1 plan (tpub_efcbd45e8760a385d3a27e8c002a0312) and are not duplicated; apply this grouping with Tanduna re-plan when it ships.",
+  "note": "Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. Demo names and review order below are proposed. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.",
   "waves": [
     {
-      "name": "Wave 1 · Dec 8–21: Old results stay checkable",
-      "dates": "8–21 Dec 2026",
-      "doneWhen": "Results made with version 0.5 have a tested guarantee, the evaluator identity is visible, and newcomers have the tools to contribute.",
+      "name": "Parallel · Review the evidence offline",
+      "dates": "Q1",
+      "doneWhen": "Open a bookmarked trial, reconcile two checksummed CSVs and check the baseline pin without executing upstream code.",
+      "publicationId": "tpub_efcbd45e8760a385d3a27e8c002a0312",
+      "publishedWave": {
+        "id": "wave_384743574d9752eeacf6c9c3df4b0633",
+        "name": "Wave 1 - verified exports, workbench, provenance",
+        "position": 1
+      },
       "questIds": [
         "RC-Q03",
         "RC-Q04",
-        "RC-Q13",
-        "RC-Q14",
-        "RC-Q15",
-        "RC-Q18",
-        "RC-Q49",
-        "RC-Q50",
-        "RC-Q51",
-        "RC-Q52",
-        "RC-Q53",
-        "RC-Q54"
+        "RC-Q08"
       ],
       "quests": [
         {
           "id": "RC-Q03",
           "title": "[RC-Q03] Export checksummed CSV tables for campaign summaries and ablation contrasts",
+          "size": 400,
+          "dependsOn": [],
           "tandunaTaskId": "tsk_be19e0052875e8bb1cd1f8500fe65307",
-          "source": "wave-1-plan"
+          "revision": 2,
+          "revisionHash": "8f874d6b3bb2900f6f98a60f0f3004b722f7a3fb4b1c3c5326b3c023111f7c71",
+          "publishedPosition": 1,
+          "firstStep": "Round-trip a quoted study title and an inconclusive row through csv.reader.",
+          "exclude": "Keep old manifests valid. No spreadsheet dependency.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/campaign.py",
+            "continuum/workbench.py",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "campaign-export writes campaign-summary.csv and ablation-contrasts.csv with deterministic row order and RFC-4180 escaping.",
+            "Both CSV files are hashed into the campaign bundle manifest and verified by campaign-verify.",
+            "Tampering with any CSV cell causes campaign-verify to fail closed.",
+            "Campaign bundles exported before this change (without CSV files) still pass campaign-verify, proven by a test.",
+            "Unit tests verify CSV headers, retained failed/inconclusive rows, and tampering rejection."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q04",
           "title": "[RC-Q04] Persist search and filter state in offline HTML workbench URL hash",
+          "size": 400,
+          "dependsOn": [],
           "tandunaTaskId": "tsk_8e60ad1e6b800cc214827a8eb233b039",
-          "source": "wave-1-plan"
+          "revision": 2,
+          "revisionHash": "827432fd62e7811fc1e699d373150b8fbc47f98e7a050c468f046073f285d4bc",
+          "publishedPosition": 2,
+          "firstStep": "Reload a URL with a quoted search term and an existing trial selection.",
+          "exclude": "Leave ledger totals, static links and protocol data untouched.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/workbench.py",
+            "tests/test_workbench.py",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "Selecting an objective or verdict filter updates location.hash deterministically and restores cleanly on page reload.",
+            "Free-text search input round-trips through the hash URL-encoded, is never injected as HTML when restored, and coexists with the existing selected trial IDs in the hash.",
+            "Filtered views never alter frozen campaign totals, budgets, or ablation contrasts.",
+            "Untrusted study text remains strictly HTML-escaped and the zero-JavaScript fallback links stay intact.",
+            "Unit tests verify serialized markup, escaping invariants, and hash parameter structure."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
+        {
+          "id": "RC-Q08",
+          "title": "[RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06)",
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_f7f336cb1631f11716a3e7bf77daeb76",
+          "revision": 2,
+          "revisionHash": "1fb7892a3cd098b9855f416d9055546cf10b8d02a29697b0dab0755bcb24a0bf",
+          "publishedPosition": 3,
+          "firstStep": "Compare the September source manifest to the pin in docs/baselines and list unknowns.",
+          "exclude": "No upstream execution, redistribution or hardware comparison.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/"
+          ],
+          "allowedPaths": [
+            "docs/baselines/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "Records the exact pinned commit SHA and any observed drift separately from mutable branch names.",
+            "Documents editable vs immutable files, accounting boundaries, val_bpb optimization direction, keep/discard/crash semantics, and unresolved license/redistribution status.",
+            "Includes a machine-checkable checklist verified by tests or validate_plan.py with zero broken local links.",
+            "Makes no execution, hardware-parity, or superiority claims."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test && python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Wave 1 · Check a laptop and an old result",
+      "dates": "8–21 Dec 2026",
+      "doneWhen": "Diagnose the environment, watch progress and reject a damaged bundle in CI. Submit decision 004 for maintainer review.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_178debb10d56087611538a117a61c77f",
+        "name": "Wave 1 · Dec 8–21: Old results stay checkable",
+        "position": 1
+      },
+      "questIds": [
+        "RC-Q13",
+        "RC-Q50",
+        "RC-Q53",
+        "RC-Q70",
+        "RC-Q71",
+        "RC-Q88"
+      ],
+      "quests": [
         {
           "id": "RC-Q13",
           "title": "[RC-Q13] Write the design note for keeping old evidence verifiable",
-          "tandunaTaskId": "tsk_0932f74b87656625a31871ae7e363b43",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q14",
-          "title": "[RC-Q14] Add a test that an evidence bundle from version 0.5.0 still verifies",
-          "tandunaTaskId": "tsk_6dcb4ad1a377fcc459ed17adf6ca1c3e",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q15",
-          "title": "[RC-Q15] Add a command that prints the evaluator identity and the files it covers",
-          "tandunaTaskId": "tsk_58592f53a58369ab407013f92b6cb4e1",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q18",
-          "title": "[RC-Q18] Add one local command that runs every required check",
-          "tandunaTaskId": "tsk_f2662cf7c55c89ec21cb3e090f8721e4",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q49",
-          "title": "[RC-Q49] Add issue and pull request templates for quests",
-          "tandunaTaskId": "tsk_6ca6001d51e8e01c106f325106d12d5a",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_d4487852f778311a0cbb66fd40cb4fec",
+          "revision": 2,
+          "revisionHash": "bc2dc48e59cdb7c7b75dec5da0adc875b3152779f66b2acada291d7442e509a5",
+          "publishedPosition": 1,
+          "firstStep": "Trace one retained evaluator_digest through validate_snapshot and document the byte order.",
+          "exclude": "Proposal only. Only a maintainer can accept decision 004.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "docs/decisions/"
+          ],
+          "acceptanceCriteria": [
+            "The note's first line after the title is exactly `Status: Proposed`.",
+            "docs/decisions/004-evaluator-identity.md exists and is at most about one page.",
+            "It describes the current hashing mechanism accurately, naming _source_identity and the evaluator digest check.",
+            "It compares at least two options with their effect on old bundles, tamper detection and migration cost.",
+            "It ends with one recommendation and an ordered list of follow-up code changes.",
+            "python3 tools/validate_plan.py --self-test passes (no broken local links)."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q50",
           "title": "[RC-Q50] Add a doctor command that checks whether a machine can run the tool",
-          "tandunaTaskId": "tsk_a869654d6572692591a754b66345bfda",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q51",
-          "title": "[RC-Q51] Test that every command has help text and is documented",
-          "tandunaTaskId": "tsk_890f27a1b573ee62f87d5102f808d489",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q52",
-          "title": "[RC-Q52] Document and test every exit code",
-          "tandunaTaskId": "tsk_aede6ddbbac2674dce6eb0e6c42642e3",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_119e41f0e83dbf8aac3772f40be4cb10",
+          "revision": 2,
+          "revisionHash": "10e005c75ff95247164668934f6d2428e0c5d2bf9f38347b54625c040ce5c2f1",
+          "publishedPosition": 2,
+          "firstStep": "Patch the platform in a CLI test and require JSON diagnostics on failure.",
+          "exclude": "No installs or network probes.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "tests/test_cli.py",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "doctor prints JSON with python, sqlite, platform and per-check results.",
+            "It exits non-zero on an unsupported platform (tested by patching the platform).",
+            "docs/workbench.md documents it.",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q53",
           "title": "[RC-Q53] Show progress while a campaign runs",
-          "tandunaTaskId": "tsk_168b31cbbf117c815ba8722ec291fd9b",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_10f7e39c6a5295e3fa8ac023b8a77b3f",
+          "revision": 2,
+          "revisionHash": "3db55275b0ead56730218abc956d4832f8d29b78e30a18b2f4c4c56e8035c05e",
+          "publishedPosition": 3,
+          "firstStep": "Capture both streams for a two-trial pause with and without --quiet.",
+          "exclude": "Compare the same frozen execution. Never strip real timestamps or IDs.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "continuum/campaign.py",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "Progress lines go to stderr with trials, evaluations and failed attempts.",
+            "--quiet suppresses them.",
+            "Standard output and exported bundles are byte-identical with and without progress (tested).",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q54",
-          "title": "[RC-Q54] Write a first-contribution walkthrough",
-          "tandunaTaskId": "tsk_ad05c80e6e47c8ad9462dc50918d89b5",
-          "source": "quarter-plan"
+          "id": "RC-Q70",
+          "title": "[RC-Q70] Give first-time contributors one check command, quest templates and a walkthrough",
+          "size": 500,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_0b66cf03193e9bcd951ab7f0d3eca1bc",
+          "revision": 2,
+          "revisionHash": "78395fed86fe3927c7b4030961cb62106634444d01207e62cf994a7d90a751c7",
+          "publishedPosition": 4,
+          "firstStep": "Make a disposable failing first check and prove the wrapper stops there.",
+          "exclude": "Keep both CI operating systems and every existing check.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "tools/check.sh",
+            ".github/workflows/ci.yml",
+            "CONTRIBUTING.md",
+            ".github/ISSUE_TEMPLATE/",
+            ".github/pull_request_template.md",
+            "docs/first-contribution.md",
+            "README.md"
+          ],
+          "acceptanceCriteria": [
+            "tools/check.sh runs the four checks in order and exits non-zero on the first failure.",
+            "CI calls tools/check.sh and stays green on Linux and macOS.",
+            "CONTRIBUTING.md tells contributors to run it before opening a PR.",
+            "Both templates exist and render as Markdown.",
+            "The PR template asks for quest id, commands run, output and the rules checklist.",
+            "CONTRIBUTING.md links to them.",
+            "docs/first-contribution.md covers setup to merged PR.",
+            "README.md and CONTRIBUTING.md link to it.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q71",
+          "title": "[RC-Q71] Make every command's help text, documentation and exit codes dependable",
+          "size": 400,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_c2bbeb2a857b9e43a3b1bab600d09663",
+          "revision": 2,
+          "revisionHash": "531471e2c10c0aefd0c5b972b1fb711961a6b6cb34eeaa255d26ae3521a7603f",
+          "publishedPosition": 5,
+          "firstStep": "Collect parser choices and find one undocumented command or exit path.",
+          "exclude": "Preserve codes and stdout contracts.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "The test enumerates subcommands from the parser, not a hard-coded list.",
+            "Every subcommand has help text and appears in docs/workbench.md.",
+            "docs/workbench.md has a complete exit-code table.",
+            "A test triggers each listed exit code.",
+            "No existing exit code changes meaning.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q88",
+          "title": "[RC-Q88] Verify sealed results in your own repository's CI with a ready-made GitHub Action",
+          "size": 400,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_5397979cc88e6238a363fc47d8d519c0",
+          "revision": 2,
+          "revisionHash": "8c1e4c7322bb0a5167997cd73971e8fd6802bc38a6532e5cb42a0aad84ead4d8",
+          "publishedPosition": 6,
+          "firstStep": "Run the action against a valid local export and its one-byte-damaged twin.",
+          "exclude": "No secrets, uploads or third-party actions outside the approved pair.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "action.yml",
+            ".github/workflows/action-selftest.yml",
+            "docs/ci-action.md",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "action.yml defines the inputs bundle and mode and fails the job on any verdict other than a pass.",
+            "The self-test workflow passes on a fresh bundle and proves that a bundle with one flipped byte fails the action.",
+            "The verdict line appears in the job summary.",
+            "docs/ci-action.md contains a copy-paste workflow that uses the action.",
+            "The action uses no secrets and no third-party actions other than actions/checkout and actions/setup-python.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     },
     {
-      "name": "Wave 2 · Dec 22–Jan 4: A safe base for your own code",
+      "name": "Wave 2 · Price a run and catch a changed byte",
       "dates": "22 Dec 2026 – 4 Jan 2027",
-      "doneWhen": "Changing the tool no longer breaks older results, and a researcher's file can be loaded and checked safely.",
+      "doneWhen": "Preview the reserve without writes, isolate the broken export in a folder and verify a legacy fixture before accepting trusted inputs.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_998fea833a5adecb919ca9fe0b35f094",
+        "name": "Wave 2 · Dec 22–Jan 4: A safe base for your own code",
+        "position": 2
+      },
       "questIds": [
-        "RC-Q08",
-        "RC-Q16",
-        "RC-Q17",
-        "RC-Q19",
-        "RC-Q20",
         "RC-Q55",
         "RC-Q56",
         "RC-Q57",
-        "RC-Q58"
+        "RC-Q68",
+        "RC-Q69",
+        "RC-Q72"
       ],
       "quests": [
         {
-          "id": "RC-Q08",
-          "title": "[RC-Q08] Document pinned autoresearch operational contract and provenance checklist (RC-W06)",
-          "tandunaTaskId": "tsk_f7f336cb1631f11716a3e7bf77daeb76",
-          "source": "wave-1-plan"
-        },
-        {
-          "id": "RC-Q16",
-          "title": "[RC-Q16] Implement the evaluator identity scheme chosen in decision 004",
-          "tandunaTaskId": "tsk_f6fd3b6efd7b45d5f9bfa9d243f1a913",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q17",
-          "title": "[RC-Q17] Record each release's evaluator identity and check it against release evidence",
-          "tandunaTaskId": "tsk_0ccc7a66279f710ee8ad8b45987a0a47",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q19",
-          "title": "[RC-Q19] Load a researcher's adapter file safely and hash it",
-          "tandunaTaskId": "tsk_2f0a76ebac9e0804fe03e77a47db19fd",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q20",
-          "title": "[RC-Q20] Check a custom objective with the same controls as the built-ins",
-          "tandunaTaskId": "tsk_b4111129900b4a96a209a3a61acfa6e3",
-          "source": "quarter-plan"
-        },
-        {
           "id": "RC-Q55",
           "title": "[RC-Q55] Test that any single corrupted byte in a sealed result is caught",
-          "tandunaTaskId": "tsk_1a7041565f9ee797aad5e946c49644a4",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_a9e96bb331e67e6cdede2cb9cd8d5ab2",
+          "revision": 2,
+          "revisionHash": "0173c2c27aac0cacb957acf2aed66249c3f31918569933f4ed2bb3da818b7bd7",
+          "publishedPosition": 7,
+          "firstStep": "Export a tiny study twice and sample unique offsets per file with a fixed seed.",
+          "exclude": "Mutate temporary copies only. Sample coverage cannot prove universal detection.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "The test corrupts at least 200 seeded positions across all bundle files.",
+            "Every corrupted copy fails verification.",
+            "The test is deterministic and passes in CI in under one minute."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q56",
           "title": "[RC-Q56] Verify a whole folder of sealed results in one command",
-          "tandunaTaskId": "tsk_b1bc96f1b6f51671a91dd3e181f69386",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_cfe5d2dffab2d99d6abaa4f08d2af4be",
+          "revision": 2,
+          "revisionHash": "6add07c26dc654c33bdb55c27d4acb29baee5ab098ac594d649d10af5fe92eb5",
+          "publishedPosition": 8,
+          "firstStep": "Put a study, a campaign and a damaged copy in one temporary directory.",
+          "exclude": "Inspect immediate children only. Never run imported code.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "verify-all reports one line per bundle.",
+            "It exits non-zero when any bundle fails.",
+            "Tampered bundles are reported by name.",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q57",
           "title": "[RC-Q57] Preview a campaign's total cost before freezing it",
-          "tandunaTaskId": "tsk_b8c51ad3f904c36197f9c7108ac446ff",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [],
+          "tandunaTaskId": "tsk_dbfc80b09ead195a72d1e919fc372682",
+          "revision": 2,
+          "revisionHash": "1151b3f872a056dbf22e5557d2b87d7e1447d22797b8a0f2ca7475b2678dbdec",
+          "publishedPosition": 9,
+          "firstStep": "Compare a preview to an actual init for one study with disjoint seeds.",
+          "exclude": "Separate clean evaluations, retry reserves and controls. No ledger writes.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "continuum/campaign.py",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "campaign-init --dry-run prints studies, trials, total evaluations and seeds.",
+            "It creates no files or directories (tested).",
+            "Totals match those of a real init.",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q58",
-          "title": "[RC-Q58] Add a security policy with a private way to report problems",
-          "tandunaTaskId": "tsk_66621914f307a2b9a2fed1a6add9de48",
-          "source": "quarter-plan"
+          "id": "RC-Q68",
+          "title": "[RC-Q68] Keep results sealed with 0.5.0 verifying through the evaluator identity change",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q13"
+          ],
+          "tandunaTaskId": "tsk_4a98a829689ae0b2cd87597db94357df",
+          "revision": 2,
+          "revisionHash": "486fa6057c96c837199685e202207a7ffc42ed0c1165c614bc4973e70d99184d",
+          "publishedPosition": 10,
+          "firstStep": "After a maintainer accepts decision 004 on main, pin a tiny 0.5-compatible fixture and its generating commit.",
+          "exclude": "Stop while 004 is proposed. Never regenerate retained release evidence.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "tests/",
+            "continuum/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "A bundle fixture exported by the 0.5.0-identical code is committed under tests/fixtures/bundles/ and is under about 200 KB.",
+            "tests/test_compat.py verifies the fixture successfully.",
+            "A tampered temporary copy of the fixture fails verification in the same test.",
+            "The fixture folder documents the generating command and commit.",
+            "The full unit suite passes in CI on Linux and macOS.",
+            "The PR implements the scheme accepted in docs/decisions/004 and maps its changes to the note's follow-up list.",
+            "tests/test_compat.py (the 0.5.0 bundle) still passes.",
+            "Existing evaluator-tampering tests still fail closed; none were weakened or removed.",
+            "docs/workbench.md explains which versions verify which bundles.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q69",
+          "title": "[RC-Q69] Show which evaluator a result was sealed with and which releases can check it",
+          "size": 500,
+          "dependsOn": [
+            "RC-Q68"
+          ],
+          "tandunaTaskId": "tsk_ff1213c697131b632209800f3086fa36",
+          "revision": 2,
+          "revisionHash": "a3d076ac7eb31700a64bce875046c2a13fdb13fd2effe058ae8c02cce016ba68",
+          "publishedPosition": 11,
+          "firstStep": "Read both release digests from their own retained records and test a mismatched copy.",
+          "exclude": "No trust decision based on a version string alone.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "tests/test_cli.py",
+            "docs/workbench.md",
+            "docs/releases/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "python3 -m continuum identity prints JSON with the identity digest, version and covered files.",
+            "With --bundle it reports the stored digest and a match flag; a tampered digest reports no match.",
+            "continuum/numerical.py and continuum/study.py are unchanged.",
+            "New CLI tests pass and docs/workbench.md documents the command.",
+            "docs/releases/evaluator-identities.json lists 0.1.0 and 0.5.0 with 64-hex digests.",
+            "A test checks each entry against the digest in that release's retained evidence, and does not compare against the running development code.",
+            "Nothing under evidence/ was modified.",
+            "docs/workbench.md explains how to use the table and when it gains entries.",
+            "The unit suite passes in CI.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q72",
+          "title": "[RC-Q72] Load a researcher's own objective file safely and check it before any campaign runs",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q68"
+          ],
+          "tandunaTaskId": "tsk_735835dbfbb5f6fdf8340c8904485ed5",
+          "revision": 2,
+          "revisionHash": "6e0cb7112e0bbbe321dd4a2c4d8fc210bfdffcdc4eb2d0ecdc7f3ad4ebd97f58",
+          "publishedPosition": 12,
+          "firstStep": "Test a symlink and a constant-zero objective before loading a valid file.",
+          "exclude": "Explicitly trusted local inputs only. No containment claim.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/adapters.py",
+            "tests/test_adapters.py",
+            "continuum/numerical.py",
+            "continuum/__main__.py",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "load_adapter refuses symlinks, empty files, files over 256 KiB and non-regular files.",
+            "The returned object carries the SHA-256 of exactly the bytes compiled.",
+            "Bad ids and a wrong expected_sha256 fail with clear errors.",
+            "tests/test_adapters.py covers each rejection case and passes in CI.",
+            "A valid custom objective passes all controls.",
+            "control_value <= 0 is rejected, so a constant-zero objective fails.",
+            "A function raising an exception produces a contract rejection, not an unhandled crash.",
+            "Tests cover each control and pass in CI.",
+            "adapter-check reports a pass for a valid objective file and lists every objective contract failure for a broken one, writing no files.",
+            "The adapter-check subcommand has help text and is documented in docs/workbench.md.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     },
     {
-      "name": "Wave 3 · Jan 5–18: Bring your own function",
+      "name": "Wave 3 · Prove which objective ran",
       "dates": "5–18 Jan 2027",
-      "doneWhen": "A researcher can plug in their own function and get a sealed, rerunnable result tied to that exact file.",
+      "doneWhen": "Replay a trusted example, retain its crashes and detect a changed helper. Explain environment drift and the limits of local execution.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_b3650750c2de74a18f1f75cea3fb733d",
+        "name": "Wave 3 · Jan 5–18: Bring your own function",
+        "position": 3
+      },
       "questIds": [
-        "RC-Q21",
-        "RC-Q22",
-        "RC-Q23",
-        "RC-Q24",
-        "RC-Q25",
-        "RC-Q60",
-        "RC-Q61",
-        "RC-Q63"
+        "RC-Q75",
+        "RC-Q76",
+        "RC-Q77",
+        "RC-Q73",
+        "RC-Q89",
+        "RC-Q90",
+        "RC-Q91"
       ],
       "quests": [
         {
-          "id": "RC-Q21",
-          "title": "[RC-Q21] Bind the adapter file into the evaluator identity and the ledger",
-          "tandunaTaskId": "tsk_1b98f6af880c314bf12d7b05bd3a8ac9",
-          "source": "quarter-plan"
+          "id": "RC-Q75",
+          "title": "[RC-Q75] Run campaigns with a researcher's own file and bind that file into the sealed result",
+          "size": 1050,
+          "dependsOn": [
+            "RC-Q72"
+          ],
+          "tandunaTaskId": "tsk_3530e26e4f904b2f52638c88e009bc09",
+          "revision": 2,
+          "revisionHash": "82f928892211ded80d3941865e5cc28b0ad13581483d18d8806f70834f5708d8",
+          "publishedPosition": 14,
+          "firstStep": "Freeze one trusted fixture, edit one byte and run each command against the mismatch.",
+          "exclude": "Single study first. Never load code supplied by a bundle.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "Studies referencing custom:<id> use a new schema version; older versions refuse adapters.",
+            "The evaluator identity covers the adapter file digest and continuum/adapters.py.",
+            "The ledger records a source-custom-adapter record with the file's sha256.",
+            "Editing the adapter file after freezing makes run, resume, verify and reproduce fail closed.",
+            "tests/test_compat.py (the 0.5.0 bundle) still passes.",
+            "--adapter is accepted by init, run, resume, inspect, evaluate, export, verify and reproduce.",
+            "Verifying an adapter bundle without --adapter fails with a message naming the missing adapter.",
+            "No code path loads adapter code from inside a bundle.",
+            "CLI tests pass in CI.",
+            "Reports for adapter studies show file name and fingerprint.",
+            "Studies without an adapter are unchanged.",
+            "Text is HTML-escaped (tested with a hostile file name).",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q22",
-          "title": "[RC-Q22] Add --adapter to every command that touches a campaign",
-          "tandunaTaskId": "tsk_cb5760186dd779ca1662690b570369df",
-          "source": "quarter-plan"
+          "id": "RC-Q76",
+          "title": "[RC-Q76] Keep every crash of a researcher's code as a readable failed attempt, counted per strategy",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_32ef1665f5853ae969daf6db10bbba3b",
+          "revision": 2,
+          "revisionHash": "faf9bf459eb48927e36c9f479697ca8df6a451b8a772bee2e066fa984c800a8f",
+          "publishedPosition": 15,
+          "firstStep": "Inject the three published failures separately and reconcile charged attempts by policy.",
+          "exclude": "No retry forgiveness or discarded failures.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "Each of the three failure cases leaves an INVALID attempt in the ledger.",
+            "inspect with validation succeeds on each failed campaign.",
+            "No failed attempt is erased or rewritten.",
+            "Tests cover all three cases and pass in CI.",
+            "Reports show failed attempts per strategy, including zero.",
+            "Counts match the ledger (tested).",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q23",
-          "title": "[RC-Q23] Keep researcher-code failures as readable failed attempts",
-          "tandunaTaskId": "tsk_0923a3d7ff0a0e9242106d4703361f4e",
-          "source": "quarter-plan"
+          "id": "RC-Q77",
+          "title": "[RC-Q77] Write the custom-objective tutorial and prove it end to end in CI",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q75",
+            "RC-Q76"
+          ],
+          "tandunaTaskId": "tsk_d66bd7a6064bd524451e921c066f553c",
+          "revision": 2,
+          "revisionHash": "e5cea9183ffa74744188680573d03db4fa345b6564ee03b8941d9d6c6a724b45",
+          "publishedPosition": 16,
+          "firstStep": "Run the shifted bowl example in a clean temporary directory and then change one byte.",
+          "exclude": "Use the reviewed local example only. No downloads.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "examples/",
+            "docs/adapters.md",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "examples/adapters/shifted_bowl.py passes all objective controls.",
+            "docs/adapters.md lists the commands end to end and includes the not-a-sandbox warning.",
+            "A test executes the tutorial flow on the example and passes in CI.",
+            "The test runs init, run, export, verify and reproduce through the CLI with --adapter.",
+            "The reproduction record status is MATCH.",
+            "After a one-byte edit to the adapter, verify and reproduce fail with an identity error.",
+            "The test passes on Linux and macOS CI.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q24",
-          "title": "[RC-Q24] Write the custom objective tutorial with a working example",
-          "tandunaTaskId": "tsk_a764cca5ba8f0781881e7e6df7a24b99",
-          "source": "quarter-plan"
+          "id": "RC-Q73",
+          "title": "[RC-Q73] Tell users plainly that their own code is not sandboxed yet, and how to report security problems",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q72",
+            "RC-Q75",
+            "RC-Q77"
+          ],
+          "tandunaTaskId": "tsk_46c1111c9fdfb4fdb6580464d2e108f9",
+          "revision": 2,
+          "revisionHash": "cc865a97542e5c2c7da0177585f1fab8d101c6b476929a3935a089d8ee7c9e3a",
+          "publishedPosition": 13,
+          "firstStep": "Count stderr warnings with and without an explicit adapter across the tutorial commands.",
+          "exclude": "No persistent warning state or implied sandbox.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "SECURITY.md",
+            "README.md",
+            "CONTRIBUTING.md",
+            "docs/adapters.md",
+            "continuum/__main__.py",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "SECURITY.md defines scope, private reporting and supported versions.",
+            "README.md and CONTRIBUTING.md link to it.",
+            "SECURITY.md and docs/adapters.md state the limit plainly.",
+            "Each invocation that uses --adapter prints exactly one warning line to standard error; commands without --adapter print none (tested).",
+            "No state is written to disk to track the warning.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q25",
-          "title": "[RC-Q25] Prove the full custom-objective journey end to end",
-          "tandunaTaskId": "tsk_ef25846dad28e4d75e46ba4c39c17c5a",
-          "source": "quarter-plan"
+          "id": "RC-Q89",
+          "title": "[RC-Q89] Seal researcher code that spans several files, so editing any helper file is caught",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q75",
+            "RC-Q77"
+          ],
+          "tandunaTaskId": "tsk_d53be93a0b2923e2555b8dc6024bc0c2",
+          "revision": 2,
+          "revisionHash": "541cf9ca2adeeedcb57fb395641b52d0ef4661b92c4bef1cd3c1a1174f70d20a",
+          "publishedPosition": 17,
+          "firstStep": "Change one helper outside the entry file and require its path in the failure.",
+          "exclude": "Reject escaping links and keep single-file binding.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/adapters.md"
+          ],
+          "acceptanceCriteria": [
+            "--adapter accepts a directory with an adapter.py entry point; a single file still works unchanged.",
+            "The adapter digest covers every .py file in sorted relative-path order and ignores __pycache__.",
+            "Adding, removing or changing any file makes verify and reproduce fail closed and name the file (one test each).",
+            "A symlink that resolves outside the directory is refused with a clear error (tested).",
+            "docs/adapters.md documents multi-file adapters with an example.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q60",
-          "title": "[RC-Q60] Show the researcher's file name and fingerprint in reports",
-          "tandunaTaskId": "tsk_70dd9ad961b697192ecf4e7a29f617a4",
-          "source": "quarter-plan"
+          "id": "RC-Q90",
+          "title": "[RC-Q90] Record the Python and package versions a researcher's code ran with, and explain rerun differences",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_42a9d5edcfc723d882c8b55c9b106d02",
+          "revision": 2,
+          "revisionHash": "0b8bf85930efac496936b3918fd455b383ad3b4cd7e5674b78c3133ae81ff8ed",
+          "publishedPosition": 18,
+          "firstStep": "Simulate one package version change and inspect the recorded differences.",
+          "exclude": "Preserve runtime drift rules. Additional package diagnostics alone cannot change the verdict.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/adapters.md"
+          ],
+          "acceptanceCriteria": [
+            "The evidence records Python version, platform and the version of each non-standard-library module the adapter imports, or unknown.",
+            "reproduce prints every environment difference; with no difference it prints none.",
+            "An environment difference alone never changes a verdict, and existing MATCH / MISMATCH / INCONCLUSIVE rules are unchanged (tested).",
+            "Nothing is installed or downloaded.",
+            "docs/adapters.md lists what is recorded.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q61",
-          "title": "[RC-Q61] Explain clearly that a researcher's code is not sandboxed yet",
-          "tandunaTaskId": "tsk_ac5a7aec50d1c60224173f79ccc6a70b",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q63",
-          "title": "[RC-Q63] Show failed attempts per strategy in reports",
-          "tandunaTaskId": "tsk_b9ca272b5e0deabdd90f550320d3cc84",
-          "source": "quarter-plan"
+          "id": "RC-Q91",
+          "title": "[RC-Q91] Let researchers declare real, integer and choice parameters, searched correctly by every strategy",
+          "size": 600,
+          "dependsOn": [
+            "RC-Q72"
+          ],
+          "tandunaTaskId": "tsk_402c57b6533541b479b91fa3b2004dd6",
+          "revision": 2,
+          "revisionHash": "0f4c3e6446b60666d54ca72b94cb651aa7a07b3a22086f654bda3d8addd797c4",
+          "publishedPosition": 19,
+          "firstStep": "Map one seeded proposal to a real, an integer and a choice and inspect the ledger.",
+          "exclude": "No hidden rounding evaluations or changed built-in protocols.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/adapters.md"
+          ],
+          "acceptanceCriteria": [
+            "Adapters can declare real, integer and choice parameters; invalid declarations are refused with a clear message (tested).",
+            "Every built-in strategy maps proposals onto the declared space with the documented deterministic mapping; the same seed gives the same points (tested).",
+            "The ledger records typed parameter values by name, and budget accounting is unchanged.",
+            "The 0.5.0 compatibility test still passes and built-in objectives behave exactly as before.",
+            "docs/adapters.md documents the space declaration and the mapping.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     },
     {
-      "name": "Wave 4 · Jan 19–Feb 1: Bring your own search strategy",
+      "name": "Wave 4 · Compare strategies at equal cost",
       "dates": "19 Jan – 1 Feb 2027",
-      "doneWhen": "A researcher can test their own search strategy against the built-ins under the same budget, alone or in groups of experiments.",
+      "doneWhen": "Run a seeded policy, account for repeated samples, recover an interrupted worker and mark unfinished evidence partial.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_c92b60594566888fa9f12cb1acd4c40b",
+        "name": "Wave 4 · Jan 19–Feb 1: Bring your own search strategy",
+        "position": 4
+      },
       "questIds": [
-        "RC-Q59",
-        "RC-Q26",
-        "RC-Q27",
-        "RC-Q28",
-        "RC-Q29",
-        "RC-Q30",
-        "RC-Q31",
-        "RC-Q32",
-        "RC-Q62"
+        "RC-Q74",
+        "RC-Q78",
+        "RC-Q79",
+        "RC-Q80",
+        "RC-Q92",
+        "RC-Q93",
+        "RC-Q94",
+        "RC-Q95"
       ],
       "quests": [
         {
-          "id": "RC-Q59",
-          "title": "[RC-Q59] Check a researcher's file without starting a campaign",
-          "tandunaTaskId": "tsk_36a348f3975a0a68b3f55625dcbd847f",
-          "source": "quarter-plan"
+          "id": "RC-Q74",
+          "title": "[RC-Q74] Run a researcher's own search strategy under exactly the built-ins' budget",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_8e4c698fc09d7c0b803383f3dd55ffc2",
+          "revision": 2,
+          "revisionHash": "d0385593478f7b3ca4cbd0eb469c360783271ade7bdf86f6be237e0a288bf6f3",
+          "publishedPosition": 20,
+          "firstStep": "Call propose twice before observe, then test the last allowed evaluation.",
+          "exclude": "No untrusted policies or extra trials.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/adapters.py",
+            "continuum/numerical.py",
+            "tests/",
+            "continuum/store.py",
+            "continuum/__main__.py",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "A custom policy is limited to exactly the study's evaluation budget.",
+            "Out-of-domain or wrongly typed proposals are rejected.",
+            "propose twice without observe is rejected.",
+            "Tests cover each case and pass in CI.",
+            "Creating a campaign with an undeclared custom policy id fails before any database is written.",
+            "The error names the missing id.",
+            "adapter-check also lists every policy contract failure for a broken strategy and still writes no files.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q26",
-          "title": "[RC-Q26] Run a researcher's own search strategy under a fixed budget",
-          "tandunaTaskId": "tsk_c802b16914f4274917ea9adae98771f0",
-          "source": "quarter-plan"
+          "id": "RC-Q78",
+          "title": "[RC-Q78] Report honestly when a custom strategy is random or does not replay the same way",
+          "size": 500,
+          "dependsOn": [
+            "RC-Q74",
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_fa0840a8b44f15ef4e71b0b038878799",
+          "revision": 2,
+          "revisionHash": "3fca1b7e4ecee32736c814b531a2ffc2fea2096ef1ac36f5f6d6d6d02f8ae476",
+          "publishedPosition": 21,
+          "firstStep": "Make one policy diverge at a known step and assert both points are reported.",
+          "exclude": "Keep stochastic replay seeded. Never mask a mismatch with an interval.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/evidence.py",
+            "tests/",
+            "continuum/analysis.py",
+            "continuum/adapters.py"
+          ],
+          "acceptanceCriteria": [
+            "A non-deterministic custom policy fails verification.",
+            "The error names the trial id, step index, recorded and replayed points.",
+            "The test passes in CI.",
+            "The stochastic flag defaults to false and rejects non-boolean values.",
+            "Uncertainty for a stochastic custom policy is computed the same way as for built-in random search.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q27",
-          "title": "[RC-Q27] Refuse a study that names a strategy the adapter does not define",
-          "tandunaTaskId": "tsk_79b2cc0ed94d7915593a6211c3dda29e",
-          "source": "quarter-plan"
+          "id": "RC-Q79",
+          "title": "[RC-Q79] Add worked strategy examples, deterministic and random, to the tutorial",
+          "size": 500,
+          "dependsOn": [
+            "RC-Q74",
+            "RC-Q77",
+            "RC-Q78"
+          ],
+          "tandunaTaskId": "tsk_abcb412c56f127fc13e8077e95efcb6f",
+          "revision": 2,
+          "revisionHash": "0332e911966b1eef5813447dbdcd8b0e4ffcea4445c79dae2328409be0f055e0",
+          "publishedPosition": 22,
+          "firstStep": "Replay compass and a seeded restart twice under identical limits.",
+          "exclude": "No timing comparison or unseeded randomness.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "examples/",
+            "docs/adapters.md",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "examples/adapters/compass.py runs within budget and replays deterministically.",
+            "docs/adapters.md shows the commands and how to read the result.",
+            "The test passes in CI.",
+            "The example declares stochastic true and replays identically per seed.",
+            "It stays within budget.",
+            "docs/adapters.md shows how to read its uncertainty.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q28",
-          "title": "[RC-Q28] Explain clearly when a custom strategy does not replay the same way",
-          "tandunaTaskId": "tsk_0475c050bf02c6d66a4cf9d19f5fc26b",
-          "source": "quarter-plan"
+          "id": "RC-Q80",
+          "title": "[RC-Q80] Use researchers' own files in multi-study campaigns and show file changes in campaign-diff",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q74",
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_bfaa56bbcef231ed5c3b3637539edfe3",
+          "revision": 2,
+          "revisionHash": "28fd1375e90939caab72ef9dd15a2d7800e5aee237237ff4139f4cc6243bbbb3",
+          "publishedPosition": 23,
+          "firstStep": "Compare two verified campaign copies bound to different adapter digests.",
+          "exclude": "Suppress incomparable deltas. No cross-objective ranking.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/campaign.py",
+            "continuum/__main__.py",
+            "tests/",
+            "continuum/diff.py",
+            "tests/test_diff.py"
+          ],
+          "acceptanceCriteria": [
+            "A campaign plan records the adapter digest when any study uses custom:<id>.",
+            "The campaign commands accept --adapter.",
+            "A campaign with a custom study verifies and reproduces with MATCH.",
+            "An edited adapter makes campaign-verify fail closed.",
+            "campaign-diff output includes both adapter digests and an adapter_changed flag.",
+            "Median deltas are null for studies whose adapter changed.",
+            "Markdown output shows the change.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q29",
-          "title": "[RC-Q29] Let a custom strategy declare itself random for honest uncertainty",
-          "tandunaTaskId": "tsk_a69b2c305489e368a7177f9b36666b72",
-          "source": "quarter-plan"
+          "id": "RC-Q92",
+          "title": "[RC-Q92] Run, verify, reproduce and compare campaigns from Python code and notebooks",
+          "size": 600,
+          "dependsOn": [
+            "RC-Q75",
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_5b8866ad36a1d65d4f90cf6f13b49176",
+          "revision": 2,
+          "revisionHash": "850daf9b7efdcea3556502bcf7f43e5ba0201f0b7490cfb0ff05a5d4005f849c",
+          "publishedPosition": 24,
+          "firstStep": "Call the Python verifier on an altered file while capturing both streams.",
+          "exclude": "No notebook dependency or CLI output changes.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/python-api.md",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "continuum.api exposes run_campaign, export_bundle, verify_bundle, reproduce_bundle and diff_bundles, returning frozen dataclasses and printing nothing.",
+            "A tampered bundle gives a failing verdict object from verify_bundle (tested).",
+            "Every command's output and exit codes are unchanged (existing CLI tests pass).",
+            "docs/python-api.md shows a complete example.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q30",
-          "title": "[RC-Q30] Add an example search strategy to the tutorial",
-          "tandunaTaskId": "tsk_dc425047a518267edc5245bd3b3d59af",
-          "source": "quarter-plan"
+          "id": "RC-Q93",
+          "title": "[RC-Q93] Compare noisy objectives honestly: repeated evaluations count, and noise can mean no winner",
+          "size": 600,
+          "dependsOn": [
+            "RC-Q75",
+            "RC-Q78"
+          ],
+          "tandunaTaskId": "tsk_f2f3abea14cc277957894f1bb45ab4bc",
+          "revision": 2,
+          "revisionHash": "b794329d907b3cf5dbdd471e5898ae6ed56fe18b6a09b66b9f475f855bf01623",
+          "publishedPosition": 25,
+          "firstStep": "Charge repeated measurements on a noisy toy point and test an inconclusive pair.",
+          "exclude": "No free repeats or cherry-picked seeds.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "examples/",
+            "tests/",
+            "docs/adapters.md"
+          ],
+          "acceptanceCriteria": [
+            "noisy and repeats are validated; each point is evaluated k times with deterministic seeds.",
+            "Every repeated evaluation counts against the budget and all values are kept in the ledger (tested).",
+            "The analysis reports INCONCLUSIVE when noise hides the difference and a winner when it does not (one test each).",
+            "reproduce compares per-evaluation values.",
+            "An example noisy objective and its documentation exist.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q31",
-          "title": "[RC-Q31] Allow custom adapters in multi-study campaigns",
-          "tandunaTaskId": "tsk_9ec5cd8dd2c5eeee29bdb0e1f4493910",
-          "source": "quarter-plan"
+          "id": "RC-Q94",
+          "title": "[RC-Q94] Run campaigns on several cores with a sealed result identical to a one-core run",
+          "size": 600,
+          "dependsOn": [
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_5a562b2fee6c57d3c8ea0d0dd8131d77",
+          "revision": 2,
+          "revisionHash": "86ca2a4ffb60f30c29b54c06f18ce0e251588d78859f069559e29cf6c6806250",
+          "publishedPosition": 26,
+          "firstStep": "Compare one and three workers on a fixed identity fixture before testing worker death.",
+          "exclude": "Do not normalize real IDs or clocks. Resolve byte identity for independent executions before implementation.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "--jobs N runs studies in parallel worker processes on Linux and macOS.",
+            "The exported bundle is byte-for-byte identical for --jobs 1 and --jobs 3 (tested).",
+            "A SIGKILL of a worker is recorded as a process-death charge and the campaign resumes (tested).",
+            "Budget ceilings and retry limits are unchanged.",
+            "--jobs is documented in docs/workbench.md.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q32",
-          "title": "[RC-Q32] Show adapter changes in campaign-diff",
-          "tandunaTaskId": "tsk_ddc07afe7b955295eef9a1cc5c9ae669",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q62",
-          "title": "[RC-Q62] Add an example random-restart strategy that declares itself random",
-          "tandunaTaskId": "tsk_5c5b97fc6d2a59031415299864924456",
-          "source": "quarter-plan"
+          "id": "RC-Q95",
+          "title": "[RC-Q95] Seal an unfinished campaign honestly as partial instead of losing it",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_05b333f703ee4b8e4fa40ee47e25aaf3",
+          "revision": 2,
+          "revisionHash": "f27e691280cea104f7703d947119aedae92bcba1ffc670d22903c51ab66585dc",
+          "publishedPosition": 27,
+          "firstStep": "Pause one member, try a normal export, then request a partial export.",
+          "exclude": "Never convert missing members to completed results.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "campaign export --partial seals an unfinished campaign with status PARTIAL and the list of unfinished studies.",
+            "campaign-verify reports VERIFIED (PARTIAL) and lists the unfinished studies.",
+            "Comparisons involving unfinished studies are INCONCLUSIVE (tested).",
+            "Without --partial, exporting an unfinished campaign is still refused (tested).",
+            "Tampering with the partial status makes verify fail closed (tested).",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     },
     {
-      "name": "Wave 5 · Feb 2–15: Harder tests and readable results",
+      "name": "Wave 5 · Challenge a paper table",
       "dates": "2–15 Feb 2027",
-      "doneWhen": "Benchmarks are harder to game, and anyone can compare, summarise and understand results without reading raw files.",
+      "doneWhen": "Freeze a win rule, compare on harder fixtures and trace each accessible table row back to a verified bundle, including null results.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_8517b25c54ffe4adca5203ce258b0964",
+        "name": "Wave 5 · Feb 2–15: Harder tests and readable results",
+        "position": 5
+      },
       "questIds": [
-        "RC-Q33",
-        "RC-Q34",
-        "RC-Q35",
-        "RC-Q36",
-        "RC-Q37",
-        "RC-Q38",
-        "RC-Q39",
         "RC-Q40",
         "RC-Q41",
-        "RC-Q64"
+        "RC-Q81",
+        "RC-Q82",
+        "RC-Q83",
+        "RC-Q84",
+        "RC-Q96",
+        "RC-Q97"
       ],
       "quests": [
-        {
-          "id": "RC-Q33",
-          "title": "[RC-Q33] Add the Himmelblau benchmark, a surface with four minima",
-          "tandunaTaskId": "tsk_92fd12b9d14168084a7b964c6f7be14e",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q34",
-          "title": "[RC-Q34] Add the Rastrigin benchmark with many local minima",
-          "tandunaTaskId": "tsk_d728246e8dc0f0bea5b2297d248ba27f",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q35",
-          "title": "[RC-Q35] Add a Latin hypercube baseline strategy",
-          "tandunaTaskId": "tsk_d0dc496e57305af2d9ecad9efbfa84e2",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q36",
-          "title": "[RC-Q36] Add a low-discrepancy (Halton) baseline strategy",
-          "tandunaTaskId": "tsk_d961d53ef11919a85fdc0dfecb736cc0",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q37",
-          "title": "[RC-Q37] Refresh the default campaign with the harder benchmarks",
-          "tandunaTaskId": "tsk_5d906d9a26e5e327e541b55e158d6915",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q38",
-          "title": "[RC-Q38] Publish a benchmark catalogue generated from the code",
-          "tandunaTaskId": "tsk_587ddf8021ccf19bf6752606423419aa",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q39",
-          "title": "[RC-Q39] Render campaign comparisons as an offline HTML page",
-          "tandunaTaskId": "tsk_5ccd6528249155afbf4ce8c2656e9cd8",
-          "source": "quarter-plan"
-        },
         {
           "id": "RC-Q40",
           "title": "[RC-Q40] Add a one-screen summary of any verified bundle",
-          "tandunaTaskId": "tsk_1ef3b4f50fac0af00dc3997fdf8303c4",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [
+            "RC-Q75"
+          ],
+          "tandunaTaskId": "tsk_2ee4e4bee01cc5230fb29cd7ff15054a",
+          "revision": 2,
+          "revisionHash": "7b54962d93d09b60e94a1c8f2eb2e092bb1f21a7bce965fb0ff96fbddac1a7e7",
+          "publishedPosition": 28,
+          "firstStep": "Count summary lines on a verified study with zero failures, then tamper with it.",
+          "exclude": "No summary on invalid evidence or implicit adapter import.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "tests/test_cli.py",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "summary verifies the bundle before printing and fails closed on tampering.",
+            "Output fits in 25 lines for the default study.",
+            "Failed attempts are always shown, even when zero.",
+            "An adapter bundle needs --adapter; without it the command fails with a message naming the missing adapter.",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q41",
           "title": "[RC-Q41] Explain verification failures in plain language",
-          "tandunaTaskId": "tsk_976f78cd0bbf9ab5831ffa97b33c38ff",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [
+            "RC-Q78"
+          ],
+          "tandunaTaskId": "tsk_7cdd020f1cac903d2fbd62e9ceb72bec",
+          "revision": 2,
+          "revisionHash": "1ba3882468cac694ab190a7387a1b85ca0fcf576c19a1aa9976cbfa6cddcf663",
+          "publishedPosition": 29,
+          "firstStep": "Trigger one checksum failure and assert its remedy and unchanged exit code.",
+          "exclude": "No automatic repairs or bypasses.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/__main__.py",
+            "continuum/evidence.py",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "verify --explain prints a cause and a suggested fix for each failure class.",
+            "Exit codes are unchanged.",
+            "Tests trigger each class and pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q64",
-          "title": "[RC-Q64] Add the Ackley benchmark, a nearly flat surface with one deep hole",
-          "tandunaTaskId": "tsk_e65917b233e322049e33b49b75e053f7",
-          "source": "quarter-plan"
+          "id": "RC-Q81",
+          "title": "[RC-Q81] Add three harder benchmarks: Himmelblau, Rastrigin and Ackley",
+          "size": 750,
+          "dependsOn": [
+            "RC-Q68"
+          ],
+          "tandunaTaskId": "tsk_4b7ee6fb4689944f2f36dd5a44a4f41c",
+          "revision": 2,
+          "revisionHash": "7a0c7d0e051fc4b4e3d673c61d76c15e7e3bbffa5c74517837a3f08162083767",
+          "publishedPosition": 30,
+          "firstStep": "Check four known Himmelblau minima independently before adding other controls.",
+          "exclude": "Keep the old evaluator verifiable. No default preset change.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "himmelblau-2d-v1 passes its known-minimum and control checks.",
+            "All four known minima evaluate to below 1e-9 in a test.",
+            "A study using it runs, exports, verifies and reproduces.",
+            "tests/test_compat.py (0.5.0 bundle) still passes.",
+            "rastrigin-2d-v1 passes its controls with exact expected values.",
+            "A study using it verifies and reproduces.",
+            "tests/test_compat.py still passes.",
+            "ackley-2d-v1 passes its minimum and control checks.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q82",
+          "title": "[RC-Q82] Add Latin hypercube and Halton baselines that any claimed win must beat",
+          "size": 500,
+          "dependsOn": [
+            "RC-Q68"
+          ],
+          "tandunaTaskId": "tsk_62822cb74bc416e00cb6f08395e255ed",
+          "revision": 2,
+          "revisionHash": "05d92185b3057fec9c2f938ae4710ccc5e5ec609b3c65594dc4886f2ab7253f1",
+          "publishedPosition": 31,
+          "firstStep": "Count one sample per axis stratum and replay a Halton prefix.",
+          "exclude": "No shared mutable random state or new defaults.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "Each axis has exactly one sample per stratum.",
+            "The same seed replays identically.",
+            "A study using it verifies and reproduces.",
+            "halton proposals stay inside the domain and replay identically per seed.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q83",
+          "title": "[RC-Q83] Make the harder benchmarks the default campaign and publish a generated catalogue",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q80",
+            "RC-Q81",
+            "RC-Q82"
+          ],
+          "tandunaTaskId": "tsk_80ffcf4d028349506b613cf75288f65b",
+          "revision": 2,
+          "revisionHash": "1995752623b559f103d07c5a3f163eca7e59198a4dcd461951d89257c497cc54",
+          "publishedPosition": 32,
+          "firstStep": "Capture the old plan as the legacy preset before switching the default.",
+          "exclude": "Do not overwrite the archived campaign or tune on confirmation.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/campaign.py",
+            "continuum/__main__.py",
+            "tests/",
+            "docs/workbench.md",
+            "tools/render_benchmarks.py",
+            "docs/benchmarks.md"
+          ],
+          "acceptanceCriteria": [
+            "python3 -m continuum campaign prints the new default plan, which includes himmelblau-2d-v1, rastrigin-2d-v1, latin_hypercube and halton at one shared evaluation budget.",
+            "python3 -m continuum campaign --preset legacy-0.5 prints the previous default plan byte-for-byte.",
+            "The new default campaign runs, exports and verifies in CI in under two minutes.",
+            "docs/workbench.md describes the new default and the legacy preset.",
+            "docs/benchmarks.md lists every built-in objective and policy.",
+            "tools/render_benchmarks.py --check fails when the page is stale.",
+            "A test runs the check and passes in CI.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q84",
+          "title": "[RC-Q84] Show campaign comparisons as an accessible offline HTML page",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_927fb520a901f76f7d33b08d1b552aab",
+          "revision": 2,
+          "revisionHash": "f03a4472169bc2c5830351fd4c7198b26e9f2e6c5023c565946b3ca5e2900f05",
+          "publishedPosition": 33,
+          "firstStep": "Render an escaped study title and a changed adapter in an offline comparison.",
+          "exclude": "No web assets or delta across changed objectives.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "continuum/diff.py",
+            "continuum/__main__.py",
+            "tests/test_diff.py",
+            "docs/workbench.md",
+            "continuum/report.py",
+            "continuum/workbench.py",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "campaign-diff --format html writes one self-contained HTML file.",
+            "Untrusted study text is HTML-escaped (tested with a hostile string).",
+            "Objective changes still show n/a instead of a delta.",
+            "Adapter changes from RC-Q80 are shown with both digests and n/a deltas.",
+            "Tests check captions, headers, tabindex, alt text and contrast of the generated HTML.",
+            "Any failing report markup is fixed.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q96",
+          "title": "[RC-Q96] Pre-register what counts as a win, and seal the verdict against that rule",
+          "size": 600,
+          "dependsOn": [
+            "RC-Q80",
+            "RC-Q40"
+          ],
+          "tandunaTaskId": "tsk_497e264f71d539da2d8d2735f5f12810",
+          "revision": 2,
+          "revisionHash": "d5f691529fce0cce83f02b1f837b41f9a05215a413ca5d7c1fe71777795ebaf3",
+          "publishedPosition": 34,
+          "firstStep": "Freeze a toy win rule before running, then alter the rule on a copy.",
+          "exclude": "No post-hoc thresholds or claim for an unfinished comparison.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "--hypothesis is validated and frozen into the plan digest at init.",
+            "The sealed result records CONFIRMED, NOT_CONFIRMED or INCONCLUSIVE with its numbers (one test each).",
+            "Editing the hypothesis after the first attempt makes verify fail closed (tested).",
+            "Report and summary show the hypothesis verdict first.",
+            "Campaigns without a hypothesis are unchanged.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
+        },
+        {
+          "id": "RC-Q97",
+          "title": "[RC-Q97] Print a results table for a paper that carries the sealed result's fingerprint and check command",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_0be3ce7c498403efccca2027e20cbe47",
+          "revision": 2,
+          "revisionHash": "6006eab9b4bdd7c6c2c14256b65121ce68b37f66341b4893c0ec7630da92306b",
+          "publishedPosition": 35,
+          "firstStep": "Create a golden table with a failed row, an underscore and a source digest.",
+          "exclude": "Print nothing on failed verification. Keep all null outcomes.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "continuum/",
+            "tests/",
+            "docs/workbench.md"
+          ],
+          "acceptanceCriteria": [
+            "campaign-table verifies the bundle first and prints nothing for a tampered one (tested).",
+            "Markdown, LaTeX and CSV output match golden files, keep failed and INCONCLUSIVE rows, and escape LaTeX special characters.",
+            "The footer gives the bundle digest and the verify command.",
+            "The command has help text and is documented in docs/workbench.md.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     },
     {
-      "name": "Wave 6 · Feb 16–Mar 1: Release 0.6",
+      "name": "Wave 6 · Rehearse 0.6 across two systems",
       "dates": "16 Feb – 1 Mar 2027",
-      "doneWhen": "Version 0.6 is ready to tag: installable with pip, checked end to end, and proven to rerun from Linux on macOS.",
+      "doneWhen": "Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.",
+      "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
+      "publishedWave": {
+        "id": "wave_66b9bd46c4437d82a3e9f6c582b46d14",
+        "name": "Wave 6 · Feb 16–Mar 1: Release 0.6",
+        "position": 6
+      },
       "questIds": [
         "RC-Q42",
-        "RC-Q43",
         "RC-Q44",
         "RC-Q45",
-        "RC-Q46",
-        "RC-Q47",
-        "RC-Q48",
-        "RC-Q65",
-        "RC-Q66",
-        "RC-Q67"
+        "RC-Q85",
+        "RC-Q86",
+        "RC-Q87",
+        "RC-Q98"
       ],
       "quests": [
         {
           "id": "RC-Q42",
           "title": "[RC-Q42] Publish JSON schemas for evidence, summary and manifest files",
-          "tandunaTaskId": "tsk_00a8a63c3fa8c2177ffb0a54389b2c96",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q43",
-          "title": "[RC-Q43] Add automated accessibility checks to the offline reports",
-          "tandunaTaskId": "tsk_cb615dfb49bcddf569f79c0de6fcb9a0",
-          "source": "quarter-plan"
+          "size": 400,
+          "dependsOn": [
+            "RC-Q75",
+            "RC-Q80"
+          ],
+          "tandunaTaskId": "tsk_35d6379b95c5a9c0665310d6d830689f",
+          "revision": 2,
+          "revisionHash": "8b78364c0ec3de9402ba99b3a993083b7127b7ccf9bff40a032307b73a6972b4",
+          "publishedPosition": 36,
+          "firstStep": "Validate an export and remove one required key from a disposable copy.",
+          "exclude": "No dependencies or rejection of legitimate additional fields.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "docs/schemas/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "docs/schemas/ has schemas for evidence, summary and manifest.",
+            "A test validates a freshly exported bundle against all three.",
+            "A deliberately malformed file fails validation in the test.",
+            "Schemas allow additional properties; a file missing a required field or with a wrong type fails.",
+            "No new dependency is added.",
+            "Tests pass in CI."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q44",
           "title": "[RC-Q44] Make the tool installable with pip",
-          "tandunaTaskId": "tsk_5b1bb4c6b5e2dc7ae03734c9e02be68c",
-          "source": "quarter-plan"
+          "size": 250,
+          "dependsOn": [
+            "RC-Q70"
+          ],
+          "tandunaTaskId": "tsk_372a6ee2e7690abe498f8373641b278e",
+          "revision": 2,
+          "revisionHash": "013d850aecbbf150340d251f87880bfa156d5141c191f3876b5d7d583495a74b",
+          "publishedPosition": 37,
+          "firstStep": "Install into a clean virtual environment and compare both version commands.",
+          "exclude": "No package publication or uploaded artifacts.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "pyproject.toml",
+            ".github/workflows/ci.yml",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "pip install . in a fresh virtual environment provides a continuum command.",
+            "continuum --version prints the package version.",
+            "CI installs and runs a tiny study on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
           "id": "RC-Q45",
           "title": "[RC-Q45] Prove in CI that a Linux bundle replays on macOS",
-          "tandunaTaskId": "tsk_24a91d1a58cf1943d26bf816353c96bb",
-          "source": "quarter-plan"
+          "size": 400,
+          "dependsOn": [
+            "RC-Q44",
+            "RC-Q77"
+          ],
+          "tandunaTaskId": "tsk_41d496a5cb9f2ed9609d3cc399eced9b",
+          "revision": 2,
+          "revisionHash": "a6603aac585cd3657e68293fb857bc8499f2123cae628563fc1168fa396ae13a",
+          "publishedPosition": 38,
+          "firstStep": "Send the same Linux bundle to the macOS job and inspect every deviation.",
+          "exclude": "Reject numerical mismatch or unexplained drift. No paid runners.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            ".github/workflows/cross-os-replay.yml",
+            "tools/",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "A CI job exports on ubuntu-latest and reproduces on macos-latest.",
+            "The job fails unless the reproduction record is MATCH, or INCONCLUSIVE only because of recorded environment differences.",
+            "It covers one built-in and one custom-adapter study.",
+            "Only free GitHub-hosted runners are used."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q46",
-          "title": "[RC-Q46] Extend the release verifier for version 0.6",
-          "tandunaTaskId": "tsk_85a45bfcf1cad70dba00b170c7af3657",
-          "source": "quarter-plan"
+          "id": "RC-Q85",
+          "title": "[RC-Q85] Extend the release verifier for 0.6 and rehearse the release build",
+          "size": 650,
+          "dependsOn": [
+            "RC-Q44",
+            "RC-Q68",
+            "RC-Q77",
+            "RC-Q80",
+            "RC-Q84"
+          ],
+          "tandunaTaskId": "tsk_52be8c023f47becb708c6cf138348f14",
+          "revision": 2,
+          "revisionHash": "d1f16f9245b3ff8ad32dc3ff788d909376a699ca724171d20ce82b78ab557e91",
+          "publishedPosition": 39,
+          "firstStep": "Make one rehearsal check fail and require a failing process status.",
+          "exclude": "No tag, release or committed archive.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "tools/verify_release.py",
+            "docs/releases/",
+            "tests/",
+            "tools/"
+          ],
+          "acceptanceCriteria": [
+            "tools/verify_release.py runs three new checks (the 0.5.0 compatibility fixture verifies; a custom-adapter study verifies and reproduces with MATCH; campaign-diff runs on two bundles) plus the existing 0.5 checks.",
+            "It exits non-zero if any check fails.",
+            "Usage is documented in docs/releases/.",
+            "docs/releases/0.6-rehearsal.md records the exact commands and outputs.",
+            "No tag, release or build artifact is committed.",
+            "Any build-script fix comes with a test.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q47",
-          "title": "[RC-Q47] Draft the 0.6 release notes and checklist",
-          "tandunaTaskId": "tsk_5b16146bdc65eaf559c10948bdcc51ec",
-          "source": "quarter-plan"
+          "id": "RC-Q86",
+          "title": "[RC-Q86] Write the 0.6 release notes, the release checklist and a changelog of every release",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q40",
+            "RC-Q41",
+            "RC-Q42",
+            "RC-Q44",
+            "RC-Q45",
+            "RC-Q77",
+            "RC-Q80",
+            "RC-Q83",
+            "RC-Q84",
+            "RC-Q85"
+          ],
+          "tandunaTaskId": "tsk_a0e19e7736ede99cf8ac41a35062f1eb",
+          "revision": 2,
+          "revisionHash": "3b45a40dc90f58ab2df784b28b55488c5d469d902a02f54ce549b4d4ed1fca24",
+          "publishedPosition": 40,
+          "firstStep": "Trace each candidate changelog entry to merged evidence and flag owner steps.",
+          "exclude": "Keep unreleased changes separate. Never publish.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "docs/releases/",
+            "CHANGELOG.md",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "docs/releases/0.6.md lists new features, compatibility and limits.",
+            "docs/releases/0.6-checklist.md exists and lists every step to tag the release.",
+            "The checklist marks owner-only steps explicitly.",
+            "Nothing is tagged or published.",
+            "CHANGELOG.md covers 0.1.0, 0.5.0 and Unreleased.",
+            "A test checks its structure.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q48",
-          "title": "[RC-Q48] Write a five-minute quickstart for new researchers",
-          "tandunaTaskId": "tsk_59179538832b3560bec9575c053fb0e4",
-          "source": "quarter-plan"
+          "id": "RC-Q87",
+          "title": "[RC-Q87] Write the five-minute quickstart and the upgrade guide from 0.5",
+          "size": 500,
+          "dependsOn": [
+            "RC-Q40",
+            "RC-Q41",
+            "RC-Q44",
+            "RC-Q56",
+            "RC-Q57",
+            "RC-Q68",
+            "RC-Q72",
+            "RC-Q75",
+            "RC-Q77",
+            "RC-Q79",
+            "RC-Q83"
+          ],
+          "tandunaTaskId": "tsk_b5c82ae222ed5c8fb5033538b5336e14",
+          "revision": 2,
+          "revisionHash": "8af720b6045a07a8f3b93a09aa10e001cfc3cc2a75dd788352410488f46adafd",
+          "publishedPosition": 41,
+          "firstStep": "Execute each guide command in a fresh directory and repeat with an old bundle.",
+          "exclude": "No in-place upgrades of accepted databases.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE",
+            "continuum/numerical.py",
+            "continuum/study.py"
+          ],
+          "allowedPaths": [
+            "docs/quickstart.md",
+            "README.md",
+            "tests/",
+            "docs/releases/"
+          ],
+          "acceptanceCriteria": [
+            "docs/quickstart.md has at most about eight commands from install to reproduce.",
+            "A test runs the commands in order and passes in CI.",
+            "README.md links to it.",
+            "The guide covers old results, new commands, changed defaults and adapter limits.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         },
         {
-          "id": "RC-Q65",
-          "title": "[RC-Q65] Rehearse the 0.6 release build without publishing",
-          "tandunaTaskId": "tsk_2df4eae9b5acd11cfcfa5aad9c050ba4",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q66",
-          "title": "[RC-Q66] Write the upgrade guide from 0.5 to 0.6",
-          "tandunaTaskId": "tsk_cd93bc60f36feceffff4b1ec88bfd5ea",
-          "source": "quarter-plan"
-        },
-        {
-          "id": "RC-Q67",
-          "title": "[RC-Q67] Start a changelog covering every release",
-          "tandunaTaskId": "tsk_6426b40619c003baa43e5d9daa058eda",
-          "source": "quarter-plan"
+          "id": "RC-Q98",
+          "title": "[RC-Q98] Publish a complete case study: tuning a small model from plain Python to a checkable result",
+          "size": 400,
+          "dependsOn": [
+            "RC-Q77",
+            "RC-Q91",
+            "RC-Q93",
+            "RC-Q96",
+            "RC-Q97"
+          ],
+          "tandunaTaskId": "tsk_fb4cf482db790933c720a7543c9bbe1d",
+          "revision": 2,
+          "revisionHash": "5297cb47e0c2d335fc13c2ef2a8657ce0862a236db43a962dc100d3dc665230d",
+          "publishedPosition": 42,
+          "firstStep": "Generate a tiny synthetic logistic regression dataset and freeze the rule before fitting.",
+          "exclude": "No download, held-out data access or general performance claim.",
+          "protectedPaths": [
+            "plan/lineage/",
+            "evidence/",
+            "LICENSE"
+          ],
+          "allowedPaths": [
+            "examples/case-study-logreg/",
+            "docs/case-study.md",
+            "tests/"
+          ],
+          "acceptanceCriteria": [
+            "examples/case-study-logreg/ runs with the standard library only and downloads nothing.",
+            "The example uses typed parameters, declared noise and a pre-registered hypothesis.",
+            "docs/case-study.md shows every step with its real output.",
+            "A CI test runs the full case study in under two minutes and checks verify and reproduce.",
+            "python3 tools/validate_plan.py --self-test passes and CI is green on Linux and macOS."
+          ],
+          "requiredCommands": [
+            "python3 tools/validate_plan.py --self-test",
+            "python3 tools/render_plan.py --check",
+            "python3 -m unittest discover -s tests -v",
+            "git diff --check"
+          ]
         }
       ]
     }

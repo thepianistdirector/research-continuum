@@ -10,7 +10,9 @@ The assets are the executable `research-continuum-0.1.0.tar.gz`, its checksum li
 
 After authorization, create the reviewed source commit and tag, publish the approved assets and release notes, then read back the public version and asset inventory. Obtain the assets without GitHub credentials and verify their bytes. Run the README workflow and recovery path from that publicly obtained archive in a genuinely fresh external environment. Same-host extraction evidence remains separately labelled. Removing a release/tag can stop distribution at that URL but cannot recall public copies.
 
-## Tanduna native programme
+## Historical Tanduna programme · September 2026
+
+The following describes the earlier submission. Use the [current queue](../PROGRESS.md) for contributor work. Re-discover the authenticated schema before editing.
 
 The canonical `plan/tasks.json` renders [JSON](../plan/exports/tanduna-plan.json) and [CSV](../plan/exports/tasks.csv) review/import material: 228 task outcomes, 28 ordered waves, 50 narrow 0.1 outcomes, every prerequisite, and mappings from all 27 original source entries. All 228 selected tasks and 28 waves now retain their returned native IDs; these identify submitted content, not published outcomes. This export is not a claimed native API request.
 

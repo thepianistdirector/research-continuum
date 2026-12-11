@@ -8,7 +8,7 @@ python3 tools/validate_plan.py --self-test
 python3 tools/render_plan.py --check
 ```
 
-The renderer writes `ROADMAP.md`, `TASKS.md`, `plan/exports/tanduna-plan.json` and `plan/exports/tasks.csv`. Generated files must not be edited separately. The export is review/import material, not an invented native API request or proof of publication.
+The renderer writes `ROADMAP.md`, `TASKS.md`, `plan/exports/tanduna-plan.json` `plan/exports/tasks.csv`, `docs/quests.md`, `tanduna/quarter-plan.json` and `tanduna/roadmap.json`. The contributor snapshot lives in `strategicDirection`. Its publication IDs are separate from the historical programme. Generated files must not be edited separately. The export is review/import material, not an invented native API request or proof of publication.
 
 The plan contains 228 outcome rows across 28 waves: three retained foundation outcomes, 50 narrow 0.1 outcomes, and 175 conditional later or exploratory outcomes. Wave sizes follow feature and evidence coverage; they are not an equal-row quota. The five-wave numerical path is separate from the original training/agent research graph.
 
