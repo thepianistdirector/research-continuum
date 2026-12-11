@@ -79,6 +79,29 @@ def validate_plan(plan):
     return plan
 
 
+def preview(plan):
+    """Derive costs from the same validated studies and scheduler as create()."""
+    validate_plan(plan)
+    rows = []
+    for entry in plan['studies']:
+        study = Study.from_dict(entry['study'])
+        rows.append({
+            'id': entry['id'],
+            'development_seeds': study.development_seeds,
+            'confirmation_seeds': study.confirmation_seeds,
+            'trial_count': len(store.trial_specs(study)),
+            'evaluations_per_policy': study.evaluations_per_policy,
+            'max_attempts_per_trial': study.max_attempts_per_trial,
+            'clean_evaluations': study.total_clean_evaluations,
+            'reserved_evaluations': study.total_reserved_evaluations,
+            # The built-in protocol checks the minimum and one nonzero point.
+            'control_objective_calls': 2,
+        })
+    totals = {key: sum(row[key] for row in rows) for key in
+              ('trial_count', 'clean_evaluations', 'reserved_evaluations', 'control_objective_calls')}
+    return {'plan_digest': digest(plan), 'study_count': len(rows), 'studies': rows, **totals}
+
+
 def default_plan():
     entries = []
     for objective in ('rosenbrock-2d-v1', 'sphere-2d-v1', 'ellipsoid-2d-v1'):
