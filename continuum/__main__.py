@@ -121,7 +121,7 @@ def verify_directory(root: Path) -> int:
                 campaign.verify(path)
             else:
                 verify_bundle(path)
-        except (ValueError, RuntimeError, OSError, ArithmeticError, KeyError, TypeError, IndexError) as exc:
+        except Exception as exc:  # Isolate verifier failures to this entry and keep a failing exit.
             failures += 1
             print(f"FAIL {name} {type(exc).__name__} {json.dumps(str(exc))}")
         else:

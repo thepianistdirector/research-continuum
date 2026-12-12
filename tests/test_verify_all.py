@@ -58,3 +58,16 @@ class VerifyAllTests(unittest.TestCase):
         result = self.check_directory()
         self.assertEqual(result.returncode, 2)
         self.assertIn('FAIL "empty"', result.stdout)
+
+    def test_unexpected_verifier_error_does_not_hide_siblings(self):
+        import contextlib
+        import io
+        from unittest.mock import patch
+        from continuum.__main__ import verify_directory
+        for name in ("a", "b"):
+            (self.inbox / name).mkdir()
+        output = io.StringIO()
+        with patch("continuum.evidence.verify_bundle", side_effect=[AttributeError("bad input"), {}]):
+            with contextlib.redirect_stdout(output):
+                self.assertEqual(verify_directory(self.inbox), 2)
+        self.assertEqual(output.getvalue().splitlines(), ['FAIL "a" AttributeError "bad input"', 'PASS "b"'])
