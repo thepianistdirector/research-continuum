@@ -30,3 +30,8 @@ This first graph accepts at most 16 records and one generation of
 follow-ups per question. It cannot discover omitted records, authenticate
 an unsigned objection, infer a dependency from a title or certify independent
 review. Provide all applicable returns and preserve prior graphs separately.
+
+For a repeat, `state` reports trace comparison and `original_verdict`
+reports the verified scientific result. A rejected proposal changes
+the history head but leaves the effective selection intact. Only a
+different effective selection adds `DECISION_CHANGED`.

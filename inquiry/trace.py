@@ -4,8 +4,8 @@ import json
 from pathlib import Path
 import sys
 
-from . import analyze, digest, read_json, verify_bundle
-from .exchange import current
+from . import analyze, check_plan, digest, read_json, verify_bundle
+from .exchange import selection
 from .followup import verify
 from .replication import _source, review
 
@@ -42,7 +42,8 @@ def trace(sources, children=(), returned=()):
         state = "AUDIT" if result["verdict"] == "INCONCLUSIVE" or result["failures"] else "OBSERVED"
         key = register(snapshot, "question", state, result["verdict"])
         parents[key] = directory
-        nodes[key].update(fixture=plan["fixture"], decision_head=current(directory)["head"])
+        head, choice = selection(directory)
+        nodes[key].update(fixture=plan["fixture"], decision_head=head, selection_digest=digest(choice))
 
     for directory in returned:
         root = Path(directory)
@@ -56,7 +57,8 @@ def trace(sources, children=(), returned=()):
         if digest(repeated) != proof["fresh_evidence_digest"]:
             raise ValueError("returned study changed during graph verification")
         status = proof["status"]
-        key = register(repeated, "repeat", status, status)
+        observation = analyze(check_plan(root), repeated)
+        key = register(repeated, "repeat", status, observation["verdict"])
         disputed = "objection" in receipt
         edges.append({"from": pin, "to": key, "type": "repeated", "receipt": digest(receipt),
                       "objection_reported": disputed, "independent_replication": False})
@@ -79,7 +81,7 @@ def trace(sources, children=(), returned=()):
         reasons = []
         if parent["state"] != "OBSERVED":
             reasons.append(parent["state"])
-        if proposal["decision_head"] != parent["decision_head"]:
+        if proposal["selection_digest"] != parent["selection_digest"]:
             reasons.append("DECISION_CHANGED")
         if proposal["receipt_digest"] and not any(
                 edge.get("receipt") == proposal["receipt_digest"] and edge["from"] == pin for edge in edges):

@@ -6,8 +6,8 @@ from pathlib import Path
 import sys
 
 from continuum.evidence import summarize
-from . import check_plan, digest, inspect, verify_bundle
-from .exchange import current
+from . import Study, check_plan, digest, inspect, verify_bundle
+from .exchange import selection
 from .replication import review
 
 # Probability that the coordinate policy beats random search for one seed.
@@ -58,6 +58,30 @@ def rank(differences):
             "Ties count as non-wins. Three independent binary outcomes are a planning approximation."}
 
 
+def intervention(parent, proposal):
+    """Derive the child protocol without importing code or untrusted settings."""
+    study = dict(parent)
+    action = proposal["action"]
+    if action == "check_step":
+        study["candidate"] = "coordinate_fixed_step"
+    elif action == "transfer":
+        # Preserve the domain, initial step and start point across surfaces.
+        study["evaluator"] = {"sphere-2d-v1": "rosenbrock-2d-v1",
+                              "rosenbrock-2d-v1": "sphere-2d-v1"}[parent["evaluator"]]
+    elif action == "repeat":
+        study.update(development_seeds=[44, 55, 66], confirmation_seeds=[404, 505, 606])
+    else:
+        raise ValueError("audit or adjudicate first, no execution authorized")
+    policy = study["candidate"]
+    study.update(study_id="follow-" + action, revision=digest({key: proposal[key] for key in (
+                     "source_digest", "decision_head", "receipt_digest", "action", "question")}),
+                 question=proposal["question"],
+                 hypothesis=f"{policy} obtains a lower confirmation median than uniform random search.",
+                 falsifier="Equal or higher median refutes the strict prediction. Unequal original charges, "
+                           "missing trials or an unsuccessful reserved replay are inconclusive.")
+    return Study.from_dict(study)
+
+
 def recommend(directory, returned=None):
     """A verified dispute or an ineligible study always precedes any automated ranking."""
     root = Path(directory)
@@ -66,7 +90,7 @@ def recommend(directory, returned=None):
     if digest(snapshot) != result["source_digest"]:
         raise ValueError("source changed during planning")
     summary = summarize(snapshot)
-    latest = current(root)
+    head, choice = selection(root)
     receipt = review(root, returned, result["source_digest"]) if returned is not None else None
     model = None
     if receipt and receipt["next"]["action"] in ("audit", "adjudicate"):
@@ -75,19 +99,22 @@ def recommend(directory, returned=None):
         action, basis = "audit", "ineligible or failed run"
     else:
         model = rank(summary["uncertainty"]["differences"])
-        if latest["revision"]:
-            action, basis = latest["decision"]["action"], "operator decision"
+        if choice is not None:
+            action, basis = choice["action"], "operator decision"
         else:
             action, basis = model["options"][0]["action"], "local model"
     plan = check_plan(root)
     recommendation = {
-        "version": 1, "source_digest": result["source_digest"], "decision_head": latest["head"],
+        "version": 1, "source_digest": result["source_digest"], "decision_head": head,
+        "selection_digest": digest(choice),
         "receipt_digest": digest(receipt) if receipt else None, "model": model,
         "action": action, "question": QUESTIONS[action], "basis": basis,
         "reserved": 0 if action in ("audit", "adjudicate") else plan["reserved"],
         "controls": 0 if action in ("audit", "adjudicate") else plan["controls"],
         "independent_replication": "UNVERIFIED",
     }
+    if recommendation["reserved"]:
+        recommendation["child_study"] = intervention(plan["study"], recommendation).to_dict()
     return {**recommendation, "proposal_digest": digest(recommendation)}
 
 

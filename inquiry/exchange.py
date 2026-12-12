@@ -3,10 +3,11 @@ import argparse
 import difflib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 
-from . import check_plan, digest, inspect, read_json, store, write_new_json, write_new_text
+from . import check_plan, digest, inside, inspect, read_json, store, write_new_json, write_new_text
 
 ACTIONS = ("check_step", "transfer", "repeat", "audit", "adjudicate")
 
@@ -51,7 +52,15 @@ def _history(directory):
         return history
     if path.is_symlink() or not path.is_dir():
         raise ValueError("unsafe history directory")
-    for index, file in enumerate(sorted(path.iterdir()), 1):
+    for file in sorted(path.iterdir()):
+        # Only the numbered link commits a decision. A crash can leave its
+        # unpublished staging file behind before or after that link.
+        if (file.name == ".DS_Store" or
+                re.fullmatch(r"\.[0-9]{6}\.json\.[a-f0-9]{32}\.staging", file.name)):
+            if file.is_symlink() or not file.is_file():
+                raise ValueError("unsafe history metadata")
+            continue
+        index = len(history)
         if file.name != f"{index:06d}.json" or index > 1000:
             raise ValueError("unexpected history inventory or revision limit")
         raw = read_json(file, limit=32768)
@@ -68,10 +77,25 @@ def current(directory):
     return _history(directory)[-1]
 
 
+def selection(directory):
+    """Return the audit head and the effective explicit choice, if any."""
+    history = _history(directory)
+    choices = [None]
+    for row in history[1:]:
+        if row["operation"] == "restore":
+            choice = choices[row["input"]]
+        elif row["operation"] == "reject":
+            choice = choices[-1]
+        else:
+            choice = row["decision"]
+        choices.append(choice)
+    return history[-1]["head"], choices[-1]
+
+
 def export(directory, destination, *, evidence=False):
     """Select a fixed set of fields. Never copy arbitrary notebook or ledger files."""
     root, out = Path(directory), Path(destination)
-    if out.resolve().is_relative_to(root.resolve()):
+    if inside(out, root):
         raise ValueError("choose a new directory outside the inquiry")
     latest = current(root)
     plan = check_plan(root)

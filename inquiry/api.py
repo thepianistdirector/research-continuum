@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from continuum.evidence import _read_json
-from . import check_plan, compare_hypotheses, experiment_plan, inspect, question_map
+from . import check_plan, compare_hypotheses, experiment_plan, inspect, question_map, read_json
 from .design import recommend
 
 DESCRIPTIONS = {
@@ -27,9 +27,17 @@ class Operations:
             raise ValueError("choose a fixture or a study")
         if returned is not None and study is None:
             raise ValueError("a returned receipt requires its source")
-        self.study = Path(study).resolve(strict=True) if study else None
-        self.returned = Path(returned).resolve(strict=True) if returned else None
-        self.fixture = check_plan(self.study)["fixture"] if self.study else fixture or "rosenbrock"
+        if study == "" or returned == "":
+            raise ValueError("an explicitly selected directory cannot be empty")
+        self.study = Path(study).resolve(strict=True) if study is not None else None
+        self.returned = Path(returned).resolve(strict=True) if returned is not None else None
+        self.fixture = fixture if fixture is not None else "rosenbrock"
+        if self.study is not None:
+            self.fixture = check_plan(self.study)["fixture"]
+            record = read_json(self.study / "result.json")
+            if not isinstance(record, dict) or not isinstance(record.get("source_digest"), str):
+                raise ValueError("invalid study selection")
+            self.pin = record["source_digest"]
 
     def tools(self):
         return [{"name": name, "description": text,
@@ -39,16 +47,19 @@ class Operations:
                 if self.study or name not in ("run.inspect", "next.propose")]
 
     def call(self, name):
+        if self.study is not None:
+            result = (recommend(self.study, self.returned) if name == "next.propose"
+                      else inspect(self.study))
+            if result["source_digest"] != self.pin:
+                raise ValueError("selected study changed during session")
+            if name in ("run.inspect", "next.propose"):
+                return result
         if name == "question.map":
             return question_map(self.fixture)
         if name == "hypothesis.compare":
             return compare_hypotheses()
         if name == "experiment.plan":
             return experiment_plan(self.fixture)
-        if self.study and name == "run.inspect":
-            return inspect(self.study)
-        if self.study and name == "next.propose":
-            return recommend(self.study, self.returned)
         raise ValueError("unknown or unavailable operation")
 
 
@@ -83,6 +94,8 @@ class Session:
                       "capabilities": {"tools": {}},
                       "serverInfo": {"name": "research-continuum-inquiry", "version": "0.1.0"}}
             self.phase = "negotiated"
+        elif method == "initialize":
+            return error(key, -32600, "Session already initialized")
         elif method == "ping":
             result = {}
         elif self.phase != "ready":
@@ -98,7 +111,7 @@ class Session:
                 data = self.operations.call(name)
                 result = {"content": [{"type": "text", "text": json.dumps(data, allow_nan=False)}],
                           "structuredContent": data, "isError": False}
-            except (ValueError, OSError, RuntimeError):
+            except Exception:  # Keep a tool failure local to its request.
                 result = {"content": [{"type": "text", "text": "Local verification failed. Check the original inputs."}],
                           "isError": True}
         else:
@@ -108,8 +121,8 @@ class Session:
 
 def serve(operations, stream, output):
     session = Session(operations)
-    while line := stream.readline(MAX_LINE + 1):
-        if len(line) > MAX_LINE:
+    while line := stream.readline(MAX_LINE + 2):
+        if len(line.removesuffix(b"\n").removesuffix(b"\r")) > MAX_LINE:
             while line and not line.endswith(b"\n"):
                 line = stream.readline(MAX_LINE + 1)
             response = error(None, -32600, "Request exceeds line limit")
