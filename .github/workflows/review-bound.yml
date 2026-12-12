@@ -2,12 +2,16 @@ name: Review evidence
 
 on:
   workflow_run:
-    workflows: [CI]
+    workflows: [CI, Review metadata]
     types: [completed]
   issue_comment:
     types: [created, edited, deleted]
 
 permissions: {}
+
+concurrency:
+  group: review-bound-${{ github.event.issue.number || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   consume:
@@ -20,6 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
+      actions: read
       contents: read
       pull-requests: read
       issues: read
@@ -34,6 +39,8 @@ jobs:
           sparse-checkout: |
             /tools/review_bound.py
             /.github/review-models.json
+            /.github/grouped-reviews.json
+            /.github/review-rounds.json
       - name: Validate owner evidence against the live head and merge base
         env:
           GH_TOKEN: ${{ github.token }}

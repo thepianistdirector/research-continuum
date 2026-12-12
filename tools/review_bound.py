@@ -1,7 +1,7 @@
 """Bind owner-attested review evidence to a live GitHub pull request.
 
 Only the trusted default-branch workflow publishes statuses. The preflight
-subcommand is read-only and needs no credentials for a public repository.
+subcommand uses an existing owner GitHub CLI session for read-only checks.
 """
 import argparse
 import base64
@@ -10,6 +10,7 @@ import json
 import os
 import re
 import sys
+import subprocess
 from pathlib import Path
 from urllib.parse import quote
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -20,6 +21,11 @@ URL = f"https://github.com/{REPO}"
 MARKER = "review-bound/v1\n"
 POLICY = ".github/review-models.json"
 WORKFLOW = ".github/workflows/review-bound.yml"
+PRIOR = ".github/review-rounds.json"
+ARCHIVE = ".github/grouped-reviews.json"
+METADATA = ".github/workflows/review-metadata.yml"
+GROUP = "<!-- review-bound v1 -->"
+OWNER = REPO.split("/")[0]
 OPUS, ASTRA = "claude-opus-5-5", "gpt-6.3-astra"
 FAMILIES = {OPUS: "anthropic", ASTRA: "openai", "gemini-4-neon": "google",
             "gemini-4-neon-high": "google"}
@@ -128,7 +134,12 @@ def validate(record, subject, policy):
         evidence(item)
         return family(item["model"], item["effort"], policy)
 
-    families = {person(record["author"])}
+    if record["author"]["model"] == "external":
+        fields(record["author"], "model evidence")
+        evidence(record["author"])
+        families = {"external"}
+    else:
+        families = {person(record["author"])}
     if fixed:
         check_correction(record, subject, person, evidence)
     # A correction receipt never promotes a supplementary or stale review.
@@ -147,15 +158,17 @@ def merge_base(api, base, head):
     return commit(api(f"compare/{pair}?per_page=1")["merge_base_commit"]["sha"])
 
 
-def subject_for(api, number):
+def subject_for(api, number, pr=None):
     require(type(number) is int and number > 0)
-    pr = api(f"pulls/{number}")
+    pr = pr or api(f"pulls/{number}")
+    require(positive(pr["number"]) == number and not pr["merged"] and pr["base"]["repo"]["full_name"] == REPO)
     require(pr["state"] == "open" and not pr["locked"], "Receipt channel closed")
     # The PR payload can report a historical base SHA for stacked branches.
     target = quote(pr["base"]["ref"], safe="/")
     tip = commit(api(f"git/ref/heads/{target}")["object"]["sha"])
     head = commit(pr["head"]["sha"])
-    return dict(repository=REPO, pr=number, author_id=pr["user"]["id"], head=head,
+    return dict(repository=REPO, pr=number, pr_body_sha256=body_hash(pr),
+                author_id=positive(pr["user"]["id"]), head=head,
                 target=pr["base"]["ref"], tip=tip, merge_base=merge_base(api, tip, head))
 
 
@@ -169,20 +182,196 @@ def comments(api, number):
     raise ValueError("Incomplete comment history")
 
 
-def owner_record(api, number, owner):
-    records = []
+def load_archive():
+    return parse((ROOT / ARCHIVE).read_bytes())
+
+
+def prior_rounds(number):
+    # Additional constraints only. This index never grants archive membership.
+    return parse((ROOT / PRIOR).read_bytes())[str(number)]
+
+
+def body_hash(pr):
+    return hashlib.sha256((pr["body"] or "").strip().encode()).hexdigest()
+
+
+def declaration(pr, owner, policy):
+    lines = (pr["body"] or "").splitlines()
+
+    def values(prefix):
+        return [s.removeprefix(prefix).strip() for s in lines if s.startswith(prefix)]
+
+    models, efforts = values("Built-by:"), values("Built-by-effort:")
+    if not models and not efforts and pr["user"]["id"] != owner:
+        return "external", None
+    require(len(models) == len(efforts) == 1, "Require exact author and effort")
+    family(models[0], efforts[0], policy)
+    return models[0], efforts[0]
+
+
+def positive(n):
+    require(type(n) is int and n > 0)
+    return n
+
+
+def digest(value):
+    require(isinstance(value, str) and re.fullmatch("[0-9a-f]{64}", value) and value != "0"*64)
+    return value
+
+
+def owner_records(api, number, owner):
+    """Take a complete, ordered snapshot. Never skip an invalid owner record."""
+    records = {}
     for item in comments(api, number):
         user = item["user"]
-        if user and user["id"] == owner and user["type"] == "User":
-            body = item["body"].replace("\r\n", "\n")
-            if body.startswith("review-bound/"):
-                require(body.startswith(MARKER))
-                records.append(parse(body[len(MARKER):]))
-    require(len(records) <= 1, "Ambiguous owner receipts")
-    if records:
-        require(isinstance(records[0], dict))
-        return records[0]
-    return None
+        if not user or user["id"] != owner:
+            continue
+        body = item["body"].replace("\r\n", "\n").lstrip()
+        if not body.startswith(("review-bound/", "<!-- review-bound")):
+            continue
+        require(user["type"] == "User" and user["login"].lower() == OWNER)
+        key = positive(item["id"])
+        require(key > max(records, default=0))
+        nonempty(item["created_at"])
+        require(item["created_at"] == item["updated_at"], "Edited evidence")
+        if body.startswith(MARKER):
+            data = parse(body[len(MARKER):])
+            kind = "ordinary"
+        else:
+            match = re.fullmatch(re.escape(GROUP) + r"\s*```json\s*(.*?)\s*```\s*", body, re.S)
+            require(match)
+            data = parse(match[1])
+            kind = "historical"
+        require(isinstance(data, dict))
+        records[key] = (kind, data)
+    return records
+
+
+def check_ci(api, subject, record):
+    nonempty(record["checks"])
+    head = subject["head"]
+    current = api("commits/" + head)
+    require(current["sha"] == head and len(current["parents"]) == 1
+            and current["parents"][0]["sha"] == record["reviewed_parent"])
+    run_id = positive(record["check_run_id"])
+    run = api(f"actions/runs/{run_id}")
+    ci = api("actions/workflows/ci.yml")
+    require(positive(run["id"]) == run_id and run["workflow_id"] == positive(ci["id"])
+            and run["path"] == ci["path"] == ".github/workflows/ci.yml"
+            and run["head_sha"] == head and run["event"] == "pull_request"
+            and run["status"] == "completed" and run["conclusion"] == "success"
+            and run["repository"]["full_name"] == run["head_repository"]["full_name"] == REPO)
+    require(any(p["number"] == subject["pr"] and p["head"]["sha"] == head
+                for p in run["pull_requests"]))
+
+
+def check_fixes(fixes, findings):
+    require(isinstance(fixes, list) and fixes and len(fixes) == len(findings))
+    for fix in fixes:
+        fields(fix, "id finding test correction before after")
+        for value in fix.values():
+            nonempty(value)
+        require(fix["id"] in findings and fix["before"].strip() != fix["after"].strip())
+        for field, outcome in (("before", "FAIL"), ("after", "PASS")):
+            require(re.fullmatch(outcome + r"\b[,: -]+.*\w.*", fix[field].strip(), re.S),
+                    "Require the observed regression failure and passing result")
+        findings.remove(fix["id"])
+    require(not findings)
+
+
+def historical(api, records, subject, author, policy):
+    """Verify pinned provider records. The supplementary report never supplies a vote."""
+    archive = load_archive()
+    number, head = subject["pr"], subject["head"]
+    require(number != 38 and archive["repository"] == REPO and author[0] == ASTRA)
+    pin = archive["pulls"][str(number)]
+    last = records[next(reversed(records))]
+    common = "round head_sha base_sha pr_body_sha256 author_model author_effort"
+    fixed = last["kind"] == "builder_correction"
+    extra = "rounds fixes reviewed_parent checks check_run_id" if fixed else "technical supplementary"
+    fields(last, common + " kind verdict mode repo pull_number target_sha evidence_sha256 quota_evidence_sha256 " + extra)
+    require(last["mode"] == "neon-quota-outage" and last["repo"] == REPO
+            and positive(last["pull_number"]) == number and last["target_sha"] == subject["tip"]
+            and last["head_sha"] == head == pin["candidate"]
+            and last["base_sha"] == subject["merge_base"] == pin["base"]
+            and last["pr_body_sha256"] == subject["pr_body_sha256"]
+            and (last["author_model"], last["author_effort"]) == author
+            and positive(last["round"]) == pin["round"] == 3
+            and digest(last["evidence_sha256"]) == pin["digest"]
+            and digest(last["quota_evidence_sha256"]) == archive["quotaEvidence"] != pin["digest"])
+    if fixed:
+        require(last["verdict"] == "BUILDER_FIXED" and pin["astra"] == "FINDINGS")
+        require(last["reviewed_parent"] == pin["reviewed"] != head)
+        steps = last["rounds"]
+        require(isinstance(steps, list) and len(steps) == 3)
+    else:
+        require(last["kind"] == "grouped_review" and last["verdict"] == "RECORDED"
+                and pin["reviewed"] == head and pin["astra"] == "CLEAR")
+        steps = [last]
+
+    prior = prior_rounds(number) if fixed else []
+    require(not fixed or len(prior) == 2)
+    ids, sources, findings = [], set(), set()
+    previous = None
+    for index, step in enumerate(steps, 1):
+        if fixed:
+            fields(step, "round head_sha base_sha technical supplementary")
+        n = positive(step["round"])
+        require(n == (index if fixed else 3))
+        reviewed = commit(step["head_sha"])
+        require(merge_base(api, subject["tip"], reviewed) == step["base_sha"])
+        if previous and previous != reviewed:
+            require(merge_base(api, previous, reviewed) == previous)
+        previous = reviewed
+        body = None
+        for role, model, provider, clear, negative in (
+                ("technical", OPUS, "opus", "APPROVE", "CHANGES"),
+                ("supplementary", ASTRA, "astra", "CLEAR", "FINDINGS")):
+            key = positive(step[role])
+            ids.append(key)
+            row = records[key]
+            suffix = " evidence_sha256" if "evidence_sha256" in row else ""
+            fields(row, common + " reviewer_model effort verdict findings review_id" + suffix)
+            require(row["reviewer_model"] == model and (row["author_model"], row["author_effort"]) == author)
+            family(model, row["effort"], policy)
+            source = digest(row["review_id"])
+            require(source == archive["sources"][str(n)][provider] and source not in sources)
+            sources.add(source)
+            require(positive(row["round"]) == n and row["head_sha"] == reviewed
+                    and row["base_sha"] == step["base_sha"])
+            body = body or digest(row["pr_body_sha256"])
+            require(row["pr_body_sha256"] == body)
+            if not fixed:
+                require(body == subject["pr_body_sha256"] and row["evidence_sha256"] == pin["digest"])
+            elif suffix:
+                require(row["evidence_sha256"] == pin["digest"])
+            found = names(row["findings"])
+            require(row["verdict"] == (negative if found else clear))
+            findings.update(found)
+            if n < 3:
+                require(prior[n - 1]["head"] == reviewed and prior[n - 1][provider] == row["verdict"])
+            else:
+                require(reviewed == pin["reviewed"] and step["base_sha"] == pin["base"])
+                require(row["verdict"] == pin[provider] and pin["opus"] == "APPROVE")
+
+    # An intervening withdrawal, an extra record or a reordered pair invalidates this packet.
+    require(ids == list(records)[:-1], "Superseded or incomplete review")
+    if fixed:
+        check_fixes(last["fixes"], findings)
+        check_ci(api, subject, last)
+    else:
+        require(not findings)
+
+
+def open_heads(api, head):
+    matches = []
+    for page in range(1, 11):
+        pulls = api(f"pulls?state=open&per_page=100&page={page}")
+        require(isinstance(pulls, list))
+        matches.extend(pr["number"] for pr in pulls if pr["head"]["sha"] == head)
+        if len(pulls) < 100:
+            return matches
+    raise ValueError("Incomplete open PR list")
 
 
 def binding(subject):
@@ -200,61 +389,111 @@ def verify_history(api, record, subject):
         require(merge_base(api, previous, subject["head"]) == previous, "Unrelated correction")
 
 
-def evaluate(api, number, owner, trusted, run_id):
-    """Read the receipt back before success. Never log comments or execute test strings."""
-    subject = subject_for(api, number)
-    path = "statuses/" + subject["head"]
-
-    def post(state, message):
-        api(path, dict(state=state, context="review-bound",
-                       description=f"{message} [{binding(subject)}]",
-                       target_url=f"{URL}/actions/runs/{run_id}"))
-
-    post("pending", "Reading owner evidence")
-    try:
-        require(api("commits/main")["sha"] == trusted)
-        record = owner_record(api, number, owner)
-        if record is None:
-            post("failure", "Missing owner receipt")
-            return False
-        validate(record, subject, parse((ROOT / POLICY).read_bytes()))
-        verify_history(api, record, subject)
-        require(owner_record(api, number, owner) == record)
-        require(subject_for(api, number) == subject and api("commits/main")["sha"] == trusted)
-    except (ValueError, KeyError, TypeError, RecursionError, OSError):
-        post("failure", "Invalid, stale or unavailable evidence")
+def evaluate(api, number, owner, trusted, run_id, trigger=None):
+    """Publish one terminal result. Never run a command from review evidence."""
+    pr = api(f"pulls/{positive(number)}")
+    if pr["state"] != "open" or pr["merged"]:
         return False
-    post("success", "Verified owner receipt")
-    return True
+    head = commit(pr["head"]["sha"])
+    if trigger is not None and head != trigger:
+        return False
+    label = "Invalid, stale or unavailable evidence"
+    passed = False
+    subject = None
+    try:
+        positive(owner)
+        require(api("commits/main")["sha"] == trusted)
+        subject = subject_for(api, number, pr)
+        policy = parse((ROOT / POLICY).read_bytes())
+        author = declaration(pr, owner, policy)
+        records = owner_records(api, number, owner)
+        if not records:
+            label = "Missing owner receipt"
+        else:
+            if all(kind == "historical" for kind, _ in records.values()):
+                require(subject["author_id"] == owner and pr["head"]["repo"]["full_name"] == REPO)
+                historical(api, {k: row for k, (_, row) in records.items()}, subject, author, policy)
+            else:
+                require(len(records) == 1)
+                record = next(iter(records.values()))[1]
+                require((record["author"]["model"], record["author"].get("effort")) == author)
+                validate(record, subject, policy)
+                verify_history(api, record, subject)
+            require(open_heads(api, head) == [number])
+            require(owner_records(api, number, owner) == records)
+            require(api("commits/main")["sha"] == trusted)
+            passed = True
+    except (ValueError, KeyError, TypeError, RecursionError, OSError, AttributeError, IndexError):
+        pass
+    current = api(f"pulls/{number}")
+    if current["state"] != "open" or current["merged"] or current["head"]["sha"] != head:
+        return False
+    if passed:
+        try:
+            require(current["body"] == pr["body"] and current["head"]["repo"]["full_name"] == pr["head"]["repo"]["full_name"]
+                    and subject_for(api, number, current) == subject)
+            label = "Verified owner receipt"
+        except (ValueError, KeyError, TypeError, OSError):
+            passed = False
+    api("statuses/" + head, dict(state="success" if passed else "failure", context="review-bound",
+                                 description=f"{label} [{binding(subject)}]",
+                                 target_url=f"{URL}/actions/runs/{run_id}"))
+    return passed
 
 
 def preflight(api, number, roles):
-    """Check deployed bytes and a completed consumer run, including the missing-receipt path."""
+    """Refuse spending until an owner can use a deployed and working consumer."""
     main = commit(api("commits/main")["sha"])
     workflow = api("actions/workflows/review-bound.yml")
-    require(workflow["state"] == "active", "Consumer disabled")
-    for path in (WORKFLOW, POLICY, "tools/review_bound.py"):
+    require(workflow["state"] == "active" and workflow["path"] == WORKFLOW, "Consumer unavailable")
+    for path in (WORKFLOW, POLICY, ARCHIVE, PRIOR, METADATA, "tools/review_bound.py"):
         deployed = api(f"contents/{path}?ref={main}")
         require(base64.b64decode(deployed["content"]) == (ROOT / path).read_bytes(),
                 "Consumer or policy differs from main")
+    repo = api("")
+    owner = positive(repo["owner"]["id"])
+    require(repo["full_name"] == REPO and repo["default_branch"] == "main"
+            and repo["owner"]["login"].lower() == OWNER and repo["permissions"]["push"] is True
+            and api("@user")["id"] == owner, "Owner receipt path unavailable")
     policy = parse((ROOT / POLICY).read_bytes())
-    require(len(roles) == 3 and all(x.count("@") == 1 for x in roles))
-    require(len({family(*x.split("@"), policy) for x in roles}) == 3, "Families must be independent")
-    subject = subject_for(api, number)
-    list(comments(api, number))
+    pr = api(f"pulls/{positive(number)}")
+    subject = subject_for(api, number, pr)
+    model, effort = declaration(pr, owner, policy)
+    require(len(roles) == 3 and roles[0] == ("external" if effort is None else f"{model}@{effort}"))
+    families = {family(model, effort, policy) if effort else "external"}
+    for role in roles[1:]:
+        require(role.count("@") == 1)
+        families.add(family(*role.split("@"), policy))
+    require(len(families) == 3, "Families must be independent")
+    require(open_heads(api, subject["head"]) == [number])
+    records = owner_records(api, number, owner)
     statuses = api(f"commits/{subject['head']}/status")["statuses"]
     status = next((s for s in statuses if s["context"] == "review-bound"), None)
     require(status and status["creator"]["login"] == "github-actions[bot]", "Consumer has not run")
     expected = {"failure": "Missing owner receipt", "success": "Verified owner receipt"}
-    require(status["state"] in expected and status["description"] ==
-            f"{expected[status['state']]} [{binding(subject)}]", "Receipt route unavailable or stale")
-    match = re.fullmatch(re.escape(URL) + "/actions/runs/([0-9]+)", status["target_url"] or "")
+    require(status["state"] in expected and bool(records) == (status["state"] == "success")
+            and status["description"] == f"{expected[status['state']]} [{binding(subject)}]",
+            "Receipt route unavailable or stale")
+    match = re.fullmatch(re.escape(URL) + "/actions/runs/([1-9][0-9]*)", status["target_url"] or "")
     require(match, "Unknown consumer run")
     run = api("actions/runs/" + match[1])
     require(run["workflow_id"] == workflow["id"] and run["status"] == "completed"
+            and run["path"] == WORKFLOW and run["conclusion"] == status["state"]
             and run["head_sha"] == main and run["event"] in ("workflow_run", "issue_comment"),
             "Consumer has not run on current main")
+    current = api(f"pulls/{number}")
+    require(current["body"] == pr["body"] and subject_for(api, number, current) == subject
+            and api("commits/main")["sha"] == main and owner_records(api, number, owner) == records)
     return subject
+
+
+def owner_read(path):
+    """Use an existing GitHub CLI session only for explicit read-only preflight."""
+    import subprocess
+    endpoint = "user" if path == "@user" else f"repos/{REPO}" + ("/" + path if path else "")
+    result = subprocess.run(["gh", "api", "--hostname", "github.com", "--method", "GET", endpoint],
+                            capture_output=True, timeout=20, check=True)
+    return parse(result.stdout)
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -286,8 +525,8 @@ def event_prs(event, kind):
         require(event["issue"].get("pull_request") and event["comment"]["user"]["id"] == repo["owner"]["id"])
         return [event["issue"]["number"]]
     run = event["workflow_run"]
-    require(kind == "workflow_run" and run["event"] == "pull_request" and run["path"] == ".github/workflows/ci.yml")
-    return [p["number"] for p in run["pull_requests"]]
+    require(kind == "workflow_run" and run["event"] == "pull_request" and run["path"] in (".github/workflows/ci.yml", METADATA))
+    return [p["number"] for p in run.get("pull_requests", [])]
 
 
 def main():
@@ -299,20 +538,26 @@ def main():
     commands.add_parser("consume")
     args = parser.parse_args()
     if args.command == "preflight":
-        print(json.dumps(preflight(github(), args.number, args.roles), sort_keys=True))
+        print(json.dumps(preflight(owner_read, args.number, args.roles), sort_keys=True))
         return 0
     require(os.environ["GITHUB_REF"] == "refs/heads/main" and os.environ["GITHUB_REPOSITORY"] == REPO)
     event = parse(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
-    numbers = event_prs(event, os.environ["GITHUB_EVENT_NAME"])
-    require(numbers, "No associated pull request")
     api = github(os.environ["GH_TOKEN"])
+    require(event["repository"]["owner"]["login"].lower() == OWNER)
+    numbers = event_prs(event, os.environ["GITHUB_EVENT_NAME"])
+    trigger = None
+    if os.environ["GITHUB_EVENT_NAME"] == "workflow_run":
+        trigger = commit(event["workflow_run"]["head_sha"])
+        numbers = open_heads(api, trigger)[:1]
+    if not numbers:
+        return 0
     outcomes = [evaluate(api, n, event["repository"]["owner"]["id"], commit(os.environ["GITHUB_SHA"]),
-                         int(os.environ["GITHUB_RUN_ID"])) for n in numbers]
+                         int(os.environ["GITHUB_RUN_ID"]), trigger) for n in numbers]
     return 0 if all(outcomes) else 1
 
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, subprocess.SubprocessError) as exc:
         sys.exit(f"Review-bound blocked ({type(exc).__name__}). Check the deployed consumer and evidence.")

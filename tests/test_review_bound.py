@@ -10,7 +10,8 @@ from tools import review_bound as rb
 ROOT = Path(__file__).resolve().parents[1]
 HEAD, TIP, BASE, FIRST, SECOND, THIRD, MAIN = (c * 40 for c in "abcdef1")
 OPUS, ASTRA, NEON = "claude-opus-5-5", "gpt-6.3-astra", "gemini-4-neon"
-SUBJECT = dict(repository=rb.REPO, pr=41, author_id=68, head=HEAD,
+BODY = f"Built-by: {ASTRA}\nBuilt-by-effort: high"
+SUBJECT = dict(pr_body_sha256=hashlib.sha256(BODY.encode()).hexdigest(), repository=rb.REPO, pr=41, author_id=68, head=HEAD,
                target="stack", tip=TIP, merge_base=BASE)
 POLICY = json.loads((ROOT / ".github/review-models.json").read_text())
 
@@ -131,14 +132,15 @@ class FakeGitHub:
         self.tip = TIP
         self.ancestry = True
         self.history_queries = 0
-        self.pr = dict(state="open", user={"id": 68}, locked=False,
-                       head={"sha": HEAD}, base={"ref": "stack", "sha": TIP},
-                       body=rb.MARKER + json.dumps(receipt()))
+        self.pr = dict(number=41, state="open", merged=False, user={"id": 68}, locked=False,
+                       head={"sha": HEAD, "repo": {"full_name": rb.REPO}}, base={"ref": "stack", "sha": TIP, "repo": {"full_name": rb.REPO}},
+                       body=BODY)
         self.comparison = BASE
         self.trusted = MAIN
 
     def comment(self, record, uid=19):
-        self.comments.append(dict(id=len(self.comments)+1, user=dict(id=uid, type="User"),
+        self.comments.append(dict(id=len(self.comments)+1, user=dict(id=uid, type="User", login=rb.REPO.split("/")[0]),
+                                  created_at="2026-12-12T00:00:00Z", updated_at="2026-12-12T00:00:00Z",
                                   body=rb.MARKER + json.dumps(record)))
 
     def __call__(self, path, data=None):
@@ -147,6 +149,13 @@ class FakeGitHub:
                 raise AssertionError(path)
             self.posts.append(data)
             return {}
+        if path == "@user":
+            return {"id": 19}
+        if path == "":
+            return dict(owner=dict(id=19, login=rb.REPO.split("/")[0]), permissions=dict(push=True),
+                        full_name=rb.REPO, default_branch="main")
+        if path.startswith("pulls?"):
+            return [self.pr]
         if path == "pulls/41":
             return self.pr
         if path == "git/ref/heads/stack":
@@ -165,7 +174,7 @@ class FakeGitHub:
                 return []
             return copy.deepcopy(self.comments)
         if path == "actions/workflows/review-bound.yml":
-            return dict(id=123, state="disabled" if self.disabled else "active")
+            return dict(id=123, path=rb.WORKFLOW, state="disabled" if self.disabled else "active")
         if path.startswith("contents/"):
             import base64
             filename = path.split("?")[0].removeprefix("contents/")
@@ -174,7 +183,7 @@ class FakeGitHub:
             return {"statuses": [dict(**self.posts[-1], creator={"login": "github-actions[bot]"})]
                     if self.posts else []}
         if path == "actions/runs/17":
-            return dict(workflow_id=123, head_sha=MAIN, status="completed", event="workflow_run")
+            return dict(workflow_id=123, path=rb.WORKFLOW, conclusion=self.posts[-1]["state"], head_sha=MAIN, status="completed", event="workflow_run")
         raise AssertionError(path)
 
 
@@ -187,9 +196,10 @@ class WorkflowTests(unittest.TestCase):
         for record in (receipt(), fixed()):
             with self.subTest(route=record["route"]):
                 api.comments = []
+                api.posts = []
                 api.comment(record)
                 self.assertTrue(self.run_check(api))
-                self.assertEqual([p["state"] for p in api.posts[-2:]], ["pending", "success"])
+                self.assertEqual([p["state"] for p in api.posts], ["success"])
                 self.assertEqual(api.posts[-1]["context"], "review-bound")
 
     def test_pr_body_spoof_missing_deleted_partial_stale_or_ambiguous(self):
@@ -197,6 +207,8 @@ class WorkflowTests(unittest.TestCase):
             api = FakeGitHub()
             if case != "missing":
                 api.comment(receipt(), 68 if case == "spoofed" else 19)
+            if case == "spoofed":
+                api.pr["body"] += "\n" + rb.MARKER + json.dumps(receipt())
             if case == "partial":
                 api.comments[0]["body"] = rb.MARKER + "{}"
             if case == "bad":
