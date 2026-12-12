@@ -13424,6 +13424,7 @@
           "first": "Compare the local citation with the plan revision.",
           "check": "A changed locator stops resume before another charge. The original still verifies.",
           "exclude": "No web ingestion or executing references.",
+          "checkout": "[the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444)",
           "command": "python3 -m inquiry plan"
         },
         {
@@ -13437,6 +13438,7 @@
           "first": "Write down the metric before opening an outcome.",
           "check": "A tie supports neither strict prediction. An ineligible comparison stays inconclusive.",
           "exclude": "No post-hoc thresholds or evaluator edits.",
+          "checkout": "[the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444)",
           "command": "python3 -m inquiry plan --fixture sphere"
         },
         {
@@ -13450,6 +13452,7 @@
           "first": "Try a limit one below the reserve.",
           "check": "Exit 2 at 1,535 with no new directory. Accept only an explicit sufficient allowance.",
           "exclude": "No unapproved retries or background spend.",
+          "checkout": "[the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444)",
           "command": "python3 -m inquiry start runs/over-limit --allow 1535"
         },
         {
@@ -13462,8 +13465,9 @@
           "user": "Authorize the reviewed synthetic comparison.",
           "agent": "Pause, resume, compare against seeded random search and suggest an ablation after a loss.",
           "first": "Stop after trial two and record both attempt IDs.",
-          "check": "Resume retains IDs and costs. A changed byte in a copy names the damaged file.",
+          "check": "Resume retains IDs and costs. Use the full rehearsal in exercise 6 to see a changed byte identified by filename.",
           "exclude": "No tuning on reserved outcomes or pooling across surfaces.",
+          "checkout": "[the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444)",
           "command": "python3 -m inquiry start runs/test --allow 1536 --pause && python3 -m inquiry resume runs/test"
         },
         {
@@ -13478,6 +13482,7 @@
           "first": "Pin the original digest and transfer an unchanged copy.",
           "check": "Retain the second receipt, paired differences, SVG digest and one rejected changed reference. Record unavailable infrastructure separately.",
           "exclude": "CI or a second local process alone cannot establish independent replication. Preserve the required adapter case in RC-Q45.",
+          "checkout": "[Figure 1 at `32eb20c4`](https://github.com/thepianistdirector/research-continuum/tree/32eb20c4ab6dc3042ae891951a93de4765f7c197)",
           "command": "python3 -m examples.rosenbrock --out runs/second-lab"
         },
         {
@@ -13490,9 +13495,10 @@
           "user": "Reject a poor suggestion, preserve manual notes and choose a follow-up.",
           "agent": "Rank bounded alternatives by expected information per cost and explain how a disagreement changes the choice.",
           "first": "Compare a clean repeat with a contested receipt.",
-          "check": "A disputed result prioritizes investigation. A stale agent return cannot overwrite a human revision. Keep the reason for rejection.",
+          "check": "Inspect the three ranked options in `ranking.json` and the reason in `first/decisions/000001.json`. Check `stale_return` is `refused` in `record.json` and that the objection changes the next action to `adjudicate` in `revised.json`.",
           "exclude": "No automatic extension of an allowance or public claim.",
-          "command": "python3 -m inquiry inspect runs/test"
+          "checkout": "[the full rehearsal at `f8629ab1`](https://github.com/thepianistdirector/research-continuum/tree/f8629ab1e30338516266bfc8fb12061eb4d04c34)",
+          "command": "python3 -m inquiry.demo --out runs/walk --allow 4608"
         }
       ]
     }

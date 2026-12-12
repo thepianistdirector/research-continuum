@@ -59,6 +59,8 @@ Choose the public Rosenbrock question and reading list. **Assistant** — Map ea
 - Boundary — No web ingestion or executing references.
 - Related contracts — [RC-Q08](docs/quests.md#rc-q08), [RC-Q70](docs/quests.md#rc-q70)
 
+Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+
 ```sh
 python3 -m inquiry plan
 ```
@@ -71,6 +73,8 @@ Review a strict prediction and its rival. **Assistant** — Propose the conditio
 - Acceptance evidence — A tie supports neither strict prediction. An ineligible comparison stays inconclusive.
 - Boundary — No post-hoc thresholds or evaluator edits.
 - Related contracts — [RC-Q13](docs/quests.md#rc-q13), [RC-Q96](docs/quests.md#rc-q96)
+
+Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
 
 ```sh
 python3 -m inquiry plan --fixture sphere
@@ -85,6 +89,8 @@ Set a ceiling before admitting a trial. **Assistant** — Explain separate clean
 - Boundary — No unapproved retries or background spend.
 - Related contracts — [RC-Q57](docs/quests.md#rc-q57), [RC-Q68](docs/quests.md#rc-q68)
 
+Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+
 ```sh
 python3 -m inquiry start runs/over-limit --allow 1535
 ```
@@ -94,9 +100,11 @@ python3 -m inquiry start runs/over-limit --allow 1535
 Authorize the reviewed synthetic comparison. **Assistant** — Pause, resume, compare against seeded random search and suggest an ablation after a loss.
 
 - Start with this check. Stop after trial two and record both attempt IDs.
-- Acceptance evidence — Resume retains IDs and costs. A changed byte in a copy names the damaged file.
+- Acceptance evidence — Resume retains IDs and costs. Use the full rehearsal in exercise 6 to see a changed byte identified by filename.
 - Boundary — No tuning on reserved outcomes or pooling across surfaces.
 - Related contracts — [RC-Q53](docs/quests.md#rc-q53), [RC-Q55](docs/quests.md#rc-q55), [RC-Q76](docs/quests.md#rc-q76)
+
+Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
 
 ```sh
 python3 -m inquiry start runs/test --allow 1536 --pause && python3 -m inquiry resume runs/test
@@ -111,6 +119,8 @@ Have a second lab regenerate the negative result on different hardware. **Assist
 - Boundary — CI or a second local process alone cannot establish independent replication. Preserve the required adapter case in RC-Q45.
 - Related contracts — [RC-Q45](docs/quests.md#rc-q45), [RC-Q55](docs/quests.md#rc-q55), [RC-Q69](docs/quests.md#rc-q69)
 
+Use a separate checkout of [Figure 1 at `32eb20c4`](https://github.com/thepianistdirector/research-continuum/tree/32eb20c4ab6dc3042ae891951a93de4765f7c197) for this draft command.
+
 ```sh
 python3 -m examples.rosenbrock --out runs/second-lab
 ```
@@ -120,12 +130,14 @@ python3 -m examples.rosenbrock --out runs/second-lab
 Reject a poor suggestion, preserve manual notes and choose a follow-up. **Assistant** — Rank bounded alternatives by expected information per cost and explain how a disagreement changes the choice.
 
 - Start with this check. Compare a clean repeat with a contested receipt.
-- Acceptance evidence — A disputed result prioritizes investigation. A stale agent return cannot overwrite a human revision. Keep the reason for rejection.
+- Acceptance evidence — Inspect the three ranked options in `ranking.json` and the reason in `first/decisions/000001.json`. Check `stale_return` is `refused` in `record.json` and that the objection changes the next action to `adjudicate` in `revised.json`.
 - Boundary — No automatic extension of an allowance or public claim.
 - Related contracts — [RC-Q40](docs/quests.md#rc-q40), [RC-Q80](docs/quests.md#rc-q80), [RC-Q97](docs/quests.md#rc-q97)
 
+Use a separate checkout of [the full rehearsal at `f8629ab1`](https://github.com/thepianistdirector/research-continuum/tree/f8629ab1e30338516266bfc8fb12061eb4d04c34) for this draft command.
+
 ```sh
-python3 -m inquiry inspect runs/test
+python3 -m inquiry.demo --out runs/walk --allow 4608
 ```
 
 ## Next 3 months: waves and quests

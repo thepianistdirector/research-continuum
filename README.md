@@ -4,10 +4,6 @@
 
 Our goal is a persistent scientific collaborator. It should follow a question through years of experiments and use contradictory evidence to decide what to test next. Scientists control the direction, budget and public claims.
 
-**Try the complete investigation on the [draft revision](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/rehearsal.md).** From that checkout, run `python3 -m inquiry.demo --out runs/walk --allow 4608` and open `runs/walk/index.html`. A local model ranks the next experiment. A scripted objection changes the recommendation. The repeat is local.
-
-[Compare the drafts and Figure 1](docs/investigation.md) · [Read the proposed six demonstrations](ROADMAP.md#six-proposed-two-week-demonstrations)
-
 From this checkout on Linux or macOS with Python 3.12+, verify the [published Rosenbrock study](evidence/workbench/default-campaign/studies/rosenbrock/summary.json) offline. No install, account or GPU is required.
 
 ```sh
@@ -34,6 +30,13 @@ The frozen hypothesis predicts a lower median for coordinate refinement. Lower i
 The median of three paired differences (coordinate minus random) is **+4.396305**. The descriptive bootstrap interval is **[+4.284605, +4.616655]**. This describes three public seeds on one synthetic surface. It says nothing about general superiority. The complete study charged 3,072 search evaluations, with zero failed attempts, a 6,144 reserve and two additional control calls. Equal evaluations do not imply equal time.
 
 [Change one byte and test recovery](docs/challenge.md) · [Explore all nine studies](docs/workbench.md) · [Review the method](docs/decisions/003-numerical-workbench.md)
+
+## Investigations in review
+
+The [draft guide](docs/investigation.md) explains how to try the short
+investigation and regenerate Figure 1 in their separate checkouts.
+The [six proposed demonstrations](ROADMAP.md#six-proposed-two-week-demonstrations)
+list the required revision for each exercise. The commands above use this checkout.
 
 ## Make a first contribution
 

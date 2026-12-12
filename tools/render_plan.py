@@ -61,6 +61,7 @@ def investigation(direction):
                 f'- Acceptance evidence — {demo["check"]}\n',
                 f'- Boundary — {demo["exclude"]}\n',
                 f'- Related contracts — {links}\n\n',
+                f'Use a separate checkout of {demo["checkout"]} for this draft command.\n\n',
                 f'```sh\n{demo["command"]}\n```\n\n']
     return out
 

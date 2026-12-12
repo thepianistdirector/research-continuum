@@ -11,7 +11,9 @@ For the canonical 228-task programme and 12-month direction, see [ROADMAP.md](RO
 
 ## Proposed investigation path
 
-[Full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/rehearsal.md) assembles the proposed investigation, local analysis, repeat and objection in one command. [Draft #30](https://github.com/thepianistdirector/research-continuum/pull/30) tests the short question loop. [Draft #26](https://github.com/thepianistdirector/research-continuum/pull/26) addresses the published figure. A local rerun, a separate verifier and independent laboratory replication are distinct milestones. The latter remains open. [Try the drafts](docs/investigation.md).
+The [draft guide](docs/investigation.md) separates the published study from the
+proposed investigation, local analysis, repeat and objection. A separate
+verifier and an independent laboratory replication remain open.
 
 ## Contributor queue · 11 December 2026
 

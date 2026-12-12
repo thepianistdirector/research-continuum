@@ -5,36 +5,46 @@ its recommendation. A new collaborator should be able to challenge the
 reference, restore a rejected suggestion and inspect every charge without a
 private chat transcript.
 
+The commands below use unmerged drafts. On the base branch, use the
+[offline verification command](../README.md) or [challenge a copy](challenge.md).
+For a draft, open the linked revision in a separate checkout. Keep the same
+revision and runtime across a pause and resume.
+
 ## Follow a refutation through two experiments
 
-Check out the [full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/rehearsal.md) at
-`524492dfe69749578171c310684d4d835fa3594f`. With Python 3.12+ on Linux or macOS, run the
+Check out the [full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/rehearsal.md) at
+`f8629ab1e30338516266bfc8fb12061eb4d04c34`. With Python 3.12+ on Linux or macOS, run the
 following in that checkout with a fresh destination.
 
 ```sh
 python3 -m inquiry.demo --out runs/walk --allow 4608
 ```
 
-Read `runs/walk/index.html`. A local Bayesian model ranks three candidate
+Read `runs/walk/index.html`. Check the three options in `ranking.json`, the
+rejected input in `first/decisions/000001.json` and `stale_return` in
+`record.json` under `runs/walk/`. Compare the receipt action before the
+objection with `adjudicate` in `revised.json`.
+
+A local Bayesian model ranks three candidate
 tests using explicit assumptions. The demonstration rejects bad advice,
 tests the step schedule and compares a fresh local repeat. A scripted
 objection then pauses further work. Inspect the evidence and the unchanged
 verdict alongside the revised recommendation. The proposed model is
 uncalibrated. No independent lab has validated the result.
 
-The same revision includes [selective export and recovery](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/exchange.md)
-and [five read-only operations](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/local-api.md)
+The same revision includes [selective export and recovery](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/exchange.md)
+and [five read-only operations](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/local-api.md)
 shared across Python, CLI and stdio MCP. A disconnected reviewer can edit a
 proposal without a client. Execution stays under local operator control.
 
 ## Try the smaller examples separately
 
-- The [short investigation](https://github.com/thepianistdirector/research-continuum/blob/9e050843ed4e0f5e9bcb402723a4a3cb80c62c46/docs/inquiry.md)
+- The [short investigation](https://github.com/thepianistdirector/research-continuum/blob/18782d212cf0fcfdde64f1d04da322ec3975e444/docs/inquiry.md)
   runs with `python3 -m inquiry start runs/question --allow 1536` on the linked
   revision. Inspect `runs/question/notebook.md`. The reading list gives
   context for two rival predictions. The assistant uses explicit rules and
   makes no model calls. It cannot authorize a second experiment.
-- [Figure 1](https://github.com/thepianistdirector/research-continuum/blob/f1e12f65d75448eebfdeb26cc38597ba472b6193/docs/figure.md)
+- [Figure 1](https://github.com/thepianistdirector/research-continuum/blob/32eb20c4ab6dc3042ae891951a93de4765f7c197/docs/figure.md)
   uses `python3 -m examples.rosenbrock --out runs/figure` on its linked
   revision. This replays the published 128-call study. The short run uses 32
   calls per policy and seed. Keep these results separate.

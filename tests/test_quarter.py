@@ -42,8 +42,18 @@ class QuarterTests(unittest.TestCase):
         self.assertIn("RC-Q45", arc["demos"][4]["related"])
         self.assertEqual(direction["publicRoadmap"], json.loads((ROOT / "tanduna/roadmap.json").read_text()))
 
-    def test_demo_command_points_to_its_own_revision(self):
-        for filename in ("README.md", "docs/investigation.md"):
-            text = (ROOT / filename).read_text()
-            self.assertIn("python3 -m inquiry.demo --out runs/walk --allow 4608", text)
-            self.assertRegex(text, r"/research-continuum/blob/[a-f0-9]{40}/docs/rehearsal.md")
+    def test_main_entry_and_rehearsal_are_separate(self):
+        readme = (ROOT / "README.md").read_text()
+        self.assertIn("python3 -m continuum verify --bundle", readme)
+        self.assertIn("docs/investigation.md", readme)
+        self.assertNotIn("python3 -m inquiry", readme)
+        guide = (ROOT / "docs/investigation.md").read_text()
+        demos = json.loads((ROOT / "plan/tasks.json").read_text())["strategicDirection"]["investigation"]["demos"]
+        self.assertEqual(demos[5]["command"], "python3 -m inquiry.demo --out runs/walk --allow 4608")
+        self.assertIn(demos[5]["command"], guide)
+        self.assertIn("rehearsal.md", guide)
+        self.assertIn("stale_return", demos[5]["check"])
+        roadmap = (ROOT / "ROADMAP.md").read_text()
+        for demo in demos:
+            self.assertIn(demo["command"], roadmap)
+            self.assertIn(demo["checkout"], roadmap)
