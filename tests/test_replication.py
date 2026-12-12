@@ -121,3 +121,17 @@ class ReplicationTests(unittest.TestCase):
             repeat(self.target, third, expect=replay["source_digest"], allow=1536)
         self.assertFalse(third.exists())
         self.assertEqual(replay["next"]["action"], "review")
+
+    def test_regression_recover_receipt_with_objection(self):
+        from inquiry.replication import repeat, review, contest
+        import shutil
+        original = repeat(self.source, self.target, expect=self.pin, allow=1536)
+        contest(self.source, self.target, self.pin, "Check the selection of seeds")
+        copy = shutil.copytree(self.target, self.target.with_name("recover"),
+                               ignore=shutil.ignore_patterns("receipt.json"))
+        objection = (copy / "objection.json").read_bytes()
+        recovered = repeat(self.source, copy, expect=self.pin, allow=1536, recover=True)
+        self.assertEqual(recovered["next"]["action"], "adjudicate")
+        self.assertEqual(recovered, review(self.source, copy, self.pin))
+        self.assertEqual(json.loads((copy / "receipt.json").read_text()), original)
+        self.assertEqual((copy / "objection.json").read_bytes(), objection)
