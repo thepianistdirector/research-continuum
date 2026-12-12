@@ -1,5 +1,7 @@
 """Repeat a pinned inquiry and verify a returned receipt without transferring a database."""
 import argparse
+from contextlib import contextmanager
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -7,13 +9,15 @@ import sqlite3
 import sys
 
 from . import (Study, admit, analyze, canonical_bytes, check_admission, check_binding, check_plan,
-               digest, inside, propose, read_json, resume, store, verify_bundle, write_new_json)
+               digest, inside, propose, read_json, require_primary, resume, store, verify_bundle,
+               write_new_json)
 
 
 def _source(root, expect):
     plan = check_plan(root)
     snapshot = verify_bundle(root / "bundle")
     check_binding(plan, snapshot)
+    require_primary(snapshot)
     if digest(snapshot) != expect:
         raise ValueError("reference digest differs from the requested study")
     return plan, snapshot
@@ -95,8 +99,30 @@ def review(source_dir, returned, expect):
     return receipt
 
 
+@contextmanager
+def decision_lock(source, returned=None):
+    """Serialize a decision with objections, including those made using a copied source."""
+    with store._writer_lock(Path(source) / "decisions"):
+        if returned is None:
+            yield
+            return
+        # The return directory is shared even when reviewers use different
+        # copies of the original. Lock its inode without adding a file.
+        fd = os.open(returned, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+        try:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise store.CampaignBusy("Another decision is using this return") from exc
+            yield
+        finally:
+            os.close(fd)
+
+
 def contest(source_dir, returned, expect, reason):
-    with store._writer_lock(Path(source_dir) / "decisions"):
+    # Validate both directories before creating a persistent source lock.
+    review(source_dir, returned, expect)
+    with decision_lock(source_dir, returned):
         record = review(source_dir, returned, expect)
         objection = _objection(record, reason)
         write_new_json(Path(returned) / "objection.json", objection)

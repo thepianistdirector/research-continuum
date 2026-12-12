@@ -10,6 +10,8 @@ from continuum.study import Study, builtin_study
 
 def inside(destination, protected):
     """Account for existing ancestor aliases on case-insensitive filesystems."""
+    if ".." in Path(destination).parts:
+        raise ValueError("choose an output without parent traversal")
     resolved = Path(destination).resolve()
     root = Path(protected).resolve(strict=True)
     return (resolved.is_relative_to(root)
@@ -81,6 +83,15 @@ def check_binding(plan, snapshot):
         raise ValueError("study does not belong to this plan")
 
 
+def is_repeat(snapshot):
+    return any(r["id"].startswith("source-reproduction-") for r in snapshot["source_records"])
+
+
+def require_primary(snapshot):
+    if is_repeat(snapshot):
+        raise ValueError("a repeat requires its original study and comparison receipt")
+
+
 def analyze(plan, snapshot):
     check_binding(plan, snapshot)
     s = summarize(snapshot)
@@ -88,13 +99,16 @@ def analyze(plan, snapshot):
         raise ValueError("unfinished study")
     medians = {g["policy"]: g["median_best"] for g in s["groups"] if g["phase"] == "confirmation"}
     u = s["uncertainty"]
+    follow = ({"action": "review", "question": "What does the comparison receipt show?",
+               "why": "Check the original study, repeat and any objection together."}
+              if is_repeat(snapshot) else propose(s["verdict"]))
     return {"state": "COMPLETE", "plan_digest": digest(plan), "source_digest": digest(snapshot),
             "medians": medians, "pairs": u["n_pairs"], "interval": u["interval"],
             "median_difference": u["median_difference"], "verdict": s["verdict"],
             "relation": s["hypothesis_relation"], "reasons": s["inconclusive_reasons"],
             "charged": s["charged_evaluations"], "reserved": s["reserved_evaluations"],
             "failures": s["failed_attempts"], "controls": s["control_objective_calls"],
-            "next": propose(s["verdict"]), "review": "UNREVIEWED"}
+            "next": follow, "review": "UNREVIEWED"}
 
 
 def notebook(plan, result, *, repeated=False):
@@ -155,6 +169,7 @@ def admit(root, study, allow, **source):
         "campaign_id": snapshot["campaign_id"], "study_digest": study.digest,
         "allow": allow, "reserved": study.total_reserved_evaluations,
     })
+    return snapshot["campaign_id"]
 
 
 def check_admission(root, study):
@@ -177,9 +192,9 @@ def start(directory, *, allow, fixture="rosenbrock", pause=False):
     root.mkdir(parents=True)
     write_new_json(root / "plan.json", plan)
     db = root / "run.sqlite"
-    admit(root, Study.from_dict(plan["study"]), allow)
+    execution = admit(root, Study.from_dict(plan["study"]), allow)
     if pause:
-        partial = summarize(store.run(db, max_trials=2))
+        partial = summarize(store.run(db, max_trials=2, expected_campaign_id=execution))
         return {"state": "PAUSED", "charged": partial["charged_evaluations"], "reserved": plan["reserved"]}
     return resume(root)
 
@@ -188,11 +203,11 @@ def resume(directory):
     root = Path(directory)
     plan = check_plan(root)
     db = root / "run.sqlite"
-    check_admission(root, Study.from_dict(plan["study"]))
+    admitted = check_admission(root, Study.from_dict(plan["study"]))
     report = root / "notebook.md"
     if report.exists():
         raise ValueError("output already complete or occupied")
-    snapshot = store.run(db)
+    snapshot = store.run(db, expected_campaign_id=admitted["campaign_id"])
     bundle = root / "bundle"
     if not bundle.exists():
         export_bundle(snapshot, bundle)
@@ -203,6 +218,5 @@ def resume(directory):
         write_new_json(root / "result.json", result)
     elif inspect(root) != result:
         raise ValueError("stored decision differs")
-    repeated = any(r["id"].startswith("source-reproduction-") for r in snapshot["source_records"])
-    write_new_text(report, notebook(plan, result, repeated=repeated))
+    write_new_text(report, notebook(plan, result, repeated=is_repeat(snapshot)))
     return result

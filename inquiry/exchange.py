@@ -1,5 +1,6 @@
 """Selective offline exchange with human-controlled, append-only decisions."""
 import argparse
+from contextlib import contextmanager
 import difflib
 import json
 import os
@@ -44,6 +45,8 @@ def _entry(history, operation, value):
 def _history(directory):
     root = Path(directory)
     result = inspect(root)
+    if result["next"]["action"] == "review":
+        raise ValueError("edit the original study, then review its repeat")
     initial = {"revision": 0, "source": result["source_digest"],
                "decision": {"action": result["next"]["action"], "reason": result["next"]["why"]}}
     history = [{**initial, "head": digest(initial)}]
@@ -60,6 +63,8 @@ def _history(directory):
             if file.is_symlink() or not file.is_file():
                 raise ValueError("unsafe history metadata")
             continue
+        if re.fullmatch(r"\._[0-9]{6}\.json", file.name):
+            raise ValueError("AppleDouble metadata in history. Verify a clean copy against the saved head.")
         index = len(history)
         if file.name != f"{index:06d}.json" or index > 1000:
             raise ValueError("unexpected history inventory or revision limit")
@@ -142,10 +147,17 @@ def _append(root, history, operation, value):
     return row
 
 
+@contextmanager
+def _locked_history(root):
+    # Check before creating the lock file, then use only the state read under lock.
+    _history(root)
+    with store._writer_lock(root / "decisions"):
+        yield _history(root)
+
+
 def decide(directory, proposal, token, operation):
     root = Path(directory)
-    with store._writer_lock(root / "decisions"):
-        history = _history(root)
+    with _locked_history(root) as history:
         data = read_json(proposal, limit=16384)
         if _preview(history[-1], data)["token"] != token:
             raise ValueError("preview differs, review this proposal again")
@@ -154,8 +166,7 @@ def decide(directory, proposal, token, operation):
 
 def restore(directory, revision, expected_head):
     root = Path(directory)
-    with store._writer_lock(root / "decisions"):
-        history = _history(root)
+    with _locked_history(root) as history:
         if history[-1]["head"] != expected_head:
             raise ValueError("stale restore request")
         return _append(root, history, "restore", revision)
