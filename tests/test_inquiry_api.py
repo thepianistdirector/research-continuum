@@ -100,3 +100,28 @@ class TransportTests(unittest.TestCase):
             self.assertTrue(failure["result"]["isError"])
             self.assertNotIn("private", json.dumps(failure))
         self.assertFalse(session.request(self.call("question.map"))["result"]["isError"])
+
+    def test_guard_session_pins_return_but_allows_new_objection(self):
+        from inquiry.api import Operations
+        from inquiry.replication import contest, repeat
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, returned = root / "source", root / "returned"
+            pin = start(source, allow=1536)["source_digest"]
+            repeat(source, returned, expect=pin, allow=1536)
+            api = Operations(study=source, returned=returned)
+            contest(source, returned, pin, "Review the evidence")
+            self.assertEqual(api.call("next.propose")["action"], "adjudicate")
+            returned.rename(root / "original")
+            repeat(source, returned, expect=pin, allow=1536)
+            for tool in api.tools():
+                with self.subTest(tool=tool["name"]), self.assertRaisesRegex(ValueError, "changed"):
+                    api.call(tool["name"])
+
+    def test_guard_duplicate_returns_on_both_transports(self):
+        for mode in (["call", "next.propose"], ["mcp"]):
+            result = subprocess.run([sys.executable, "-m", "inquiry.api", *mode, "--study", "source",
+                                     "--returned=a", "--returned", "b"],
+                                    input="", text=True, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("only one", result.stderr)

@@ -6,7 +6,8 @@ import sys
 
 from continuum.evidence import _read_json
 from . import check_plan, compare_hypotheses, experiment_plan, inspect, question_map, read_json
-from .design import recommend
+from .design import SingleReturn, recommend
+from .replication import review
 
 DESCRIPTIONS = {
     "question.map": "Show the selected question and the roles of its approved citations.",
@@ -38,6 +39,9 @@ class Operations:
             if not isinstance(record, dict) or not isinstance(record.get("source_digest"), str):
                 raise ValueError("invalid study selection")
             self.pin = record["source_digest"]
+            if self.returned is not None:
+                receipt = review(self.study, self.returned, self.pin)
+                self.return_pin = receipt["comparison"]["fresh_evidence_digest"]
 
     def tools(self):
         return [{"name": name, "description": text,
@@ -52,6 +56,13 @@ class Operations:
                       else inspect(self.study))
             if result["source_digest"] != self.pin:
                 raise ValueError("selected study changed during session")
+            if self.returned is not None:
+                # For next.propose check the exact evidence used to rank the
+                # actions. An objection can change without replacing the run.
+                selected = (result["returned_digest"] if name == "next.propose" else
+                            review(self.study, self.returned, self.pin)["comparison"]["fresh_evidence_digest"])
+                if selected != self.return_pin:
+                    raise ValueError("selected return changed during session")
             if name in ("run.inspect", "next.propose"):
                 return result
         if name == "question.map":
@@ -147,7 +158,7 @@ def main():
         scope = cmd.add_mutually_exclusive_group()
         scope.add_argument("--fixture", choices=["sphere", "rosenbrock"])
         scope.add_argument("--study")
-        cmd.add_argument("--returned")
+        cmd.add_argument("--returned", action=SingleReturn)
     args = parser.parse_args()
     try:
         api = Operations(fixture=args.fixture, study=args.study, returned=args.returned)

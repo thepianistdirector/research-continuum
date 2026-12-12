@@ -122,3 +122,31 @@ class ExchangeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside"):
                 export(source, target)
         self.assertEqual(set(source.rglob("*")), before)
+
+    def test_guard_parent_traversal(self):
+        from inquiry.exchange import export
+        before = set(self.run.rglob("*"))
+        with self.assertRaisesRegex(ValueError, "parent"):
+            export(self.run, self.run / "bundle/new/../../../selected")
+        self.assertEqual(set(self.run.rglob("*")), before)
+
+    def test_guard_invalid_source_preserves_inventory(self):
+        from inquiry.exchange import decide, restore
+        bundle = self.run / "bundle"
+        before = set(bundle.iterdir())
+        for call in (lambda: restore(bundle, 0, "bad"),
+                     lambda: decide(bundle, self.drop, "bad", "accept")):
+            with self.subTest(call=call):
+                with self.assertRaises((OSError, ValueError)):
+                    call()
+                self.assertEqual(set(bundle.iterdir()), before)
+
+    def test_guard_appledouble_requires_clean_copy(self):
+        from inquiry.exchange import current
+        history = self.run / "decisions"
+        history.mkdir()
+        sidecar = history / "._000001.json"
+        sidecar.write_text("untrusted metadata")
+        with self.assertRaisesRegex(ValueError, "AppleDouble.*copy"):
+            current(self.run)
+        self.assertTrue(sidecar.exists())
