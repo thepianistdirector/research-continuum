@@ -60,3 +60,33 @@ class DesignTests(unittest.TestCase):
             self.assertEqual(blocked["action"], "adjudicate")
             self.assertEqual(blocked["reserved"], 0)
             self.assertEqual(current(source)["decision"]["action"], "repeat")
+
+    def test_rejection_keeps_the_effective_selection(self):
+        import json
+        from inquiry.design import recommend
+        from inquiry.exchange import decide, export, preview, restore
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            study = root / "study"
+            start(study, allow=1536)
+            initial = recommend(study)
+            for i, operation in enumerate(("reject", "accept", "reject")):
+                folder = root / str(i)
+                export(study, folder)
+                path = folder / "proposal.json"
+                data = json.loads(path.read_text())
+                data.update(action="repeat" if i == 1 else "transfer", reason="Test another case")
+                path.write_text(json.dumps(data))
+                row = decide(study, path, preview(study, path)["token"], operation)
+                result = recommend(study)
+                if not i:
+                    self.assertEqual(result["basis"], "local model")
+                    self.assertEqual(result["action"], initial["action"])
+                    self.assertNotEqual(result["proposal_digest"], initial["proposal_digest"])
+                else:
+                    self.assertEqual(result["basis"], "operator decision")
+                    self.assertEqual(result["action"], "repeat")
+                with self.assertRaisesRegex(ValueError, "stale"):
+                    preview(study, path)
+            restore(study, 0, row["head"])
+            self.assertEqual(recommend(study)["basis"], "local model")

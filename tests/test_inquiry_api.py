@@ -66,3 +66,37 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(len(rows), 6)
         self.assertTrue(all("error" in r for r in rows[:4]))
         self.assertIn("literature", rows[-1]["result"]["structuredContent"])
+
+    def test_empty_paths_and_replaced_study(self):
+        from inquiry.api import Operations
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            start(root, allow=1536)
+            for kwargs in ({"study": ""}, {"study": root, "returned": ""}):
+                with self.subTest(kwargs=kwargs), self.assertRaises(ValueError):
+                    Operations(**kwargs)
+            api = Operations(study=root)
+            root.rename(root.with_name("first"))
+            start(root, fixture="sphere", allow=1536)
+            for tool in api.tools():
+                with self.subTest(tool=tool["name"]), self.assertRaisesRegex(ValueError, "changed"):
+                    api.call(tool["name"])
+
+    def test_exact_line_limit_repeat_initialize_and_local_error(self):
+        from inquiry.api import MAX_LINE, Operations, Session
+        from unittest.mock import patch
+        ping = json.dumps({"jsonrpc": "2.0", "method": "ping", "id": 9})
+        rows = self.session([ping.ljust(MAX_LINE), ping.ljust(MAX_LINE+1),
+                             *self.handshake(), self.handshake()[0], ping])
+        self.assertIn("result", rows[0])
+        self.assertIn("error", rows[1])
+        self.assertIn("already", rows[3]["error"]["message"].lower())
+        self.assertIn("result", rows[4])
+        session = Session(Operations())
+        for row in self.handshake():
+            session.request(row)
+        with patch.object(session.operations, "call", side_effect=KeyError("private")):
+            failure = session.request(self.call("question.map"))
+            self.assertTrue(failure["result"]["isError"])
+            self.assertNotIn("private", json.dumps(failure))
+        self.assertFalse(session.request(self.call("question.map"))["result"]["isError"])

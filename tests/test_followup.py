@@ -59,3 +59,77 @@ class FollowUpTests(unittest.TestCase):
         self.assertFalse(set(fresh.confirmation_seeds) & set(parent["confirmation_seeds"]))
         with self.assertRaisesRegex(ValueError, "audit"):
             intervention(parent, dict(self.suggestion, action="audit"))
+
+    def test_changed_panel_refused_before_admission(self):
+        from unittest.mock import patch
+        from inquiry.exchange import export, decide, preview
+        from inquiry.followup import execute, intervention
+        from inquiry import Study
+        import shutil
+        src = shutil.copytree(self.source, self.root / "panel-parent")
+        export(src, self.root / "panel-exchange")
+        path = self.root / "panel-exchange/proposal.json"
+        path.write_text(json.dumps(dict(json.loads(path.read_text()), action="repeat", reason="Fresh panel")))
+        decide(src, path, preview(src, path)["token"], "accept")
+        proposal = recommend(src)
+        dest = self.root / "panel-child"
+
+        def changed(parent, decision):
+            plan = intervention(parent, decision).to_dict()
+            plan["confirmation_seeds"] = [707, 808, 909]
+            return Study.from_dict(plan)
+
+        with patch("inquiry.followup.intervention", changed):
+            with self.assertRaisesRegex(ValueError, "protocol"):
+                execute(src, dest, proposal["proposal_digest"], 1536)
+        self.assertFalse(dest.exists())
+        self.assertEqual(proposal["child_study"]["confirmation_seeds"], [404, 505, 606])
+
+    def test_objection_order_and_final_receipt_check(self):
+        from unittest.mock import patch
+        from inquiry.followup import execute
+        from inquiry.replication import repeat, contest
+        from continuum import store
+        src, returned = self.source, self.root / "returned"
+        pin = self.suggestion["source_digest"]
+        repeat(src, returned, expect=pin, allow=1536)
+        proposal = recommend(src, returned)
+        args = (src, self.root / "ordered", proposal["proposal_digest"], 1536)
+
+        def interleave(*params):
+            plan = recommend(*params)
+            with self.assertRaises(store.CampaignBusy):
+                contest(src, returned, pin, "Concurrent objection")
+            return plan
+
+        with patch("inquiry.followup.recommend", interleave):
+            execute(*args, returned=returned)
+        contest(src, returned, pin, "Later objection")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            execute(src, self.root / "vetoed", args[2], 1536, returned=returned)
+        self.assertFalse((self.root / "vetoed").exists())
+        with patch("inquiry.followup.recommend", return_value=proposal):
+            with self.assertRaisesRegex(ValueError, "receipt"):
+                execute(src, self.root / "changed", args[2], 1536, returned=returned)
+        self.assertFalse((self.root / "changed").exists())
+
+
+    def test_protected_alias_keeps_inventory(self):
+        from unittest.mock import patch
+        from inquiry.followup import execute
+        import shutil
+        source = shutil.copytree(self.source, self.root / "alias-parent")
+        alias = source.with_name(source.name.upper())
+        resolve = Path.resolve
+        if not alias.exists():
+            # Emulate a spelling preserved by resolve on case-sensitive hosts.
+            alias.symlink_to(source, target_is_directory=True)
+            def resolve(path, **kwargs):
+                return path.absolute()
+        self.assertTrue(alias.samefile(source))
+        target = alias / "bundle" / "nested" / "output"
+        before = set(source.rglob("*"))
+        with patch.object(Path, "resolve", resolve):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                execute(source, target, self.token, 1536)
+        self.assertEqual(set(source.rglob("*")), before)

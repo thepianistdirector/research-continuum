@@ -34,3 +34,9 @@ The operator must preserve objections separately and verify attribution.
 An unsigned file can be removed or replaced. A different run ID, successful
 CI, or even a different computer cannot prove that the reviewers are
 independent. No data leaves this computer automatically.
+
+The repeat notebook defers to the verified receipt and any later objection.
+A local comparison can require audit even when all completed traces agree.
+Objection publication and follow-up admission share the source decision
+lock. If the coordinator is busy, recheck the receipt after it finishes
+and submit the objection again. An unrecorded objection has no effect.
