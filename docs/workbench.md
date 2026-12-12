@@ -21,7 +21,8 @@ python3 -m continuum campaign-init --plan my-campaign.json --dry-run
 
 The preview prints the plan digest, seeds, trials, clean evaluation counts,
 retry-inclusive reserves and separate control calls per study and in aggregate
-(seeds are listed per study only). It never opens a ledger or runs a trial.
+(seeds are listed per study only). It runs the built-in control checks in memory.
+It never opens a ledger or runs a trial.
 The optional `--dir` is ignored in preview mode. A real init still requires
 a new destination and validates the plan again. Compare `plan_digest` before
 starting. Counts exclude audit overhead and cannot predict elapsed time.

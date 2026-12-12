@@ -85,6 +85,8 @@ def preview(plan):
     rows = []
     for entry in plan['studies']:
         study = Study.from_dict(entry['study'])
+        checks = store.controls(study)
+        _require(all(c.get('passed') is True for c in checks), 'Evaluator controls failed')
         rows.append({
             'id': entry['id'],
             'development_seeds': study.development_seeds,
@@ -94,8 +96,7 @@ def preview(plan):
             'max_attempts_per_trial': study.max_attempts_per_trial,
             'clean_evaluations': study.total_clean_evaluations,
             'reserved_evaluations': study.total_reserved_evaluations,
-            # The built-in protocol checks the minimum and one nonzero point.
-            'control_objective_calls': 2,
+            'control_objective_calls': sum(c['objectiveCalls'] for c in checks),
         })
     totals = {key: sum(row[key] for row in rows) for key in
               ('trial_count', 'clean_evaluations', 'reserved_evaluations', 'control_objective_calls')}
