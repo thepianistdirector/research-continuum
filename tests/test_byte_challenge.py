@@ -30,8 +30,11 @@ class ByteChallengeTests(unittest.TestCase):
                         changed = bytearray(data)
                         changed[offset] ^= 1
                         path.write_bytes(changed)
-                        with self.assertRaises(ValueError):
+                        with self.assertRaises(ValueError) as rejection:
                             verify_bundle(copy)
+                        if path.name != "manifest.json":
+                            self.assertEqual(str(rejection.exception),
+                                             "bundle checksum/size mismatch: " + path.name)
                         probes.add((path.name, offset))
                 path.write_bytes(data)
             self.assertGreaterEqual(len(probes), 200)
