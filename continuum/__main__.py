@@ -77,9 +77,11 @@ def parser() -> argparse.ArgumentParser:
     draft.add_argument("--out")
     for name in ("campaign-init", "campaign-run", "campaign-resume", "campaign-inspect", "campaign-export"):
         sub = commands.add_parser(name, help="Manage a frozen finite multi-study campaign")
-        sub.add_argument("--dir", required=True, help="Local campaign directory")
+        sub.add_argument("--dir", required=name != "campaign-init", help="Local campaign directory")
         if name == "campaign-init":
             sub.add_argument("--plan", required=True)
+            sub.add_argument("--dry-run", action="store_true",
+                             help="Validate the plan and print costs and seeds without writing a campaign")
         if name in ("campaign-run", "campaign-resume"):
             sub.add_argument("--pause-after", type=int, metavar="N")
         if name == "campaign-inspect":
@@ -121,7 +123,12 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     emit(draft)
             elif args.command == "campaign-init":
-                emit(campaign.summarize_campaign(campaign.create(campaign.read_json(args.plan), args.dir)))
+                if args.dry_run:
+                    emit(campaign.preview(campaign.read_json(args.plan)))
+                elif not args.dir:
+                    raise ValueError("campaign-init requires --dir unless using --dry-run")
+                else:
+                    emit(campaign.summarize_campaign(campaign.create(campaign.read_json(args.plan), args.dir)))
             elif args.command in ("campaign-run", "campaign-resume"):
                 emit(campaign.summarize_campaign(campaign.run(args.dir, max_trials=args.pause_after)))
             elif args.command == "campaign-inspect":
