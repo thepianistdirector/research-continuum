@@ -75,7 +75,10 @@ Median {median:+.6f}. Descriptive interval {low:+.6f} to {high:+.6f} for three p
 
 
 def run(out, pause=False, resume=False):
-    if out.resolve().is_relative_to(SOURCE.parents[3]):
+    evidence = SOURCE.parents[3]
+    destination = out.resolve()
+    if destination.is_relative_to(evidence) or any(
+            p.exists() and p.samefile(evidence) for p in (destination, *destination.parents)):
         raise ValueError("keep outputs outside historical evidence")
     source = verify_bundle(SOURCE)
     if hashlib.sha256(canonical_bytes(source)).hexdigest() != PIN:

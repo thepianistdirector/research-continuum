@@ -55,3 +55,24 @@ class FigureTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("source", result.stderr)
         self.assertFalse(store.inspect(db)["attempts"])
+
+    def test_protected_alias_keeps_inventory(self):
+        from unittest.mock import patch
+        from examples import rosenbrock
+        import shutil
+        source = self.out.parent / "evidence"
+        copy = shutil.copytree(rosenbrock.SOURCE, source / "workbench/default-campaign/studies/rosenbrock")
+        alias = source.with_name(source.name.upper())
+        resolve = Path.resolve
+        if not alias.exists():
+            # Emulate a spelling preserved by resolve on case-sensitive hosts.
+            alias.symlink_to(source, target_is_directory=True)
+            def resolve(path, **kwargs):
+                return path.absolute()
+        self.assertTrue(alias.samefile(source))
+        target = alias / "workbench/default-campaign/studies/rosenbrock" / "nested" / "output"
+        before = set(source.rglob("*"))
+        with patch.object(rosenbrock, "SOURCE", copy), patch.object(Path, "resolve", resolve):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                rosenbrock.run(target, pause=True)
+        self.assertEqual(set(source.rglob("*")), before)
