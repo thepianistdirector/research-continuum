@@ -84,3 +84,41 @@ class ExchangeTests(unittest.TestCase):
         path.write_text(path.read_text().replace("schedule", "answer"))
         with self.assertRaises(ValueError):
             current(self.run)
+
+    def test_orphaned_stage_and_metadata_are_not_decisions(self):
+        from inquiry.exchange import current, decide, export, preview, restore
+        export(self.run, self.drop)
+        path = self.edit(action="transfer", reason="Another surface")
+        token = preview(self.run, path)["token"]
+        folder = self.run / "decisions"
+        folder.mkdir()
+        stage = folder / (".000001.json." + "a"*32 + ".staging")
+        stage.write_bytes(b"{")
+        self.assertEqual(current(self.run)["revision"], 0)
+        approved = decide(self.run, path, token, "accept")
+        (folder / ".DS_Store").touch()
+        self.assertEqual(current(self.run), approved)
+        self.assertEqual(restore(self.run, 0, approved["head"])["revision"], 2)
+        (folder / ".000003.json.unexpected").touch()
+        with self.assertRaisesRegex(ValueError, "inventory"):
+            current(self.run)
+
+
+    def test_protected_alias_keeps_inventory(self):
+        from unittest.mock import patch
+        from inquiry.exchange import export
+        source = self.run
+        alias = source.with_name(source.name.upper())
+        resolve = Path.resolve
+        if not alias.exists():
+            # Emulate a spelling preserved by resolve on case-sensitive hosts.
+            alias.symlink_to(source, target_is_directory=True)
+            def resolve(path, **kwargs):
+                return path.absolute()
+        self.assertTrue(alias.samefile(source))
+        target = alias / "bundle" / "nested" / "output"
+        before = set(source.rglob("*"))
+        with patch.object(Path, "resolve", resolve):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                export(source, target)
+        self.assertEqual(set(source.rglob("*")), before)

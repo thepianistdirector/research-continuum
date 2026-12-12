@@ -35,3 +35,10 @@ Compare ordering only. A failed attempt suppresses the ordering comparison.
 The combined ledger totals cover the original and child, excluding any
 additional repeat and verification overhead. Each has separate control calls.
 A stable order on two fixtures cannot establish a general effect.
+
+The approved proposal includes the complete `child_study`. Admission
+recomputes the protocol and checks the selected receipt under the same
+source lock used for objections. An objection published first invalidates
+the proposal. If admission holds the lock, a concurrent objection returns
+a busy error. Recheck after execution and record any outstanding objection
+against the original evidence. Include all relevant returns explicitly.

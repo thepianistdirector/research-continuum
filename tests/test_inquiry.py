@@ -57,3 +57,19 @@ class InquiryTests(unittest.TestCase):
         self.assertEqual(propose("INCONCLUSIVE")["action"], "audit")
         self.assertEqual(propose("TIE")["action"], "repeat")
         self.assertEqual(propose("CANDIDATE_LOWER")["action"], "transfer")
+
+    def test_swap_identical_protocol_refused_before_another_charge(self):
+        from inquiry import start, resume
+        other = self.out.with_name("other")
+        for root in (self.out, other):
+            start(root, allow=1600, pause=True)
+        a, b = self.out / "run.sqlite", other / "run.sqlite"
+        spare = self.out / "temp.sqlite"
+        a.rename(spare)
+        b.rename(a)
+        spare.rename(b)
+        for root in (self.out, other):
+            with self.assertRaisesRegex(ValueError, "execution"):
+                resume(root)
+            self.assertEqual(len(store.inspect(root / "run.sqlite")["attempts"]), 2)
+            self.assertEqual(json.loads((root / "admission.json").read_text())["allow"], 1600)
