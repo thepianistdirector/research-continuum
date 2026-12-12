@@ -1,0 +1,108 @@
+"""A small local Bayesian design assistant. Probabilities are hypotheses, not measured rates."""
+import argparse
+import json
+import math
+from pathlib import Path
+import sys
+
+from continuum.evidence import summarize
+from . import check_plan, digest, inspect, verify_bundle
+from .exchange import current
+from .replication import review
+
+# Probability that the coordinate policy beats random search for one seed.
+# Columns: original condition, fixed step, different surface, fresh panel.
+MODELS = {
+    "step schedule hurts": (0.15, 0.85, 0.15, 0.15),
+    "surface favors refinement": (0.85, 0.85, 0.15, 0.85),
+    "surface hinders refinement": (0.15, 0.15, 0.70, 0.15),
+    "stable advantage": (0.85, 0.85, 0.85, 0.85),
+    "stable disadvantage": (0.15, 0.15, 0.15, 0.15),
+    "little separation": (0.50, 0.50, 0.50, 0.50),
+}
+QUESTIONS = {
+    "check_step": "Does the ordering change if step halving is removed?",
+    "transfer": "Does the ordering change on the other public surface?",
+    "repeat": "Does the ordering persist on a fresh public seed panel?",
+    "audit": "Which failure, charge or runtime difference prevented a comparison?",
+    "adjudicate": "Which assumption would distinguish the disputed explanations?",
+}
+
+
+def information(weights, chances):
+    """Expected KL divergence in bits after observing a three-seed win count."""
+    gain = 0.0
+    for wins in range(4):
+        probabilities = [math.comb(3, wins) * p**wins * (1 - p)**(3 - wins) for p in chances]
+        marginal = sum(w * p for w, p in zip(weights, probabilities))
+        gain += sum(w * p * math.log2(p / marginal) for w, p in zip(weights, probabilities) if w * p)
+    return max(0.0, gain)
+
+
+def rank(differences):
+    """Exploratory design under equal priors, conditional on a frozen public panel."""
+    if len(differences) != 3 or any(type(x) not in (float, int) or not math.isfinite(x)
+                                     for x in differences):
+        raise ValueError("expected three finite candidate-minus-random differences")
+    wins = sum(x < 0 for x in differences)
+    likelihood = [p**wins * (1 - p)**(3 - wins) for p, *_ in MODELS.values()]
+    weights = [v / sum(likelihood) for v in likelihood]
+    options = []
+    for index, action in enumerate(("check_step", "transfer", "repeat"), 1):
+        gain = information(weights, [row[index] for row in MODELS.values()])
+        options.append({"action": action, "expected_bits": round(gain, 9),
+                        "bits_per_reserved_call": round(gain / 1536, 12)})
+    options.sort(key=lambda row: (-row["expected_bits"], row["action"]))
+    return {"model": "three-pair-design-v1", "wins": wins, "posterior": dict(zip(MODELS, weights)),
+            "options": options, "assumptions": "Equal priors. Illustrative conditional win probabilities. "
+            "Ties count as non-wins. Three independent binary outcomes are a planning approximation."}
+
+
+def recommend(directory, returned=None):
+    """A verified dispute or an ineligible study always precedes any automated ranking."""
+    root = Path(directory)
+    result = inspect(root)
+    snapshot = verify_bundle(root / "bundle")
+    if digest(snapshot) != result["source_digest"]:
+        raise ValueError("source changed during planning")
+    summary = summarize(snapshot)
+    latest = current(root)
+    receipt = review(root, returned, result["source_digest"]) if returned is not None else None
+    model = None
+    if receipt and receipt["next"]["action"] in ("audit", "adjudicate"):
+        action, basis = receipt["next"]["action"], "returned evidence"
+    elif result["verdict"] == "INCONCLUSIVE" or result["failures"]:
+        action, basis = "audit", "ineligible or failed run"
+    else:
+        model = rank(summary["uncertainty"]["differences"])
+        if latest["revision"]:
+            action, basis = latest["decision"]["action"], "operator decision"
+        else:
+            action, basis = model["options"][0]["action"], "local model"
+    plan = check_plan(root)
+    recommendation = {
+        "version": 1, "source_digest": result["source_digest"], "decision_head": latest["head"],
+        "receipt_digest": digest(receipt) if receipt else None, "model": model,
+        "action": action, "question": QUESTIONS[action], "basis": basis,
+        "reserved": 0 if action in ("audit", "adjudicate") else plan["reserved"],
+        "controls": 0 if action in ("audit", "adjudicate") else plan["controls"],
+        "independent_replication": "UNVERIFIED",
+    }
+    return {**recommendation, "proposal_digest": digest(recommendation)}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("directory")
+    parser.add_argument("--returned", help="Check a second study and any reported objection")
+    args = parser.parse_args()
+    try:
+        print(json.dumps(recommend(args.directory, args.returned), sort_keys=True, indent=2))
+    except (OSError, ValueError, RuntimeError) as exc:
+        print("ERROR:", exc, file=sys.stderr)
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,62 @@
+"""Cross-check the local assistant's entropy calculation and decision boundaries."""
+import itertools
+import math
+from pathlib import Path
+import tempfile
+import unittest
+
+from inquiry import start
+
+
+class DesignTests(unittest.TestCase):
+    def test_expected_information_matches_exhaustive_binary_outcomes(self):
+        from inquiry.design import information
+        prior, chances = [0.2, 0.8], [0.25, 0.75]
+        expected = 0
+        for values in itertools.product((0, 1), repeat=3):
+            likelihoods = [math.prod(p if bit else 1-p for bit in values) for p in chances]
+            marginal = sum(a*b for a, b in zip(prior, likelihoods))
+            expected += sum(a*b*math.log2(b/marginal) for a, b in zip(prior, likelihoods))
+        self.assertAlmostEqual(information(prior, chances), expected)
+        self.assertAlmostEqual(information(prior, [0.4, 0.4]), 0)
+
+    def test_recommendation_responds_to_observations_and_ineligible_trials(self):
+        from inquiry.design import rank
+        loss, win = rank([1, 2, 3]), rank([-1, -2, -3])
+        self.assertNotEqual(win["posterior"], loss["posterior"])
+        self.assertAlmostEqual(sum(loss["posterior"].values()), 1)
+        self.assertNotEqual(loss["options"][0]["action"], win["options"][0]["action"])
+        self.assertRaises(ValueError, rank, [1, float("nan"), 2])
+        self.assertRaises(ValueError, rank, [1])
+
+    def test_wrong_return_changes_plan_without_changing_result(self):
+        from inquiry.design import recommend
+        from inquiry.replication import repeat, contest
+        from inquiry.exchange import current, export, preview, decide
+        import json
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, replay = root / "a", root / "b"
+            result = start(source, allow=1536)
+            first = recommend(source)
+            self.assertEqual(first["basis"], "local model")
+            self.assertEqual(len(first["model"]["options"]), 3)
+            self.assertEqual(first["reserved"], 1536)
+            export(source, root / "share")
+            path = root / "share/proposal.json"
+            data = json.loads(path.read_text())
+            data.update(action="repeat", reason="First check sensitivity to the public panel.")
+            path.write_text(json.dumps(data))
+            decide(source, path, preview(source, path)["token"], "accept")
+            updated = recommend(source)
+            self.assertEqual(updated["action"], "repeat")
+            self.assertEqual(updated["basis"], "operator decision")
+            self.assertNotEqual(first["proposal_digest"], updated["proposal_digest"])
+            repeat(source, replay, expect=result["source_digest"], allow=1536)
+            self.assertEqual(recommend(source, replay)["action"], "repeat")
+            contest(source, replay, result["source_digest"], "Panel selection might matter.")
+            blocked = recommend(source, replay)
+            self.assertEqual(blocked["action"], "adjudicate")
+            self.assertEqual(blocked["reserved"], 0)
+            self.assertEqual(current(source)["decision"]["action"], "repeat")
