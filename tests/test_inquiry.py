@@ -1,0 +1,59 @@
+"""The first loop must retain failures, honor its cap and reject changed inputs."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from continuum import store
+
+
+class InquiryTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.out = Path(temp.name) / "inquiry"
+
+    def cli(self, action, *args, code=0):
+        result = subprocess.run([sys.executable, "-m", "inquiry", action, str(self.out), *args],
+                                capture_output=True, text=True, timeout=45)
+        self.assertEqual(result.returncode, code, result.stderr)
+        return result.stderr if code else json.loads(result.stdout)
+
+    def test_insufficient_budget_refused_before_creation(self):
+        self.assertIn("1536", self.cli("start", "--allow", "1535", code=2))
+        self.assertFalse(self.out.exists())
+
+    def test_cited_question_to_next_question(self):
+        paused = self.cli("start", "--allow", "1536", "--pause")
+        self.assertEqual(paused["state"], "PAUSED")
+        original = store.inspect(self.out / "run.sqlite")["attempts"]
+        self.assertEqual(len(original), 2)
+        result = self.cli("resume")
+        self.assertEqual(store.inspect(self.out / "run.sqlite")["attempts"][:2], original)
+        self.assertEqual(self.cli("inspect"), result)
+        self.assertEqual(result["charged"], 768)
+        self.assertEqual(result["reserved"], 1536)
+        self.assertEqual(result["pairs"], 3)
+        self.assertEqual(result["relation"], "contradicted")
+        self.assertEqual(result["next"]["action"], "check_step")
+        self.assertIn("10.1093", (self.out / "notebook.md").read_text())
+        self.assertTrue((self.out / "bundle/manifest.json").is_file())
+        self.assertIn("exists", self.cli("start", "--allow", "1536", code=2).lower())
+        self.assertIn("complete", self.cli("resume", code=2))
+
+    def test_tampered_reference_stops_before_more_work(self):
+        self.cli("start", "--allow", "1536", "--pause")
+        path = self.out / "plan.json"
+        plan = json.loads(path.read_text())
+        plan["literature"][0]["locator"] += "x"
+        path.write_text(json.dumps(plan))
+        self.assertIn("plan", self.cli("resume", code=2))
+        self.assertEqual(len(store.inspect(self.out / "run.sqlite")["attempts"]), 2)
+
+    def test_decisions_do_not_overstate_failures(self):
+        from inquiry import propose
+        self.assertEqual(propose("INCONCLUSIVE")["action"], "audit")
+        self.assertEqual(propose("TIE")["action"], "repeat")
+        self.assertEqual(propose("CANDIDATE_LOWER")["action"], "transfer")
