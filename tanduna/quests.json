@@ -4,7 +4,7 @@
   "repo": "https://github.com/thepianistdirector/research-continuum",
   "tanduna_url": "https://tanduna.com/projects/research-continuum",
   "license": "AGPL-3.0-only",
-  "updated_at": "2026-12-08",
+  "updated_at": "2026-12-11",
   "quests": [
     {
       "id": "RC-Q01",
@@ -36,7 +36,7 @@
       "ladders_to": "Expands the 0.6 multimodal benchmark suite so researchers can falsify optimizers beyond unimodal surfaces.",
       "status": "open",
       "superseded_by": [
-        "RC-Q33"
+        "RC-Q81"
       ]
     },
     {
@@ -69,7 +69,7 @@
       "ladders_to": "Adds stratified space-filling baselines to 0.6 so equal-budget optimizer claims survive stronger controls.",
       "status": "open",
       "superseded_by": [
-        "RC-Q35"
+        "RC-Q82"
       ]
     },
     {
@@ -223,21 +223,15 @@
       "status": "open",
       "superseded_by": [
         "RC-Q13",
-        "RC-Q16",
-        "RC-Q19",
-        "RC-Q20",
-        "RC-Q21",
-        "RC-Q22",
-        "RC-Q23",
-        "RC-Q24",
-        "RC-Q25",
-        "RC-Q26",
-        "RC-Q27",
-        "RC-Q28",
-        "RC-Q29",
-        "RC-Q30",
-        "RC-Q31",
-        "RC-Q32"
+        "RC-Q68",
+        "RC-Q72",
+        "RC-Q75",
+        "RC-Q76",
+        "RC-Q77",
+        "RC-Q74",
+        "RC-Q78",
+        "RC-Q79",
+        "RC-Q80"
       ]
     },
     {

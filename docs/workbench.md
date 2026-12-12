@@ -4,6 +4,8 @@ The 0.5 workbench runs a frozen inventory of numerical studies and keeps every
 result, failed attempt and cost. It uses Python's standard library and works
 without network access, accounts, model services or a package installation.
 
+For a single published result, [inspect and challenge Rosenbrock](challenge.md).
+
 ## First campaign
 
 From the extracted source directory, use Linux or macOS and Python 3.12 or newer:
