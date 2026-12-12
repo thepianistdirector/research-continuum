@@ -77,6 +77,7 @@ def analyze(plan, snapshot):
     s = summarize(snapshot)
     if not s["campaign_complete"]:
         raise ValueError("unfinished study")
+    follow = propose("INCONCLUSIVE" if s["failed_attempts"] else s["verdict"])
     medians = {g["policy"]: g["median_best"] for g in s["groups"] if g["phase"] == "confirmation"}
     u = s["uncertainty"]
     return {"state": "COMPLETE", "plan_digest": digest(plan), "source_digest": digest(snapshot),
@@ -85,7 +86,7 @@ def analyze(plan, snapshot):
             "relation": s["hypothesis_relation"], "reasons": s["inconclusive_reasons"],
             "charged": s["charged_evaluations"], "reserved": s["reserved_evaluations"],
             "failures": s["failed_attempts"], "controls": s["control_objective_calls"],
-            "next": propose(s["verdict"]), "review": "UNREVIEWED"}
+            "next": follow, "review": "UNREVIEWED"}
 
 
 def notebook(plan, result):
@@ -158,11 +159,19 @@ def check_admission(root, study):
     return snapshot
 
 
+def output_path(directory):
+    """Validate the original spelling before any recursive directory creation."""
+    path = Path(directory)
+    if ".." in path.parts:
+        raise ValueError("choose an output without parent traversal")
+    return path
+
+
 def start(directory, *, allow, fixture="rosenbrock", pause=False):
     plan = experiment_plan(fixture)
     if type(allow) is not int or allow < plan["reserved"]:
         raise ValueError(f"requires {plan['reserved']} search evaluations (two separate controls excluded)")
-    root = Path(directory)
+    root = output_path(directory)
     root.mkdir(parents=True)
     write_new_json(root / "plan.json", plan)
     db = root / "run.sqlite"
