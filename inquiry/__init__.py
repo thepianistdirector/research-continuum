@@ -143,6 +143,7 @@ def admit(root, study, allow, **source):
         "campaign_id": snapshot["campaign_id"], "study_digest": study.digest,
         "allow": allow, "reserved": study.total_reserved_evaluations,
     })
+    return snapshot["campaign_id"]
 
 
 def check_admission(root, study):
@@ -165,9 +166,9 @@ def start(directory, *, allow, fixture="rosenbrock", pause=False):
     root.mkdir(parents=True)
     write_new_json(root / "plan.json", plan)
     db = root / "run.sqlite"
-    admit(root, Study.from_dict(plan["study"]), allow)
+    execution = admit(root, Study.from_dict(plan["study"]), allow)
     if pause:
-        partial = summarize(store.run(db, max_trials=2))
+        partial = summarize(store.run(db, max_trials=2, expected_campaign_id=execution))
         return {"state": "PAUSED", "charged": partial["charged_evaluations"], "reserved": plan["reserved"]}
     return resume(root)
 
@@ -176,11 +177,11 @@ def resume(directory):
     root = Path(directory)
     plan = check_plan(root)
     db = root / "run.sqlite"
-    check_admission(root, Study.from_dict(plan["study"]))
+    admitted = check_admission(root, Study.from_dict(plan["study"]))
     report = root / "notebook.md"
     if report.exists():
         raise ValueError("output already complete or occupied")
-    snapshot = store.run(db)
+    snapshot = store.run(db, expected_campaign_id=admitted["campaign_id"])
     bundle = root / "bundle"
     if not bundle.exists():
         export_bundle(snapshot, bundle)
