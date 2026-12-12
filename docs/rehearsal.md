@@ -23,7 +23,8 @@ use a fresh path to try again.
 1. **Falsify a prediction.** Read the two citations and rival predictions
    in `first/plan.json`. The [short study](inquiry.md) pauses after two
    attempts and checks that both survive resumption. Compare the median
-   best objectives and paired differences in `first/result.json`. These are
+   best objectives in `first/result.json`. Read the three paired differences
+   at `uncertainty.differences` in `first/bundle/summary.json`. These are
    three public confirmation pairs at 32 calls per policy and seed. Keep
    them separate from the published 128-call experiment.
 2. **Challenge the record.** On a temporary copy, the command changes the
@@ -36,7 +37,9 @@ use a fresh path to try again.
    refuses its stale resubmission and authorizes a [second test](followup.md)
    with the current proposal digest. Inspect `child/comparison.json`.
 4. **Reconsider a conclusion.** The [fresh repeat](replication.md) compares
-   traces locally. A match can coexist with an objection to interpretation.
+   traces locally. A match can coexist with a failed attempt and a successful
+   retry. Check `failed_across_runs` and `before_objection` in `record.json`.
+   A later objection does not resolve an outstanding audit.
    Compare `before.json` and `after.json` in the [correction graph](corrections.md).
    The question requires adjudication and the dependent study says
    `REVISIT`. The original measurements remain available.

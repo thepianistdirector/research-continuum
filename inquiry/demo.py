@@ -89,7 +89,9 @@ def rehearse(destination, allow):
     record = {"reference": pin, "approved": expected, "challenge": failure,
               "simulated": ["proposal", "rejection", "approval", "objection"], "independent_replication": False,
               "charged": after["charged"], "reserved": 3 * reserve, "controls": after["controls"],
-              "repeat_status": receipt["comparison"]["status"], "next": revised["action"]}
+              "stale_return": "refused", "repeat_status": receipt["comparison"]["status"],
+              "failed_across_runs": receipt["failed_across_runs"],
+              "before_objection": receipt["next"]["action"], "next": revised["action"]}
     write_new_json(root / "record.json", record)
     write_new_text(root / "index.html", report(record, original, comparison, after, advice))
     return record
@@ -145,8 +147,11 @@ The second study recorded {escape(child['verdict'])}. Its original next question
 “{escape(comparison['next_question'])}”</p>
 <p><a href="child/comparison.json">Ordering and costs</a> · <a href="child/bundle/report.html">Second study</a></p></section>
 <section><h2>03 · Trace the correction</h2>
-<p>A separate local repeat gave <b>{escape(record['repeat_status'])}</b>.
-The objection concerns interpretation. Retain the measurements and address the objection before further work.</p>
+<p>Local trace comparison: <b>{escape(record['repeat_status'])}</b>.
+Failed attempts across the pair: {record['failed_across_runs']}.
+Receipt action before the objection: <b>{escape(record['before_objection'])}</b>.</p>
+<p>A matching retry cannot clear a required audit. The later objection concerns interpretation.
+Resolve both the objection and any outstanding audit before extending this study.</p>
 <p><a href="repeat/receipt.json">Trace comparison</a> · <a href="repeat/objection.json">Objection</a> ·
 <a href="before.json">Before</a> · <a href="after.json">After</a> ·
 <a href="revised.json">Revised action</a></p>

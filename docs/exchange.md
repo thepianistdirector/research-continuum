@@ -47,3 +47,8 @@ Retain head digests separately to detect truncation or a wholesale rewrite.
 Keep active working directories private and trusted. Never give a remote
 client shell access to make a decision. A decision alone cannot run code,
 increase an allowance or grant publication rights.
+
+Rejection advances the history head and invalidates old previews without
+selecting a new action. Restoring revision zero returns control to the model.
+Only numbered JSON files commit decisions. An interrupted write may leave a
+hidden staging file. Its contents never participate in the review history.

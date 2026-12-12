@@ -58,3 +58,8 @@ and data handling before enabling access.
 This protocol test does not certify a specific editor or grant any provider
 entitlement. No sign-in is relayed. The local server is separate from
 Tanduna's service. For a narrower selection use [offline exchange](exchange.md).
+
+The 64 KiB request limit excludes the line ending. An explicitly empty
+directory is invalid. A study session pins the selected evidence digest
+and verifies it on every call. Start a new session to select a different
+study. A new objection on the selected return is still visible.

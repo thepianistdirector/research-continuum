@@ -6,32 +6,18 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from . import (Study, analyze, canonical_bytes, check_plan, digest, export_bundle, inspect,
+from . import (admit, analyze, canonical_bytes, check_admission, check_plan, digest,
+               export_bundle, inside, inspect,
                read_json, store, verify_bundle, write_new_json)
-from .design import recommend
+from .design import intervention, recommend
+from .replication import review
 
 
-def intervention(parent, proposal):
-    """Derive the child protocol without importing code or untrusted settings."""
-    study = dict(parent)
-    action = proposal["action"]
-    if action == "check_step":
-        study["candidate"] = "coordinate_fixed_step"
-    elif action == "transfer":
-        # Preserve the domain, initial step and start point across surfaces.
-        study["evaluator"] = {"sphere-2d-v1": "rosenbrock-2d-v1",
-                              "rosenbrock-2d-v1": "sphere-2d-v1"}[parent["evaluator"]]
-    elif action == "repeat":
-        study.update(development_seeds=[44, 55, 66], confirmation_seeds=[404, 505, 606])
-    else:
-        raise ValueError("audit or adjudicate first, no execution authorized")
-    policy = study["candidate"]
-    study.update(study_id="follow-" + action, revision=digest(proposal),
-                 question=proposal["question"],
-                 hypothesis=f"{policy} obtains a lower confirmation median than uniform random search.",
-                 falsifier="Equal or higher median refutes the strict prediction. Unequal original charges, "
-                           "missing trials or an unsuccessful reserved replay are inconclusive.")
-    return Study.from_dict(study)
+def _approved(source, proposal):
+    study = intervention(check_plan(source)["study"], proposal)
+    if canonical_bytes(study.to_dict()) != canonical_bytes(proposal.get("child_study")):
+        raise ValueError("child protocol differs from the approved study")
+    return study
 
 
 def _report(first, second, proposal):
@@ -68,7 +54,7 @@ def _reconstruct(source, output, expected):
     if (digest(unsigned) != expected or proposal.get("proposal_digest") != expected
             or proposal.get("source_digest") != first["source_digest"]):
         raise ValueError("proposal or source differs from approved digest")
-    study = intervention(check_plan(source)["study"], proposal)
+    study = _approved(source, proposal)
     second = analyze({"study": study.to_dict(), "proposal_digest": expected},
                      verify_bundle(output / "bundle"))
     del second["next"]  # A single-study suggestion can repeat the completed intervention.
@@ -86,25 +72,28 @@ def verify(source, output, expected):
 
 def execute(source, output, expected, allow, *, returned=None, recover=False):
     source, root = Path(source), Path(output)
-    if root.is_symlink() or any(root.resolve().is_relative_to(Path(p).resolve())
-                                for p in (source, returned) if p is not None):
+    if root.is_symlink() or any(inside(root, p) for p in (source, returned) if p is not None):
         raise ValueError("use a new directory outside the evidence")
     with store._writer_lock(source / "decisions"):
         proposal = recommend(source, returned)
         if proposal["proposal_digest"] != expected:
             raise ValueError("stale proposal, review the current recommendation")
-        study = intervention(check_plan(source)["study"], proposal)
+        study = _approved(source, proposal)
         if type(allow) is not int or allow < study.total_reserved_evaluations:
             raise ValueError("insufficient follow-up allowance")
         db = root / "run.sqlite"
+        if returned is not None:
+            receipt = review(source, returned, proposal["source_digest"])
+            if digest(receipt) != proposal["receipt_digest"]:
+                raise ValueError("returned receipt changed before admission")
         if not recover:
             root.mkdir(parents=True)
             write_new_json(root / "proposal.json", proposal)
-            store.create(study, db)
+            admit(root, study, allow)
         if os.path.lexists(root / "comparison.json"):
             raise ValueError("comparison exists, use verify")
-        if (digest(read_json(root / "proposal.json")) != digest(proposal)
-                or store.inspect(db)["study_digest"] != study.digest):
+        check_admission(root, study)
+        if digest(read_json(root / "proposal.json")) != digest(proposal):
             raise ValueError("saved study differs from the reviewed proposal")
         fresh = store.run(db)
         bundle = root / "bundle"

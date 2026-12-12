@@ -32,6 +32,18 @@ class RehearsalTests(unittest.TestCase):
             record = json.loads(result.stdout)
             self.assertEqual(record["charged"], 2304)
             self.assertEqual(record["next"], "adjudicate")
+            self.assertEqual(record["stale_return"], "refused")
+            ranked = json.loads((root / "ranking.json").read_text())
+            self.assertEqual(len(ranked["model"]["options"]), 3)
+            child = json.loads((root / "child/proposal.json").read_text())
+            self.assertEqual(child["basis"], "local model")
+            rejected = json.loads((root / "first/decisions/000001.json").read_text())
+            self.assertEqual(rejected["operation"], "reject")
+            self.assertTrue(rejected["input"]["reason"])
+            summary = json.loads((root / "first/bundle/summary.json").read_text())
+            self.assertEqual(len(summary["uncertainty"]["differences"]), 3)
+            guide = (Path(__file__).resolve().parents[1] / "docs/rehearsal.md").read_text()
+            self.assertIn("uncertainty.differences", guide)
             self.assertFalse(record["independent_replication"])
             self.assertIn("approval", record["simulated"])
             self.assertEqual(record["challenge"], "bundle checksum/size mismatch: evidence.json")
@@ -51,3 +63,34 @@ class RehearsalTests(unittest.TestCase):
             again = subprocess.run([*cmd, "4608"], capture_output=True, text=True, timeout=15)
             self.assertEqual(again.returncode, 2)
             self.assertEqual((root / "index.html").read_text(), html)
+
+    def test_retry_match_still_requires_audit(self):
+        from unittest.mock import patch
+        from continuum import store
+        from inquiry import demo
+        original = store.make_policy
+        repeat = demo.repeat
+
+        def with_timeout(*args, **kwargs):
+            pending = True
+
+            def fail_once(*values):
+                nonlocal pending
+                if pending:
+                    pending = False
+                    raise TimeoutError
+                return original(*values)
+
+            with patch.object(store, "make_policy", fail_once):
+                return repeat(*args, **kwargs)
+
+        with tempfile.TemporaryDirectory() as tmp, patch.object(demo, "repeat", with_timeout):
+            root = Path(tmp) / "demo"
+            record = demo.rehearse(root, 4608)
+            self.assertEqual(record["repeat_status"], "MATCH")
+            receipt = json.loads((root / "repeat/receipt.json").read_text())
+            self.assertEqual(receipt["next"]["action"], "audit")
+            self.assertEqual(receipt["failed_across_runs"], 1)
+            self.assertIn("Failed attempts across the pair: 1", (root / "index.html").read_text())
+            self.assertEqual(record["before_objection"], "audit")
+            self.assertIn("audit", (root / "index.html").read_text())

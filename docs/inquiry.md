@@ -52,3 +52,8 @@ verifies the bundle and reconstructs the result before accepting it.
 fixed rule. It cannot authorize work or establish independent replication.
 The Markdown notebook is a reading aid. Trust the verified bundle and
 reconstructed decision over an edited summary.
+
+Local recovery requires the original `admission.json`. It records the accepted
+execution ID, study digest, search allowance and reserve. The two controls
+are separate. Never reconstruct this file from a replacement database.
+Portable inspection still works without the database or admission record.

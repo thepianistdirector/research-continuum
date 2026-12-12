@@ -6,8 +6,8 @@ from pathlib import Path
 import sqlite3
 import sys
 
-from . import (Study, analyze, canonical_bytes, check_binding, check_plan, digest, propose,
-               read_json, resume, store, verify_bundle, write_new_json)
+from . import (Study, admit, analyze, canonical_bytes, check_admission, check_binding, check_plan,
+               digest, inside, propose, read_json, resume, store, verify_bundle, write_new_json)
 
 
 def _source(root, expect):
@@ -45,19 +45,19 @@ def repeat(source_dir, output, *, expect, allow, recover=False):
     plan, source = _source(source_dir, expect)
     if type(allow) is not int or allow < plan["reserved"]:
         raise ValueError("insufficient allowance for the repeat")
-    if out.resolve().is_relative_to(source_dir.resolve()) or out.is_symlink():
+    if inside(out, source_dir) or out.is_symlink():
         raise ValueError("repeat must be outside the source directory")
     db = out / "run.sqlite"
     if not recover:
         out.mkdir(parents=True)
         write_new_json(out / "plan.json", plan)
-        store.create(Study.from_dict(plan["study"]), db, expected_evaluator=source["evaluator_digest"],
-                     reproduction_source={"campaign_id": source["campaign_id"], "evidence_digest": expect})
+        admit(out, Study.from_dict(plan["study"]), allow, expected_evaluator=source["evaluator_digest"],
+              reproduction_source={"campaign_id": source["campaign_id"], "evidence_digest": expect})
     if os.path.lexists(out / "receipt.json"):
         raise ValueError("receipt exists, use review")
     if check_plan(out) != plan:
         raise ValueError("repeat plan differs")
-    _bound(plan, source, store.inspect(db))
+    _bound(plan, source, check_admission(out, Study.from_dict(plan["study"])))
     if not (out / "notebook.md").exists():
         resume(out)
     fresh = verify_bundle(out / "bundle")
@@ -96,10 +96,11 @@ def review(source_dir, returned, expect):
 
 
 def contest(source_dir, returned, expect, reason):
-    record = review(source_dir, returned, expect)
-    objection = _objection(record, reason)
-    write_new_json(Path(returned) / "objection.json", objection)
-    return objection
+    with store._writer_lock(Path(source_dir) / "decisions"):
+        record = review(source_dir, returned, expect)
+        objection = _objection(record, reason)
+        write_new_json(Path(returned) / "objection.json", objection)
+        return objection
 
 
 def main():

@@ -63,3 +63,26 @@ class TraceTests(unittest.TestCase):
             packet = trace([(self.a, self.first)], returned=[path])
             self.assertNotIn("private notes", json.dumps(packet))
             self.assertNotIn(str(path), json.dumps(packet))
+
+    def test_rejection_preserves_selection_and_repeat_verdict(self):
+        from inquiry.exchange import export, preview, decide
+        from inquiry.trace import trace
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            src = shutil.copytree(self.a, root / "source")
+            export(src, root / "share")
+            path = root / "share/proposal.json"
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), action="transfer", reason="Other")))
+            decide(src, path, preview(src, path)["token"], "reject")
+            graph = trace([(src, self.first)], [(self.child, self.proposal)], [self.returned])
+            node = next(n for n in graph["nodes"].values() if n["kind"] == "repeat")
+            with self.subTest("comparison"):
+                self.assertEqual(node["original_verdict"], "BASELINE_LOWER")
+                self.assertEqual(node["state"], "MATCH")
+            self.assertEqual(graph["nodes"][self.follow]["reasons"], [])
+            export(src, root / "next")
+            path = root / "next/proposal.json"
+            path.write_text(json.dumps(dict(json.loads(path.read_text()), action="transfer", reason="Other")))
+            decide(src, path, preview(src, path)["token"], "accept")
+            graph = trace([(src, self.first)], [(self.child, self.proposal)])
+            self.assertEqual(graph["nodes"][self.follow]["reasons"], ["DECISION_CHANGED"])
