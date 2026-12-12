@@ -179,6 +179,9 @@ class FakeGitHub:
             import base64
             filename = path.split("?")[0].removeprefix("contents/")
             return {"content": base64.b64encode((ROOT / filename).read_bytes()).decode()}
+        if path.startswith(f"commits/{HEAD}/statuses?"):
+            return [dict(**post, creator={"login": "github-actions[bot]"})
+                    for post in reversed(self.posts)]
         if path == f"commits/{HEAD}/status":
             return {"statuses": [dict(**self.posts[-1], creator={"login": "github-actions[bot]"})]
                     if self.posts else []}
