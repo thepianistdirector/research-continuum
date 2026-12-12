@@ -1,0 +1,52 @@
+name: Review evidence
+
+on:
+  schedule:
+    - cron: '17,47 * * * *'
+  workflow_run:
+    workflows: [CI, Review metadata]
+    types: [completed]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions: {}
+
+concurrency:
+  group: review-bound-${{ github.event_name == 'issue_comment' && github.run_id || github.event.workflow_run.pull_requests[0].number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  consume:
+    if: >-
+      github.repository == 'thepianistdirector/research-continuum' &&
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'schedule' ||
+       (github.event_name == 'workflow_run' &&
+        (github.event.workflow_run.event == 'pull_request' ||
+         (github.event.workflow_run.event == 'push' && github.event.workflow_run.path == '.github/workflows/review-metadata.yml'))) ||
+       (github.event_name == 'issue_comment' && github.event.issue.pull_request &&
+        github.event.comment.user.id == github.event.repository.owner.id))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: read
+      issues: read
+      statuses: write
+    steps:
+      - name: Read only the default branch at the event revision
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/review_bound.py
+            /.github/review-models.json
+            /.github/grouped-reviews.json
+            /.github/review-rounds.json
+      - name: Validate owner evidence against the live head and merge base
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/review_bound.py consume

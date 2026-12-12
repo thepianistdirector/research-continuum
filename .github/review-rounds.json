@@ -1,0 +1,86 @@
+{
+  "24": [
+    {
+      "head": "d69b80072edc26bf3125251b1ba1d712b1a5afa7",
+      "opus": "CHANGES",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "96e3bfb3c6eef1e11888df80942fec859ad750ce",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "26": [
+    {
+      "head": "f1e12f65d75448eebfdeb26cc38597ba472b6193",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "32eb20c4ab6dc3042ae891951a93de4765f7c197",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "30": [
+    {
+      "head": "9e050843ed4e0f5e9bcb402723a4a3cb80c62c46",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "18782d212cf0fcfdde64f1d04da322ec3975e444",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "31": [
+    {
+      "head": "ebdf2b37907bafe297bccf5986ae5b6bac4fe890",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "6ffc5bd1a98a1c4b0b4883d8208840b03a244c58",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "33": [
+    {
+      "head": "1f06b5f4e926ad4bfac1acc7ef16b620f94997c2",
+      "opus": "CHANGES",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "c62d342c0b37914e3862795a939fcaa9407a820d",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "34": [
+    {
+      "head": "d6a56219cfee17372584312983d43e19c7874358",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "3990a016a8e9a7c6929fcd7606448f309299788f",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ],
+  "35": [
+    {
+      "head": "360e41a48ed185333d042672135d3e0da9829b61",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    },
+    {
+      "head": "2ef291fb80c94c2180b464504bc35040654cca55",
+      "opus": "APPROVE",
+      "astra": "FINDINGS"
+    }
+  ]
+}
