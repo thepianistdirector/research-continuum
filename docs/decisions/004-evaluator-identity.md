@@ -19,7 +19,9 @@ This costs an additional dispatcher, schema tests and a compatibility matrix. A 
 
 Choose B. It lets a reader check a retained 0.5 result while extension code evolves. A maintainer must separately accept this proposal on main before RC-Q68 begins.
 
-1. Capture a small pinned fixture and a negative copy test before changing dispatch (RC-Q68).
-2. Preserve the legacy digest and replay path and add explicit schema routing that rejects unknown identities (RC-Q68).
-3. Expose identities and the release matrix from retained evidence (RC-Q69).
-4. Validate trusted external source bytes (RC-Q72), then bind those exact bytes and the adapter implementation through run, resume, export and replay (RC-Q75). Re-run legacy and tamper tests at each step.
+The identifiers below refer to the current Tanduna publication. The earlier quarter plan used different numbers.
+
+1. Capture a small pinned fixture and a negative copy test before changing dispatch ([RC-Q68](https://tanduna.com/projects/research-continuum/quests/tsk_4a98a829689ae0b2cd87597db94357df)).
+2. Preserve the legacy digest and replay path and add explicit schema routing that rejects unknown identities ([RC-Q68](https://tanduna.com/projects/research-continuum/quests/tsk_4a98a829689ae0b2cd87597db94357df)).
+3. Expose identities and the release matrix from retained evidence ([RC-Q69](https://tanduna.com/projects/research-continuum/quests/tsk_ff1213c697131b632209800f3086fa36)).
+4. Validate trusted external source bytes ([RC-Q72](https://tanduna.com/projects/research-continuum/quests/tsk_735835dbfbb5f6fdf8340c8904485ed5)), then bind those exact bytes and the adapter implementation through run, resume, export and replay ([RC-Q75](https://tanduna.com/projects/research-continuum/quests/tsk_3530e26e4f904b2f52638c88e009bc09)). Re-run legacy and tamper tests at each step.
