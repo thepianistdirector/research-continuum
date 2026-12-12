@@ -69,7 +69,8 @@ def repeat(source_dir, output, *, expect, allow, recover=False):
         raise ValueError("returned study differs from the local run")
     receipt = _decision(source, fresh, plan)
     write_new_json(out / "receipt.json", receipt)
-    return receipt
+    # A recovered directory can already contain an objection to this receipt.
+    return review(source_dir, out, expect)
 
 
 def _objection(receipt, reason):
