@@ -45,15 +45,19 @@ def rank(differences):
                                      for x in differences):
         raise ValueError("expected three finite candidate-minus-random differences")
     wins = sum(x < 0 for x in differences)
-    likelihood = [p**wins * (1 - p)**(3 - wins) for p, *_ in MODELS.values()]
+    columns = ("original", "check_step", "transfer", "repeat")
+    probabilities = {name: dict(zip(columns, row, strict=True)) for name, row in MODELS.items()}
+    likelihood = [row["original"]**wins * (1 - row["original"])**(3 - wins)
+                  for row in probabilities.values()]
     weights = [v / sum(likelihood) for v in likelihood]
     options = []
-    for index, action in enumerate(("check_step", "transfer", "repeat"), 1):
-        gain = information(weights, [row[index] for row in MODELS.values()])
+    for action in columns[1:]:
+        gain = information(weights, [row[action] for row in probabilities.values()])
         options.append({"action": action, "expected_bits": round(gain, 9),
                         "bits_per_reserved_call": round(gain / 1536, 12)})
     options.sort(key=lambda row: (-row["expected_bits"], row["action"]))
-    return {"model": "three-pair-design-v1", "wins": wins, "posterior": dict(zip(MODELS, weights)),
+    return {"model": "three-pair-design-v1", "wins": wins, "probabilities": probabilities,
+            "posterior": dict(zip(probabilities, weights, strict=True)),
             "options": options, "assumptions": "Equal priors. Illustrative conditional win probabilities. "
             "Ties count as non-wins. Three independent binary outcomes are a planning approximation."}
 

@@ -48,3 +48,8 @@ return directory for each reviewer. Decisions lock that directory too,
 so a copied source cannot bypass a concurrent decision. Separate copies
 of the return on different machines do not share a lock. Reconcile them
 before proceeding. Use output paths without `..` components.
+
+If recovery rebuilds a missing receipt, the saved comparison stays separate
+from any objection. The command returns the verified review, including
+`adjudicate` when a matching objection is present. A conflicting objection
+stops review. Preserve both files for inspection.

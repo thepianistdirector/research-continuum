@@ -2,7 +2,7 @@
 
 Run from the repository root on Linux or macOS with Python 3.12+. The first
 command previews the full contract. The second authorizes one bounded local
-study. Use an unused directory. No installation, network or model is needed.
+study. Use an unused directory without `..` components. No installation, network or model is needed.
 
 ```sh
 python3 -m inquiry plan
@@ -34,7 +34,9 @@ python3 -m inquiry resume runs/paused
 python3 -m continuum verify --bundle runs/paused/bundle
 ```
 
-The ledger retains previous attempts and charges. A process death may consume
+The ledger retains previous attempts and charges. A successful retry of a
+reserved replay can preserve the numerical verdict. Any retained failure
+still sends the next decision to audit. A process death may consume
 a full attempt. Keep the original directory if the runtime changes. If a
 write failed before ledger creation, keep the partial files and start in a
 new directory. Exit 2 signals an operational or validation error. Exit 0
