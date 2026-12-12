@@ -1,5 +1,6 @@
 """The first loop must retain failures, honor its cap and reject changed inputs."""
 import json
+import shutil
 from pathlib import Path
 import subprocess
 import sys
@@ -45,12 +46,19 @@ class InquiryTests(unittest.TestCase):
 
     def test_tampered_reference_stops_before_more_work(self):
         self.cli("start", "--allow", "1536", "--pause")
+        original = self.out
+        self.out = shutil.copytree(original, original.with_name("mutated"))
         path = self.out / "plan.json"
         plan = json.loads(path.read_text())
         plan["literature"][0]["locator"] += "x"
         path.write_text(json.dumps(plan))
         self.assertIn("plan", self.cli("resume", code=2))
         self.assertEqual(len(store.inspect(self.out / "run.sqlite")["attempts"]), 2)
+
+        self.out = original
+        result = self.cli("resume")
+        self.assertEqual(result["charged"], 768)
+        self.assertEqual(self.cli("inspect"), result)
 
     def test_decisions_do_not_overstate_failures(self):
         from inquiry import propose
@@ -73,3 +81,24 @@ class InquiryTests(unittest.TestCase):
                 resume(root)
             self.assertEqual(len(store.inspect(root / "run.sqlite")["attempts"]), 2)
             self.assertEqual(json.loads((root / "admission.json").read_text())["allow"], 1600)
+
+    def test_ledger_swapped_after_preflight_is_never_charged(self):
+        from unittest.mock import patch
+        from inquiry import start, resume
+        other = self.out.with_name("other")
+        for root in (self.out, other):
+            start(root, allow=1536, pause=True)
+        run = store.run
+
+        def swap(db, **kwargs):
+            spare = self.out / "temp.sqlite"
+            db.rename(spare)
+            (other / "run.sqlite").rename(db)
+            spare.rename(other / "run.sqlite")
+            return run(db, **kwargs)
+
+        with patch("inquiry.store.run", side_effect=swap):
+            with self.assertRaisesRegex(store.CampaignError, "execution"):
+                resume(self.out)
+        for root in (self.out, other):
+            self.assertEqual(len(store.inspect(root / "run.sqlite")["attempts"]), 2)

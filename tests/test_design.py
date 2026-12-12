@@ -90,3 +90,38 @@ class DesignTests(unittest.TestCase):
                     preview(study, path)
             restore(study, 0, row["head"])
             self.assertEqual(recommend(study)["basis"], "local model")
+
+    def test_guard_model_change_binds_protocol_even_when_action_matches(self):
+        from unittest.mock import patch
+        from inquiry.design import recommend
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "run"
+            start(source, allow=1536)
+            first = recommend(source)
+            revised = dict(first["model"], assumptions="Changed assumptions")
+            with patch("inquiry.design.rank", return_value=revised):
+                second = recommend(source)
+            self.assertEqual(first["action"], second["action"])
+            self.assertNotEqual(first["proposal_digest"], second["proposal_digest"])
+            self.assertNotEqual(first["child_study"]["revision"], second["child_study"]["revision"])
+
+    def test_guard_disputed_repeat_requires_original(self):
+        from inquiry.design import recommend
+        from inquiry.replication import repeat, contest
+        with tempfile.TemporaryDirectory() as tmp:
+            source, returned = Path(tmp) / "source", Path(tmp) / "repeat"
+            pin = start(source, allow=1536)["source_digest"]
+            repeat(source, returned, expect=pin, allow=1536)
+            contest(source, returned, pin, "Check the interpretation")
+            self.assertEqual(recommend(source, returned)["action"], "adjudicate")
+            with self.assertRaisesRegex(ValueError, "repeat"):
+                recommend(returned)
+
+    def test_guard_duplicate_return_arguments(self):
+        import subprocess
+        import sys
+        for flags in (["--returned", "one", "--returned=two"], ["--ret=two", "--returned", "one"]):
+            result = subprocess.run([sys.executable, "-m", "inquiry.design", "source", *flags],
+                                    text=True, capture_output=True, timeout=10)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("only one", result.stderr)

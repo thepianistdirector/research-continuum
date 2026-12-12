@@ -57,3 +57,8 @@ Local recovery requires the original `admission.json`. It records the accepted
 execution ID, study digest, search allowance and reserve. The two controls
 are separate. Never reconstruct this file from a replacement database.
 Portable inspection still works without the database or admission record.
+
+A stop between ledger creation and the admission record can leave a database
+with no charged trials. Preserve the incomplete directory for diagnosis and
+start in a fresh location. Resume requires both records. The writer checks
+the execution ID again on the open database before reconciling any attempts.

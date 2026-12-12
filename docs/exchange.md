@@ -52,3 +52,9 @@ Rejection advances the history head and invalidates old previews without
 selecting a new action. Restoring revision zero returns control to the model.
 Only numbered JSON files commit decisions. An interrupted write may leave a
 hidden staging file. Its contents never participate in the review history.
+
+Use the original study for decisions. A repeat is evidence for review.
+When a transfer adds AppleDouble files such as `._000001.json`, history
+validation stops. Keep the transferred directory intact. Make a clean copy
+from the original and check its decision head against the separately saved
+digest. Never discard an unexpected entry to make verification pass.
