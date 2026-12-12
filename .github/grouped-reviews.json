@@ -1,0 +1,119 @@
+{
+  "repository": "thepianistdirector/research-continuum",
+  "pulls": {
+    "24": {
+      "reviewed": "78eb62f3dd00992f6cf9950851dad909931b57a0",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "eec9fa96aa926e908f1638f5d9ebcdbc8ed70f19baad1bb38e1232ada578bc1c",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "0de43e6793311efb66d3aaa638be82cbe7be6358"
+    },
+    "25": {
+      "reviewed": "c1dabab3d5c095519ea97cbc72ac35d8bb213c0f",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "4a93dbc7e2e504ad735721b4e3364c72e59343f18178974dd8d42a120c26d410",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "c1dabab3d5c095519ea97cbc72ac35d8bb213c0f"
+    },
+    "26": {
+      "reviewed": "974338f50b36a1e40508c3aea4adea5b8557a00a",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "5280b04b927845e58a437f9fd905c518afd997f360186e1e24629812e00099b0",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "e7ea3cd4333318533e96709e433025f1d6a24c9d"
+    },
+    "27": {
+      "reviewed": "ab65a422773783f74228b7a9e9d147bdecb48675",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "785ab440b8363b22fd10afa5a8861245f524c8e49bc388eb5d438ffeab24b141",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "ab65a422773783f74228b7a9e9d147bdecb48675"
+    },
+    "28": {
+      "reviewed": "57ee4b23c7d894013024265288690e9f7e504306",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "a9a7c3740d563c263f2c65ddb9817b95acafc82962817222faabddbe93c3480e",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "57ee4b23c7d894013024265288690e9f7e504306"
+    },
+    "29": {
+      "reviewed": "40ee08d13a390d44d165de2e1b079c372a55f60e",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "8b5041f5df7ebdc618ed88f2ac9ac44be4269d38c083f56f3e1f93acf2aa4f72",
+      "opus": "APPROVE",
+      "astra": "CLEAR",
+      "round": 3,
+      "candidate": "40ee08d13a390d44d165de2e1b079c372a55f60e"
+    },
+    "30": {
+      "reviewed": "88049ddbc9d84f2b40bbffddacb51ef281d2e264",
+      "base": "b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c",
+      "digest": "f9bd71c5b2194d9abbfa38e662b1d3b4a0f9018efb82383c4da946626991ff8e",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "df4046fa70baf9f5fb8c65ab5c404ad883669e8b"
+    },
+    "31": {
+      "reviewed": "e02e9bbe0ea5a29937ab9319c754e8d5ed39f1b6",
+      "base": "9e050843ed4e0f5e9bcb402723a4a3cb80c62c46",
+      "digest": "15c4d3312677eb498c9a9ce54df4392283e7f87eaa8b917db5ea5ce74da72233",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "a0070580f5cc547b8efb78077a9cf09d352d1c9e"
+    },
+    "33": {
+      "reviewed": "790c356b6a90142f6965589e10e99749facb70f9",
+      "base": "29b48d00e4be24c52248ca5cd988128b578f6a5b",
+      "digest": "52d33fc646265086c0957039498940990d0cb860ef0a1095f02e8b368a504a94",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "64ca64bcd5b433a66be5d7f1ba1db4fe2374d017"
+    },
+    "34": {
+      "reviewed": "a54ccecbb675a50caf07ec8ae0ea93bdef6e0d01",
+      "base": "1f06b5f4e926ad4bfac1acc7ef16b620f94997c2",
+      "digest": "c4496c821972afde469b52700da10442cc3955baf0ab620c29978e1e7cfaba8b",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "fd899c8b2c81d25e8d881ae42d4aede0626cc9f2"
+    },
+    "35": {
+      "reviewed": "62dfe5a742eaf7bd39f0edc617c4e2e5a382b989",
+      "base": "d6a56219cfee17372584312983d43e19c7874358",
+      "digest": "d53bc65c0653c6e199c90d2bc066def09e88aa4c0e35185c8d3d9de05e57f859",
+      "opus": "APPROVE",
+      "astra": "FINDINGS",
+      "round": 3,
+      "candidate": "1929af4c9455e364994517d1a05da50e097c2816"
+    }
+  },
+  "sources": {
+    "1": {
+      "opus": "96e7b58031c7244d031de98698a29d4790482de1a2910b3469f14a4296093179",
+      "astra": "11f2e56654ea8967bbe2ce59290c002874fca1407f003ba668f788aafa0c22ef"
+    },
+    "2": {
+      "opus": "b778d31c4bc21da58f17e25c74cd94eb44069346a4678945cb41fc136dce565a",
+      "astra": "37404bcdeccea2b1b1709ee87b4746aa86924c878e8388ffeed7f8b2203dde82"
+    },
+    "3": {
+      "opus": "c9d81241793ac6e4c6de1322bef1d79c5088f09292c990e6a24cc9ba958470da",
+      "astra": "57d0eca305403128fb99896494dd01dd9af44aded833e956f04b9ad754616067"
+    }
+  },
+  "quotaEvidence": "318b494cddb735abd7b139f60b50ae4f143233beec88ee5442ec89c7924f4ab1"
+}
