@@ -94,3 +94,21 @@ class RehearsalTests(unittest.TestCase):
             self.assertIn("Failed attempts across the pair: 1", (root / "index.html").read_text())
             self.assertEqual(record["before_objection"], "audit")
             self.assertIn("audit", (root / "index.html").read_text())
+
+    def test_regression_traversal_stops_before_directory_or_search(self):
+        from inquiry import start, inspect
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            original = start(root / "first", allow=1536)
+            bundle = root / "first/bundle"
+            for path in ("x/../walk", "first/bundle/new/../../../second"):
+                with self.subTest(path=path):
+                    before = set(root.rglob("*"))
+                    result = subprocess.run([sys.executable, "-m", "inquiry.demo", "--out",
+                                             root / path, "--allow", "4608"],
+                                            capture_output=True, text=True, timeout=30)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn("parent", result.stderr)
+                    self.assertEqual(set(root.rglob("*")), before)
+                    self.assertFalse((bundle / "new").exists())
+                    self.assertEqual(inspect(root / "first"), original)

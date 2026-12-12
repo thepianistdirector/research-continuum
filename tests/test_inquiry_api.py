@@ -125,3 +125,18 @@ class TransportTests(unittest.TestCase):
                                     input="", text=True, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 2)
             self.assertIn("only one", result.stderr)
+
+    def test_regression_mixed_plan_and_result_cannot_select_another_fixture(self):
+        from inquiry.api import Operations
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            start(root, allow=1536)
+            plan = root / "plan.json"
+            original = plan.read_bytes()
+            plan.write_text(json.dumps(experiment_plan("sphere")))
+            with self.assertRaisesRegex(ValueError, "plan"):
+                Operations(study=root)
+            plan.write_bytes(original)
+            api = Operations(study=root)
+            self.assertEqual(api.call("question.map")["fixture"], "rosenbrock")
+            self.assertEqual(api.call("experiment.plan"), experiment_plan("rosenbrock"))

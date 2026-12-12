@@ -8,7 +8,7 @@ import sqlite3
 import sys
 import tempfile
 
-from . import (experiment_plan, read_json, resume, start, store, verify_bundle,
+from . import (experiment_plan, output_path, read_json, resume, start, store, verify_bundle,
                write_new_json, write_new_text)
 from .design import recommend
 from .exchange import decide, export, preview
@@ -41,7 +41,7 @@ def rehearse(destination, allow):
     reserve = plan["reserved"]
     if type(allow) is not int or allow < 3 * reserve:
         raise ValueError(f"allow at least {3 * reserve} search calls plus six controls")
-    root = Path(destination)
+    root = output_path(destination)
     root.mkdir(parents=True)
     first, child, returned = (root / name for name in ("first", "child", "repeat"))
     start(first, allow=reserve, pause=True)

@@ -5,7 +5,8 @@ on the Rosenbrock valley. Follow the negative result into a second experiment,
 then see what happens when someone challenges the interpretation.
 
 From this revision on Linux or macOS with Python 3.12+, choose a **new**
-directory. The entire exercise runs offline with the standard library.
+directory without `..` components. Invalid paths are refused before the
+first study. The entire exercise runs offline with the standard library.
 
 ```sh
 python3 -m inquiry.demo --out runs/walk --allow 4608
