@@ -32,6 +32,11 @@ laboratory results. Check sensitivity before using this method elsewhere.
 | Stable disadvantage | .15 | .15 | .15 | .15 |
 | Little separation | .50 | .50 | .50 | .50 |
 
+The recommendation records the exact table under `model.probabilities`,
+keyed by explanation and intervention. Its entries are part of the approved
+decision and child revision even if two different tables rank the options
+identically.
+
 Each cell gives the assumed probability of a lower coordinate objective for
 one paired seed. Starting with equal weights, multiply each weight by
 `p^wins × (1-p)^(3-wins)` from the original column and normalize. A tie is a
