@@ -69,3 +69,12 @@ class QuarterTests(unittest.TestCase):
         self.assertIn("For OpenAI-authored changes", guide)
         self.assertIn("two independent", guide)
         self.assertIn("current head SHA", guide)
+
+    def test_regression_pause_exercise_shows_attempts_before_and_after_resume(self):
+        demos = json.loads((ROOT / "plan/tasks.json").read_text())["strategicDirection"]["investigation"]["demos"]
+        command = demos[3]["command"]
+        before, after = command.split("python3 -m inquiry resume runs/test")
+        inspect = "python3 -m continuum inspect --db runs/test/run.sqlite --json"
+        self.assertIn(inspect, before.split("--pause")[1])
+        self.assertIn(inspect, after)
+        self.assertIn(command, (ROOT / "ROADMAP.md").read_text())
