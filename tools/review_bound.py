@@ -219,21 +219,30 @@ def digest(value):
     return value
 
 
-def owner_records(api, number, owner):
-    """Take a complete, ordered snapshot. Never skip an invalid owner record."""
-    records = {}
+def evidence_marker(body):
+    return body.lstrip().startswith(("review-bound/", "<!-- review-bound"))
+
+
+def snapshot(api, number, owner):
+    """Keep even unparsable owner evidence in the append-only prefix."""
+    rows = {}
     for item in comments(api, number):
         user = item["user"]
-        if not user or user["id"] != owner:
+        if not user or user["id"] != owner or not evidence_marker(item["body"]):
             continue
-        body = item["body"].replace("\r\n", "\n").lstrip()
-        if not body.startswith(("review-bound/", "<!-- review-bound")):
-            continue
-        require(user["type"] == "User" and user["login"].lower() == OWNER)
         key = positive(item["id"])
-        require(key > max(records, default=0))
-        nonempty(item["created_at"])
-        require(item["created_at"] == item["updated_at"], "Edited evidence")
+        require(key > max(rows, default=0))
+        rows[key] = (user["type"], user["login"], item["created_at"], item["updated_at"], item["body"])
+    return rows
+
+
+def owner_records(rows):
+    records = {}
+    for key, (kind, login, created, updated, raw) in rows.items():
+        require(kind == "User" and login.lower() == OWNER)
+        nonempty(created)
+        require(created == updated, "Edited evidence")
+        body = raw.replace("\r\n", "\n").lstrip()
         if body.startswith(MARKER):
             data = parse(body[len(MARKER):])
             kind = "ordinary"
@@ -245,6 +254,81 @@ def owner_records(api, number, owner):
         require(isinstance(data, dict))
         records[key] = (kind, data)
     return records
+
+
+def prefixes(rows):
+    """Fingerprint every ordered prefix, so additional reports can follow partial ones."""
+    chain = hashlib.sha256()
+    result = {}
+    for key, row in rows.items():
+        chain.update(json.dumps([key, row], separators=(",", ":")).encode())
+        result[key] = chain.hexdigest()[:32]
+    return result
+
+
+def check_history(api, number, head, rows):
+    """Prior statuses can only veto reuse. They never supply approval evidence."""
+    known = prefixes(rows)
+    first = min(rows, default=0)
+    for page in range(1, 11):
+        items = api(f"commits/{head}/statuses?per_page=100&page={page}")
+        require(isinstance(items, list))
+        for item in items:
+            if item["context"] != "review-bound":
+                continue
+            description = item["description"] or ""
+            if f" #{number}:" not in description:
+                continue
+            match = re.search(rf" #{number}:([1-9][0-9]*):([a-f0-9]{{32}}|removed)$", description)
+            require(match, "Unreadable evidence history")
+            last = int(match[1])
+            # All records must be fresh, or the observed prefix must still be intact.
+            require(first > last or known.get(last) == match[2], "Earlier evidence withdrawn")
+        if len(items) < 100:
+            return
+    raise ValueError("Incomplete status history")
+
+
+def deleted_record(event, rows):
+    """Honor a removal even when the withdrawal disappeared before the first API read."""
+    if not event:
+        return None
+    comment = event["comment"]
+    before = event.get("changes", {}).get("body", {}).get("from", "")
+    if not any(evidence_marker(body) for body in (before, comment.get("body", ""))):
+        return None
+    key = positive(comment["id"])
+    if event.get("action") in ("deleted", "edited") or key not in rows:
+        return key
+    return None
+
+
+def witness(number, rows, removed=None):
+    if removed:
+        return f" #{number}:{removed}:removed"
+    if not rows:
+        return ""
+    key = max(rows)
+    return f" #{number}:{key}:{prefixes(rows)[key]}"
+
+
+def validate_live(api, pr, subject, owner, author, policy, rows):
+    """Apply the same evidence and history checks in the reader and preflight."""
+    check_history(api, subject["pr"], subject["head"], rows)
+    records = owner_records(rows)
+    if not records:
+        return False
+    if all(kind == "historical" for kind, _ in records.values()):
+        require(subject["author_id"] == owner and pr["head"]["repo"]["full_name"] == REPO)
+        historical(api, {k: row for k, (_, row) in records.items()}, subject, author, policy)
+    else:
+        require(len(records) == 1)
+        record = next(iter(records.values()))[1]
+        require((record["author"]["model"], record["author"].get("effort")) == author)
+        validate(record, subject, policy)
+        verify_history(api, record, subject)
+    return True
+
 
 
 def check_ci(api, subject, record):
@@ -363,15 +447,40 @@ def historical(api, records, subject, author, policy):
         require(not findings)
 
 
-def open_heads(api, head):
-    matches = []
+def open_pulls(api):
     for page in range(1, 11):
         pulls = api(f"pulls?state=open&per_page=100&page={page}")
         require(isinstance(pulls, list))
-        matches.extend(pr["number"] for pr in pulls if pr["head"]["sha"] == head)
+        yield from pulls
         if len(pulls) < 100:
-            return matches
+            return
     raise ValueError("Incomplete open PR list")
+
+
+def open_heads(api, head):
+    return [pr["number"] for pr in open_pulls(api) if pr["head"]["sha"] == head]
+
+
+def stale_targets(api, owner, branch=None):
+    """Reconcile green heads only. Older branches may lack the push notifier."""
+    for pr in open_pulls(api):
+        if branch is not None and pr["base"]["ref"] != branch:
+            continue
+        number, head = positive(pr["number"]), commit(pr["head"]["sha"])
+        try:
+            statuses = api(f"commits/{head}/status")["statuses"]
+            latest = next((s for s in statuses if s["context"] == "review-bound"), None)
+            if not latest or latest["state"] != "success":
+                continue
+            subject = subject_for(api, number, pr)
+            rows = snapshot(api, number, owner)
+            expected = f"Verified owner receipt [{binding(subject)}]" + witness(number, rows)
+            check_history(api, number, head, rows)
+            if latest["description"] == expected:
+                continue
+        except READ_ERRORS:
+            pass
+        yield number, head
 
 
 def binding(subject):
@@ -389,7 +498,10 @@ def verify_history(api, record, subject):
         require(merge_base(api, previous, subject["head"]) == previous, "Unrelated correction")
 
 
-def evaluate(api, number, owner, trusted, run_id, trigger=None):
+READ_ERRORS = (ValueError, KeyError, TypeError, RecursionError, OSError, AttributeError, IndexError)
+
+
+def evaluate(api, number, owner, trusted, run_id, trigger=None, comment_event=None):
     """Publish one terminal result. Never run a command from review evidence."""
     pr = api(f"pulls/{positive(number)}")
     if pr["state"] != "open" or pr["merged"]:
@@ -397,46 +509,40 @@ def evaluate(api, number, owner, trusted, run_id, trigger=None):
     head = commit(pr["head"]["sha"])
     if trigger is not None and head != trigger:
         return False
-    label = "Invalid, stale or unavailable evidence"
-    passed = False
-    subject = None
+    subject, rows, removed = None, {}, None
+    passed = missing = False
     try:
         positive(owner)
+        # Record deletions even if comment listing or subsequent verification fails.
+        if comment_event and comment_event.get("action") in ("deleted", "edited"):
+            removed = deleted_record(comment_event, {})
+        rows = snapshot(api, number, owner)
+        removed = deleted_record(comment_event, rows)
+        require(not removed)
         require(api("commits/main")["sha"] == trusted)
         subject = subject_for(api, number, pr)
         policy = parse((ROOT / POLICY).read_bytes())
         author = declaration(pr, owner, policy)
-        records = owner_records(api, number, owner)
-        if not records:
-            label = "Missing owner receipt"
-        else:
-            if all(kind == "historical" for kind, _ in records.values()):
-                require(subject["author_id"] == owner and pr["head"]["repo"]["full_name"] == REPO)
-                historical(api, {k: row for k, (_, row) in records.items()}, subject, author, policy)
-            else:
-                require(len(records) == 1)
-                record = next(iter(records.values()))[1]
-                require((record["author"]["model"], record["author"].get("effort")) == author)
-                validate(record, subject, policy)
-                verify_history(api, record, subject)
-            require(open_heads(api, head) == [number])
-            require(owner_records(api, number, owner) == records)
-            require(api("commits/main")["sha"] == trusted)
-            passed = True
-    except (ValueError, KeyError, TypeError, RecursionError, OSError, AttributeError, IndexError):
+        passed = validate_live(api, pr, subject, owner, author, policy, rows)
+        missing = not passed
+    except READ_ERRORS:
         pass
-    current = api(f"pulls/{number}")
-    if current["state"] != "open" or current["merged"] or current["head"]["sha"] != head:
-        return False
-    if passed:
-        try:
-            require(current["body"] == pr["body"] and current["head"]["repo"]["full_name"] == pr["head"]["repo"]["full_name"]
-                    and subject_for(api, number, current) == subject)
-            label = "Verified owner receipt"
-        except (ValueError, KeyError, TypeError, OSError):
-            passed = False
+    label = "Invalid, stale or unavailable evidence"
+    try:
+        current = api(f"pulls/{number}")
+        if current["state"] != "open" or current["merged"] or current["head"]["sha"] != head:
+            return False
+        if passed or missing:
+            require(current["body"] == pr["body"] and current["head"]["repo"]["full_name"] ==
+                    pr["head"]["repo"]["full_name"] and subject_for(api, number, current) == subject)
+            require(open_heads(api, head) == [number] and api("commits/main")["sha"] == trusted)
+            check_history(api, number, head, rows)
+            require(snapshot(api, number, owner) == rows)
+            label = "Verified owner receipt" if passed else "Missing owner receipt"
+    except READ_ERRORS:
+        passed = False
     api("statuses/" + head, dict(state="success" if passed else "failure", context="review-bound",
-                                 description=f"{label} [{binding(subject)}]",
+                                 description=f"{label} [{binding(subject)}]" + witness(number, rows, removed),
                                  target_url=f"{URL}/actions/runs/{run_id}"))
     return passed
 
@@ -466,24 +572,28 @@ def preflight(api, number, roles):
         families.add(family(*role.split("@"), policy))
     require(len(families) == 3, "Families must be independent")
     require(open_heads(api, subject["head"]) == [number])
-    records = owner_records(api, number, owner)
+    rows = snapshot(api, number, owner)
+    passed = validate_live(api, pr, subject, owner, (model, effort), policy, rows)
     statuses = api(f"commits/{subject['head']}/status")["statuses"]
     status = next((s for s in statuses if s["context"] == "review-bound"), None)
     require(status and status["creator"]["login"] == "github-actions[bot]", "Consumer has not run")
     expected = {"failure": "Missing owner receipt", "success": "Verified owner receipt"}
-    require(status["state"] in expected and bool(records) == (status["state"] == "success")
-            and status["description"] == f"{expected[status['state']]} [{binding(subject)}]",
+    require(status["state"] in expected and passed == (status["state"] == "success")
+            and status["description"] == f"{expected[status['state']]} [{binding(subject)}]" + witness(number, rows),
             "Receipt route unavailable or stale")
     match = re.fullmatch(re.escape(URL) + "/actions/runs/([1-9][0-9]*)", status["target_url"] or "")
     require(match, "Unknown consumer run")
     run = api("actions/runs/" + match[1])
     require(run["workflow_id"] == workflow["id"] and run["status"] == "completed"
             and run["path"] == WORKFLOW and run["conclusion"] == status["state"]
-            and run["head_sha"] == main and run["event"] in ("workflow_run", "issue_comment"),
+            and run["head_sha"] == main and run["event"] in ("workflow_run", "issue_comment", "schedule"),
             "Consumer has not run on current main")
     current = api(f"pulls/{number}")
     require(current["body"] == pr["body"] and subject_for(api, number, current) == subject
-            and api("commits/main")["sha"] == main and owner_records(api, number, owner) == records)
+            and api("commits/main")["sha"] == main and snapshot(api, number, owner) == rows)
+    check_history(api, number, subject["head"], rows)
+    latest = api(f"commits/{subject['head']}/status")["statuses"]
+    require(next((s for s in latest if s["context"] == "review-bound"), None) == status)
     return subject
 
 
@@ -524,7 +634,13 @@ def event_prs(event, kind):
     if kind == "issue_comment":
         require(event["issue"].get("pull_request") and event["comment"]["user"]["id"] == repo["owner"]["id"])
         return [event["issue"]["number"]]
+    if kind == "schedule":
+        return []
     run = event["workflow_run"]
+    if kind == "workflow_run" and run["event"] == "push":
+        require(run["path"] == METADATA and run["head_repository"]["full_name"] == REPO)
+        nonempty(run["head_branch"])
+        return []
     require(kind == "workflow_run" and run["event"] == "pull_request" and run["path"] in (".github/workflows/ci.yml", METADATA))
     return [p["number"] for p in run.get("pull_requests", [])]
 
@@ -544,15 +660,20 @@ def main():
     event = parse(Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())
     api = github(os.environ["GH_TOKEN"])
     require(event["repository"]["owner"]["login"].lower() == OWNER)
-    numbers = event_prs(event, os.environ["GITHUB_EVENT_NAME"])
-    trigger = None
-    if os.environ["GITHUB_EVENT_NAME"] == "workflow_run":
+    kind = os.environ["GITHUB_EVENT_NAME"]
+    numbers = event_prs(event, kind)
+    owner = event["repository"]["owner"]["id"]
+    comment = event if kind == "issue_comment" else None
+    if kind == "schedule" or (kind == "workflow_run" and event["workflow_run"]["event"] == "push"):
+        branch = event["workflow_run"]["head_branch"] if kind == "workflow_run" else None
+        work = list(stale_targets(api, owner, branch))
+    elif kind == "workflow_run":
         trigger = commit(event["workflow_run"]["head_sha"])
-        numbers = open_heads(api, trigger)[:1]
-    if not numbers:
-        return 0
-    outcomes = [evaluate(api, n, event["repository"]["owner"]["id"], commit(os.environ["GITHUB_SHA"]),
-                         int(os.environ["GITHUB_RUN_ID"]), trigger) for n in numbers]
+        work = [(n, trigger) for n in open_heads(api, trigger)[:1]]
+    else:
+        work = [(n, None) for n in numbers]
+    outcomes = [evaluate(api, n, owner, commit(os.environ["GITHUB_SHA"]),
+                         int(os.environ["GITHUB_RUN_ID"]), trigger, comment) for n, trigger in work]
     return 0 if all(outcomes) else 1
 
 

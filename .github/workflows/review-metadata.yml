@@ -1,6 +1,8 @@
 name: Review metadata
 
 on:
+  push:
+    branches: ['**']
   pull_request:
     types: [edited]
 

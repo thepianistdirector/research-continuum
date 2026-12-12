@@ -14,7 +14,10 @@ the live head, target branch tip, computed merge base, an unlocked comment
 channel and a completed consumer run on current main. A failure status for a
 missing owner receipt proves that the reader ran and still blocks integration.
 An absent, stale or malformed status blocks preflight. Run it again after any
-change to the subject or trusted consumer.
+change to the subject or trusted consumer. Before accepting a green status,
+preflight repeats the reader's live checks, including historical parent and CI
+checks where applicable. It compares the exact ordered evidence fingerprint
+with the status and rereads the status before returning.
 
 ## Where the evidence comes from
 
@@ -81,6 +84,26 @@ The consumer publishes only `review-bound` on the live PR head. Check the
 binding again immediately before integration, particularly on stacked
 branches. A target-only update can change the comparison without changing
 the head. A proposed workflow cannot authorize its own installation.
+
+## Withdrawals and target updates
+
+Each terminal status for a PR with evidence records the last owner comment
+ID and a fingerprint of the ordered evidence through that ID. A growing
+packet must preserve each observed prefix. A deletion or edit notification
+for an evidence comment also blocks reuse through its ID, even if the comment
+has already disappeared from the API. A prior status can block reuse but
+cannot supply a vote. Never delete withdrawals. Old records cannot become
+valid again by dropping an objection. Missing or incomplete history blocks
+verification. If GitHub neither delivers an event nor exposes the record
+to the reader, the reader cannot reconstruct it.
+
+A permissionless branch push notification wakes the default-branch reader
+for open PRs targeting that branch. A scheduled check at minutes 17 and 47
+UTC also reconciles stale green results on older branches without the
+notifier. It leaves unchanged results alone. Notifications and schedules
+can be delayed. Run preflight against the current target before integration.
+If GitHub cannot accept a status write, the workflow fails and a previous
+status can remain visible. Stop on any verification failure.
 
 ## Historical grouped reviews
 
