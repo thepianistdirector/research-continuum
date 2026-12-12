@@ -69,6 +69,8 @@ def parser() -> argparse.ArgumentParser:
     export.add_argument("--out", required=True)
     verify = commands.add_parser("verify", help="Check bundle inventory, raw policy replay and derived claims")
     verify.add_argument("--bundle", required=True)
+    batch = commands.add_parser("verify-all", help="Verify each immediate study or campaign bundle")
+    batch.add_argument("--dir", required=True, help="Directory of exported bundles")
     reproduce = commands.add_parser("reproduce", help="Execute a verified bundle's study in a fresh database")
     reproduce.add_argument("--bundle", required=True)
     reproduce.add_argument("--db", required=True, help="New database, or an interrupted reproduction of this study")
@@ -98,6 +100,36 @@ def parser() -> argparse.ArgumentParser:
     diff.add_argument("--format", choices=("json", "markdown"), default="json")
     diff.add_argument("--out", help="New output file path; never overwrites an existing file")
     return p
+
+
+def verify_directory(root: Path) -> int:
+    """Keep each verdict on one line, even with untrusted names or error text."""
+    from . import campaign
+    from .evidence import verify_bundle
+
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("expected a real directory of bundles")
+    count = failures = 0
+    for path in sorted(root.iterdir()):
+        name = json.dumps(path.name)
+        try:
+            if path.is_symlink():
+                raise ValueError("symbolic link refused")
+            if path.is_file():
+                continue
+            if (path / "campaign.json").exists() or (path / "studies").exists():
+                campaign.verify(path)
+            else:
+                verify_bundle(path)
+        except Exception as exc:  # Isolate verifier failures to this entry and keep a failing exit.
+            failures += 1
+            print(f"FAIL {name} {type(exc).__name__} {json.dumps(str(exc))}")
+        else:
+            print(f"PASS {name}")
+        count += 1
+    if not count:
+        raise ValueError("no bundle directories found")
+    return 2 if failures else 0
 
 
 SUPPORTED_PLATFORMS = ("linux", "darwin")
@@ -222,6 +254,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "export":
             destination = export_bundle(store.inspect(args.db), Path(args.out))
             print("Exported verified evidence bundle:", destination)
+        elif args.command == "verify-all":
+            return verify_directory(Path(args.dir))
         elif args.command == "verify":
             snapshot = verify_bundle(Path(args.bundle))
             emit({"verified": True, "campaign_id": snapshot["campaign_id"], "summary": summarize(snapshot)})

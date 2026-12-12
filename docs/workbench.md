@@ -70,6 +70,22 @@ missing record without rerunning or claiming additional execution. Output paths
 must remain outside the accepted bundle. Existing records are never overwritten.
 The bundle contains data; no imported commands, scripts or plug-ins are executed.
 
+## Check a directory of bundles
+
+```sh
+python3 -m continuum verify-all --dir evidence/workbench/default-campaign/studies
+```
+
+Supply a directory containing exported studies, campaigns or both. The command
+checks each immediate directory in name order with the existing verifier.
+It ignores regular files. It rejects links and counts incomplete directories as
+failures so a missing manifest cannot hide damage. A campaign includes its
+nested studies in one verdict. Each line starts with PASS or FAIL and a
+JSON-quoted name. Failures include the error class and quoted reason.
+Exit 0 requires at least one bundle and no failures. Exit 2 means a failed
+check, invalid directory or empty inventory. A pass establishes integrity
+under the current verifier. Use reproduce for fresh execution.
+
 ## Compare two verified bundles
 
 Compare any two exported campaign bundles deterministically without pooling
