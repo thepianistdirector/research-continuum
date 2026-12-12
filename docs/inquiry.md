@@ -1,5 +1,7 @@
 # From a cited question to the next experiment
 
+For a single command with a scripted correction and local report, try the [full rehearsal](rehearsal.md).
+
 Run from the repository root on Linux or macOS with Python 3.12+. The first
 command previews the full contract. The second authorizes one bounded local
 study. Use an unused directory. No installation, network or model is needed.
