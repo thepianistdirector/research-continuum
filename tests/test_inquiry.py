@@ -102,3 +102,35 @@ class InquiryTests(unittest.TestCase):
                 resume(self.out)
         for root in (self.out, other):
             self.assertEqual(len(store.inspect(root / "run.sqlite")["attempts"]), 2)
+
+    def test_regression_parent_components_leave_verified_inventory_unchanged(self):
+        from inquiry import start, inspect
+        before = start(self.out, allow=1536)
+        bundle = self.out / "bundle"
+        entries = set(bundle.iterdir())
+        with self.assertRaisesRegex(ValueError, "parent"):
+            start(bundle / "new/../../../second", allow=1536)
+        self.assertEqual(set(bundle.iterdir()), entries)
+        self.assertFalse(self.out.with_name("second").exists())
+        self.assertEqual(inspect(self.out), before)
+
+    def test_regression_retried_reproduction_preserves_verdict_but_needs_audit(self):
+        from unittest.mock import patch
+        from inquiry import start, inspect
+        original = store.make_policy
+        calls = 0
+
+        def fail_first_reproduction(*args):
+            nonlocal calls
+            calls += 1
+            if calls == 13:  # Twelve original trials precede the reserved replays.
+                raise TimeoutError
+            return original(*args)
+
+        with patch.object(store, "make_policy", fail_first_reproduction):
+            result = start(self.out, allow=1536)
+        self.assertEqual(result, inspect(self.out))
+        self.assertEqual((result["failures"], result["charged"]), (1, 800))
+        self.assertEqual(result["verdict"], "BASELINE_LOWER")
+        self.assertEqual(result["next"]["action"], "audit")
+        self.assertIn(result["next"]["question"], (self.out / "notebook.md").read_text())

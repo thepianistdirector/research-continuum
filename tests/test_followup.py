@@ -211,3 +211,16 @@ class FollowUpTests(unittest.TestCase):
         proposal["proposal_digest"] = digest({k: v for k, v in proposal.items() if k != "proposal_digest"})
         with self.assertRaisesRegex(ValueError, "protocol"):
             _approved(self.source, proposal)
+
+    def test_regression_unchanged_ranking_cannot_reuse_approval_for_another_model(self):
+        from unittest.mock import patch
+        from inquiry.design import MODELS
+        from inquiry.followup import execute
+        a, b = "step schedule hurts", "stable disadvantage"
+        swapped = {a: (MODELS[a][0], MODELS[b][1], *MODELS[a][2:]),
+                   b: (MODELS[b][0], MODELS[a][1], *MODELS[b][2:])}
+        out = self.root / "changed-model"
+        with patch.dict(MODELS, swapped):
+            with self.assertRaisesRegex(ValueError, "stale"):
+                execute(self.source, out, self.token, 1536)
+        self.assertFalse(out.exists())
