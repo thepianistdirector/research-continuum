@@ -76,3 +76,16 @@ class FigureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside"):
                 rosenbrock.run(target, pause=True)
         self.assertEqual(set(source.rglob("*")), before)
+
+    def test_parent_traversal_cannot_create_intermediate_evidence_entries(self):
+        from unittest.mock import patch
+        from examples import rosenbrock
+        import shutil
+        evidence = self.out.parent / "evidence"
+        copy = shutil.copytree(rosenbrock.SOURCE, evidence / "workbench/default-campaign/studies/rosenbrock")
+        before = set(evidence.rglob("*"))
+        with patch.object(rosenbrock, "SOURCE", copy):
+            with self.assertRaisesRegex(ValueError, "parent"):
+                rosenbrock.run(evidence / "new/../../figure", pause=True)
+        self.assertEqual(set(evidence.rglob("*")), before)
+        self.assertFalse((evidence.parent / "figure").exists())

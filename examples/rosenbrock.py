@@ -75,6 +75,8 @@ Median {median:+.6f}. Descriptive interval {low:+.6f} to {high:+.6f} for three p
 
 
 def run(out, pause=False, resume=False):
+    if ".." in out.parts:
+        raise ValueError("choose an output without parent traversal")
     evidence = SOURCE.parents[3]
     destination = out.resolve()
     if destination.is_relative_to(evidence) or any(
