@@ -57,3 +57,15 @@ class QuarterTests(unittest.TestCase):
         for demo in demos:
             self.assertIn(demo["command"], roadmap)
             self.assertIn(demo["checkout"], roadmap)
+
+    def test_reference_demo_exercises_rejection_and_recovery(self):
+        arc = json.loads((ROOT / "plan/tasks.json").read_text())["strategicDirection"]["investigation"]
+        command = arc["demos"][0]["command"]
+        self.assertIn("test_inquiry.py -k tampered_reference", command)
+        self.assertIn(command, (ROOT / "docs/investigation.md").read_text())
+
+    def test_reviewers_are_independent_of_the_author(self):
+        guide = (ROOT / "CONTRIBUTING.md").read_text()
+        self.assertIn("For OpenAI-authored changes", guide)
+        self.assertIn("two independent", guide)
+        self.assertIn("current head SHA", guide)

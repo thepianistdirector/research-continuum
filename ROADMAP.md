@@ -54,15 +54,15 @@ These are review exercises, not additional published quests. Commands target the
 
 Choose the public Rosenbrock question and reading list. **Assistant** — Map each citation to a testable assertion and label background separately.
 
-- Start with this check. Compare the local citation with the plan revision.
+- Start with this check. Run `python3 -m inquiry plan` and compare the local citation with the plan revision.
 - Acceptance evidence — A changed locator stops resume before another charge. The original still verifies.
 - Boundary — No web ingestion or executing references.
 - Related contracts — [RC-Q08](docs/quests.md#rc-q08), [RC-Q70](docs/quests.md#rc-q70)
 
-Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+Use a separate checkout of [the short study at `88049ddb`](https://github.com/thepianistdirector/research-continuum/tree/88049ddbc9d84f2b40bbffddacb51ef281d2e264) for this draft command.
 
 ```sh
-python3 -m inquiry plan
+python3 -m unittest discover -s tests -p test_inquiry.py -k tampered_reference -v
 ```
 
 #### 2. Make rival predictions disagree
@@ -74,7 +74,7 @@ Review a strict prediction and its rival. **Assistant** — Propose the conditio
 - Boundary — No post-hoc thresholds or evaluator edits.
 - Related contracts — [RC-Q13](docs/quests.md#rc-q13), [RC-Q96](docs/quests.md#rc-q96)
 
-Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+Use a separate checkout of [the short study at `88049ddb`](https://github.com/thepianistdirector/research-continuum/tree/88049ddbc9d84f2b40bbffddacb51ef281d2e264) for this draft command.
 
 ```sh
 python3 -m inquiry plan --fixture sphere
@@ -89,7 +89,7 @@ Set a ceiling before admitting a trial. **Assistant** — Explain separate clean
 - Boundary — No unapproved retries or background spend.
 - Related contracts — [RC-Q57](docs/quests.md#rc-q57), [RC-Q68](docs/quests.md#rc-q68)
 
-Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+Use a separate checkout of [the short study at `88049ddb`](https://github.com/thepianistdirector/research-continuum/tree/88049ddbc9d84f2b40bbffddacb51ef281d2e264) for this draft command.
 
 ```sh
 python3 -m inquiry start runs/over-limit --allow 1535
@@ -104,7 +104,7 @@ Authorize the reviewed synthetic comparison. **Assistant** — Pause, resume, co
 - Boundary — No tuning on reserved outcomes or pooling across surfaces.
 - Related contracts — [RC-Q53](docs/quests.md#rc-q53), [RC-Q55](docs/quests.md#rc-q55), [RC-Q76](docs/quests.md#rc-q76)
 
-Use a separate checkout of [the short study at `18782d21`](https://github.com/thepianistdirector/research-continuum/tree/18782d212cf0fcfdde64f1d04da322ec3975e444) for this draft command.
+Use a separate checkout of [the short study at `88049ddb`](https://github.com/thepianistdirector/research-continuum/tree/88049ddbc9d84f2b40bbffddacb51ef281d2e264) for this draft command.
 
 ```sh
 python3 -m inquiry start runs/test --allow 1536 --pause && python3 -m inquiry resume runs/test
@@ -119,7 +119,7 @@ Have a second lab regenerate the negative result on different hardware. **Assist
 - Boundary — CI or a second local process alone cannot establish independent replication. Preserve the required adapter case in RC-Q45.
 - Related contracts — [RC-Q45](docs/quests.md#rc-q45), [RC-Q55](docs/quests.md#rc-q55), [RC-Q69](docs/quests.md#rc-q69)
 
-Use a separate checkout of [Figure 1 at `32eb20c4`](https://github.com/thepianistdirector/research-continuum/tree/32eb20c4ab6dc3042ae891951a93de4765f7c197) for this draft command.
+Use a separate checkout of [Figure 1 at `974338f5`](https://github.com/thepianistdirector/research-continuum/tree/974338f50b36a1e40508c3aea4adea5b8557a00a) for this draft command.
 
 ```sh
 python3 -m examples.rosenbrock --out runs/second-lab
@@ -134,7 +134,7 @@ Reject a poor suggestion, preserve manual notes and choose a follow-up. **Assist
 - Boundary — No automatic extension of an allowance or public claim.
 - Related contracts — [RC-Q40](docs/quests.md#rc-q40), [RC-Q80](docs/quests.md#rc-q80), [RC-Q97](docs/quests.md#rc-q97)
 
-Use a separate checkout of [the full rehearsal at `f8629ab1`](https://github.com/thepianistdirector/research-continuum/tree/f8629ab1e30338516266bfc8fb12061eb4d04c34) for this draft command.
+Use a separate checkout of [the full rehearsal at `5bfeb1f1`](https://github.com/thepianistdirector/research-continuum/tree/5bfeb1f1cdc6ecbb1efc73e7c36d79e5463c7352) for this draft command.
 
 ```sh
 python3 -m inquiry.demo --out runs/walk --allow 4608

@@ -7,7 +7,7 @@ Thank you for contributing to Research Continuum! Whether you join via [Tanduna]
 1. Read [README.md](README.md), [ROADMAP.md](ROADMAP.md), [AGENTS.md](AGENTS.md), and [PROGRESS.md](PROGRESS.md).
 2. Read a [review card](docs/quests.md) and check its live project, task ID, revision, dependencies, model requirements and claim. Claim through Tanduna before submitting quest work. The [GitHub catalog](tanduna/quests.json) retains older issue references. Follow successor links to avoid duplicate work.
 3. Start with a failing test. Stay inside the published file boundaries and line target. Explain necessary overages. Use one worktree, branch and draft PR against current main for each outcome.
-4. Record commands, before and after output and limits. Require green Linux and macOS CI plus independent Opus 5.5 and Gemini 4 Neon approvals on the current head before merge. Verify the merged result against every criterion before reporting completion.
+4. Record commands, before and after output and limits. Require green Linux and macOS CI and two independent approvals on the current head SHA before merge. Each reviewer must come from a different model family, both distinct from the author’s family. For OpenAI-authored changes, obtain Opus 5.5 and Gemini 4 Neon approvals. Follow the applicable model and effort requirements for each role. Verify the merged result against every criterion before reporting completion.
 
 ## Local verification
 

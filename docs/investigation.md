@@ -12,8 +12,8 @@ revision and runtime across a pause and resume.
 
 ## Follow a refutation through two experiments
 
-Check out the [full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/rehearsal.md) at
-`f8629ab1e30338516266bfc8fb12061eb4d04c34`. With Python 3.12+ on Linux or macOS, run the
+Check out the [full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/5bfeb1f1cdc6ecbb1efc73e7c36d79e5463c7352/docs/rehearsal.md) at
+`5bfeb1f1cdc6ecbb1efc73e7c36d79e5463c7352`. With Python 3.12+ on Linux or macOS, run the
 following in that checkout with a fresh destination.
 
 ```sh
@@ -32,19 +32,19 @@ objection then pauses further work. Inspect the evidence and the unchanged
 verdict alongside the revised recommendation. The proposed model is
 uncalibrated. No independent lab has validated the result.
 
-The same revision includes [selective export and recovery](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/exchange.md)
-and [five read-only operations](https://github.com/thepianistdirector/research-continuum/blob/f8629ab1e30338516266bfc8fb12061eb4d04c34/docs/local-api.md)
+The same revision includes [selective export and recovery](https://github.com/thepianistdirector/research-continuum/blob/5bfeb1f1cdc6ecbb1efc73e7c36d79e5463c7352/docs/exchange.md)
+and [five read-only operations](https://github.com/thepianistdirector/research-continuum/blob/5bfeb1f1cdc6ecbb1efc73e7c36d79e5463c7352/docs/local-api.md)
 shared across Python, CLI and stdio MCP. A disconnected reviewer can edit a
 proposal without a client. Execution stays under local operator control.
 
 ## Try the smaller examples separately
 
-- The [short investigation](https://github.com/thepianistdirector/research-continuum/blob/18782d212cf0fcfdde64f1d04da322ec3975e444/docs/inquiry.md)
+- The [short investigation](https://github.com/thepianistdirector/research-continuum/blob/88049ddbc9d84f2b40bbffddacb51ef281d2e264/docs/inquiry.md)
   runs with `python3 -m inquiry start runs/question --allow 1536` on the linked
   revision. Inspect `runs/question/notebook.md`. The reading list gives
   context for two rival predictions. The assistant uses explicit rules and
   makes no model calls. It cannot authorize a second experiment.
-- [Figure 1](https://github.com/thepianistdirector/research-continuum/blob/32eb20c4ab6dc3042ae891951a93de4765f7c197/docs/figure.md)
+- [Figure 1](https://github.com/thepianistdirector/research-continuum/blob/974338f50b36a1e40508c3aea4adea5b8557a00a/docs/figure.md)
   uses `python3 -m examples.rosenbrock --out runs/figure` on its linked
   revision. This replays the published 128-call study. The short run uses 32
   calls per policy and seed. Keep these results separate.
@@ -55,6 +55,17 @@ proposal without a client. Execution stays under local operator control.
   mismatches and failures.
 
 All three examples use public numerical fixtures and trusted local code.
+
+## Challenge a citation on the short investigation draft
+
+Run this check on the short investigation revision linked above. It starts
+a temporary study, pauses after two attempts and changes a citation on a
+copy. The copy must refuse to resume without charging another attempt.
+The original must resume, charge 768 search evaluations in total and verify.
+
+```sh
+python3 -m unittest discover -s tests -p test_inquiry.py -k tampered_reference -v
+```
 
 ## One workflow, several interfaces
 
