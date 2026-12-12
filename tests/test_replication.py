@@ -95,3 +95,29 @@ class ReplicationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside"):
                 repeat(source, target, expect=self.pin, allow=1536)
         self.assertEqual(set(source.rglob("*")), before)
+
+    def test_guard_parent_traversal(self):
+        from inquiry.replication import repeat
+        before = set(self.source.rglob("*"))
+        with self.assertRaisesRegex(ValueError, "parent"):
+            repeat(self.source, self.source / "bundle/new/../../../repeat", expect=self.pin, allow=1536)
+        self.assertEqual(set(self.source.rglob("*")), before)
+
+    def test_guard_invalid_source_is_unchanged(self):
+        from inquiry.replication import contest
+        bundle = self.source / "bundle"
+        before = set(bundle.iterdir())
+        with self.assertRaises((OSError, ValueError)):
+            contest(bundle, self.target, self.pin, "Question the interpretation")
+        self.assertEqual(set(bundle.iterdir()), before)
+
+    def test_guard_repeat_cannot_become_a_source(self):
+        from inquiry.replication import repeat
+        from inquiry import inspect
+        repeat(self.source, self.target, expect=self.pin, allow=1536)
+        replay = inspect(self.target)
+        third = self.target.with_name("third")
+        with self.assertRaisesRegex(ValueError, "repeat"):
+            repeat(self.target, third, expect=replay["source_digest"], allow=1536)
+        self.assertFalse(third.exists())
+        self.assertEqual(replay["next"]["action"], "review")
