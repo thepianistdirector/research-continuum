@@ -47,6 +47,7 @@ Note: `ROADMAP.md`, `TASKS.md`, `plan/exports/tanduna-plan.json`, and `plan/expo
 
 ## Pull requests and review workflow
 
+- Before launching any audit, run `python3 -I tools/review_bound.py preflight PR AUTHOR@EFFORT REVIEWER@EFFORT REVIEWER@EFFORT` from trusted main with the actual identities. Stop on failure. The [receipt guide](docs/review-bound.md) explains the live consumer, model and evidence checks.
 - Use exactly `gpt-6.3-astra` at high effort or higher for current OpenAI work. The [model map](.github/review-models.json) identifies families only. Keep original author and model credits. Independent review requires a different family and the current head SHA.
 - One bounded task per branch, worktree, and PR; write a failing test before the fix/feature.
 - Keep PRs small and self-contained; include exact commands run and observed before/after output in the PR body.
