@@ -88,10 +88,13 @@ def analyze(plan, snapshot):
             "next": propose(s["verdict"]), "review": "UNREVIEWED"}
 
 
-def notebook(plan, result):
+def notebook(plan, result, *, repeated=False):
     sources = "\n".join(f'- [{r["title"]}]({r["locator"]}) — {r["role"]}' for r in plan["literature"])
     hypotheses = plan["hypotheses"]
     follow = result["next"]
+    guidance = ("This is a repeat. The [comparison receipt](receipt.json) and any subsequent "
+                "objection control the next decision. Wait for a verified receipt before proceeding."
+                if repeated else f"{follow['question']} {follow['why']} New execution requires a new allowance.")
     return f"""# {plan['question']}
 
 ## Approved reading
@@ -119,7 +122,7 @@ Controls: {result['controls']} separate calls. Verification overhead excluded. E
 
 ## Suggested next question
 
-{follow['question']} {follow['why']} New execution requires a new allowance.
+{guidance}
 
 [Plan](plan.json) · [Evidence](bundle/evidence.json) · [Report](bundle/report.html) · [Decision](result.json)
 
@@ -136,15 +139,45 @@ def inspect(directory):
     return result
 
 
+def inside(destination, protected):
+    """Account for existing ancestor aliases on case-insensitive filesystems."""
+    resolved = Path(destination).resolve()
+    root = Path(protected).resolve(strict=True)
+    return (resolved.is_relative_to(root)
+            or any(parent.exists() and parent.samefile(root)
+                   for parent in (resolved, *resolved.parents)))
+
+
+def admit(root, study, allow, **source):
+    """Pin local recovery to this execution before running the first trial."""
+    snapshot = store.create(study, root / "run.sqlite", **source)
+    write_new_json(root / "admission.json", {
+        "campaign_id": snapshot["campaign_id"], "study_digest": study.digest,
+        "allow": allow, "reserved": study.total_reserved_evaluations,
+    })
+
+
+def check_admission(root, study):
+    snapshot = store.inspect(root / "run.sqlite")
+    record = read_json(root / "admission.json")
+    allowance = record.get("allow") if isinstance(record, dict) else None
+    if (type(allowance) is not int or allowance < study.total_reserved_evaluations
+            or snapshot["study_digest"] != study.digest
+            or record != {"campaign_id": snapshot["campaign_id"], "study_digest": study.digest,
+                          "allow": allowance, "reserved": study.total_reserved_evaluations}):
+        raise ValueError("ledger differs from the admitted execution")
+    return snapshot
+
+
 def start(directory, *, allow, fixture="rosenbrock", pause=False):
     plan = experiment_plan(fixture)
     if type(allow) is not int or allow < plan["reserved"]:
-        raise ValueError(f"requires {plan['reserved']} reserved search evaluations plus two controls")
+        raise ValueError(f"requires {plan['reserved']} search evaluations (two separate controls excluded)")
     root = Path(directory)
     root.mkdir(parents=True)
     write_new_json(root / "plan.json", plan)
     db = root / "run.sqlite"
-    store.create(Study.from_dict(plan["study"]), db)
+    admit(root, Study.from_dict(plan["study"]), allow)
     if pause:
         partial = summarize(store.run(db, max_trials=2))
         return {"state": "PAUSED", "charged": partial["charged_evaluations"], "reserved": plan["reserved"]}
@@ -155,7 +188,7 @@ def resume(directory):
     root = Path(directory)
     plan = check_plan(root)
     db = root / "run.sqlite"
-    check_binding(plan, store.inspect(db))
+    check_admission(root, Study.from_dict(plan["study"]))
     report = root / "notebook.md"
     if report.exists():
         raise ValueError("output already complete or occupied")
@@ -170,5 +203,6 @@ def resume(directory):
         write_new_json(root / "result.json", result)
     elif inspect(root) != result:
         raise ValueError("stored decision differs")
-    write_new_text(report, notebook(plan, result))
+    repeated = any(r["id"].startswith("source-reproduction-") for r in snapshot["source_records"])
+    write_new_text(report, notebook(plan, result, repeated=repeated))
     return result
