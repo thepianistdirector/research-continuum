@@ -4,7 +4,9 @@
 
 Our goal is a persistent scientific collaborator. It should follow a question through years of experiments and use contradictory evidence to decide what to test next. Scientists control the direction, budget and public claims.
 
-[Try the short investigation and Figure 1 on their draft branches](docs/investigation.md) · [Read the proposed six demonstrations](ROADMAP.md#six-proposed-two-week-demonstrations)
+**Try the complete investigation on the [draft revision](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/rehearsal.md).** From that checkout, run `python3 -m inquiry.demo --out runs/walk --allow 4608` and open `runs/walk/index.html`. A local model ranks the next experiment. A scripted objection changes the recommendation. The repeat is local.
+
+[Compare the drafts and Figure 1](docs/investigation.md) · [Read the proposed six demonstrations](ROADMAP.md#six-proposed-two-week-demonstrations)
 
 From this checkout on Linux or macOS with Python 3.12+, verify the [published Rosenbrock study](evidence/workbench/default-campaign/studies/rosenbrock/summary.json) offline. No install, account or GPU is required.
 

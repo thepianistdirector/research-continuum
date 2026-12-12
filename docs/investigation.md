@@ -5,7 +5,29 @@ its recommendation. A new collaborator should be able to challenge the
 reference, restore a rejected suggestion and inspect every charge without a
 private chat transcript.
 
-## Try the drafts separately
+## Follow a refutation through two experiments
+
+Check out the [full rehearsal](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/rehearsal.md) at
+`524492dfe69749578171c310684d4d835fa3594f`. With Python 3.12+ on Linux or macOS, run the
+following in that checkout with a fresh destination.
+
+```sh
+python3 -m inquiry.demo --out runs/walk --allow 4608
+```
+
+Read `runs/walk/index.html`. A local Bayesian model ranks three candidate
+tests using explicit assumptions. The demonstration rejects bad advice,
+tests the step schedule and compares a fresh local repeat. A scripted
+objection then pauses further work. Inspect the evidence and the unchanged
+verdict alongside the revised recommendation. The proposed model is
+uncalibrated. No independent lab has validated the result.
+
+The same revision includes [selective export and recovery](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/exchange.md)
+and [five read-only operations](https://github.com/thepianistdirector/research-continuum/blob/524492dfe69749578171c310684d4d835fa3594f/docs/local-api.md)
+shared across Python, CLI and stdio MCP. A disconnected reviewer can edit a
+proposal without a client. Execution stays under local operator control.
+
+## Try the smaller examples separately
 
 - The [short investigation](https://github.com/thepianistdirector/research-continuum/blob/9e050843ed4e0f5e9bcb402723a4a3cb80c62c46/docs/inquiry.md)
   runs with `python3 -m inquiry start runs/question --allow 1536` on the linked

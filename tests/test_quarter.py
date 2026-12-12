@@ -41,3 +41,9 @@ class QuarterTests(unittest.TestCase):
         self.assertEqual(len({d["title"] for d in arc["demos"]}), 6)
         self.assertIn("RC-Q45", arc["demos"][4]["related"])
         self.assertEqual(direction["publicRoadmap"], json.loads((ROOT / "tanduna/roadmap.json").read_text()))
+
+    def test_demo_command_points_to_its_own_revision(self):
+        for filename in ("README.md", "docs/investigation.md"):
+            text = (ROOT / filename).read_text()
+            self.assertIn("python3 -m inquiry.demo --out runs/walk --allow 4608", text)
+            self.assertRegex(text, r"/research-continuum/blob/[a-f0-9]{40}/docs/rehearsal.md")
