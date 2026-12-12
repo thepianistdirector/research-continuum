@@ -49,3 +49,9 @@ separate controls. Compare expected bits per reserved search evaluation,
 without interpreting them as observed scientific progress. A new decision
 or a different returned receipt changes the proposal digest. Never authorize
 work from a stale suggestion.
+
+The proposal digest covers the complete proposed child study, including
+the exact evaluator, policy, seed panels and budgets. Inspect `child_study`
+before authorizing an experiment. Rejection invalidates prior proposals
+but preserves the previous selection. With no explicit selection, the
+ranking still comes from the local model.

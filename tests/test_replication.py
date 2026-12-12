@@ -53,3 +53,45 @@ class ReplicationTests(unittest.TestCase):
         self.assertEqual(disputed["next"]["action"], "adjudicate")
         self.assertEqual(before, (self.target / "receipt.json").read_bytes())
         self.assertFalse(disputed["independence_established"])
+
+    def test_runtime_drift_supersedes_notebook_advice(self):
+        from unittest.mock import patch
+        from inquiry.replication import repeat
+        with patch("platform.machine", return_value="other-machine"):
+            receipt = repeat(self.source, self.target, expect=self.pin, allow=1536)
+        self.assertEqual(receipt["comparison"]["status"], "INCONCLUSIVE")
+        self.assertEqual(receipt["next"]["action"], "audit")
+        note = (self.target / "notebook.md").read_text()
+        self.assertIn("receipt.json", note)
+        self.assertNotIn("Does removing step", note)
+
+    def test_contest_respects_admission_lock(self):
+        from inquiry.replication import repeat, contest
+        from continuum import store
+        repeat(self.source, self.target, expect=self.pin, allow=1536)
+        with store._writer_lock(self.source / "decisions"):
+            with self.assertRaises(store.CampaignBusy):
+                contest(self.source, self.target, self.pin, "Pending interpretation")
+        self.assertFalse((self.target / "objection.json").exists())
+        contest(self.source, self.target, self.pin, "Pending interpretation")
+        self.assertTrue((self.target / "objection.json").exists())
+
+
+    def test_protected_alias_keeps_inventory(self):
+        from unittest.mock import patch
+        from inquiry.replication import repeat
+        source = self.source
+        alias = source.with_name(source.name.upper())
+        resolve = Path.resolve
+        if not alias.exists():
+            # Emulate a spelling preserved by resolve on case-sensitive hosts.
+            alias.symlink_to(source, target_is_directory=True)
+            def resolve(path, **kwargs):
+                return path.absolute()
+        self.assertTrue(alias.samefile(source))
+        target = alias / "bundle" / "nested" / "output"
+        before = set(source.rglob("*"))
+        with patch.object(Path, "resolve", resolve):
+            with self.assertRaisesRegex(ValueError, "outside"):
+                repeat(source, target, expect=self.pin, allow=1536)
+        self.assertEqual(set(source.rglob("*")), before)
