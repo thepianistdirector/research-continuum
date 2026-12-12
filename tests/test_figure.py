@@ -89,3 +89,33 @@ class FigureTests(unittest.TestCase):
                 rosenbrock.run(evidence / "new/../../figure", pause=True)
         self.assertEqual(set(evidence.rglob("*")), before)
         self.assertFalse((evidence.parent / "figure").exists())
+
+    def test_regression_ledger_swap_cannot_charge_another_bound_run(self):
+        from unittest.mock import patch
+        from examples import rosenbrock
+        run = store.run
+        for resume in (False, True):
+            with self.subTest(resume=resume), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                first, other = root / "first", root / "other"
+                rosenbrock.run(other, pause=True)
+                if resume:
+                    rosenbrock.run(first, pause=True)
+                saved = root / "saved.sqlite"
+                observed = {}
+
+                def swap(db, **kwargs):
+                    for path in (db, other / "run.sqlite"):
+                        snap = store.inspect(path)
+                        observed[snap["campaign_id"]] = snap["attempts"]
+                    db.rename(saved)
+                    (other / "run.sqlite").rename(db)
+                    return run(db, **kwargs)
+
+                with patch.object(store, "run", swap):
+                    with self.assertRaisesRegex(store.CampaignError, "execution"):
+                        rosenbrock.run(first, pause=not resume, resume=resume)
+                self.assertEqual(len(observed), 2)
+                for path in (saved, first / "run.sqlite"):
+                    snap = store.inspect(path)
+                    self.assertEqual(snap["attempts"], observed[snap["campaign_id"]])

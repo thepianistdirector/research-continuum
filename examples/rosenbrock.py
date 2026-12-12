@@ -88,22 +88,25 @@ def run(out, pause=False, resume=False):
     db = out / "run.sqlite"
     if not resume:
         out.mkdir(parents=True)
-        store.create(Study.from_dict(source["study"]), db, expected_evaluator=source["evaluator_digest"],
-                     reproduction_source={"campaign_id": source["campaign_id"], "evidence_digest": PIN})
+        current = store.create(
+            Study.from_dict(source["study"]), db, expected_evaluator=source["evaluator_digest"],
+            reproduction_source={"campaign_id": source["campaign_id"], "evidence_digest": PIN})
     if out.is_symlink() or any(os.path.lexists(out / name) for name in ("receipt.json", "figure.svg", "bundle")):
         raise ValueError("use an unfinished run or a new output directory")
-    current = store.inspect(db)
+    if resume:
+        current = store.inspect(db)
     bindings = [r["locator"] for r in current["source_records"]
                 if r["id"] == "source-reproduction-" + source["campaign_id"]]
     if (bindings != ["sha256:" + PIN] or current["study_digest"] != source["study_digest"]
             or current["evaluator_digest"] != source["evaluator_digest"]):
         raise ValueError("run does not match the published source")
+    execution = current["campaign_id"]
     if not resume:
-        current = store.run(db, max_trials=2)
+        store.run(db, max_trials=2, expected_campaign_id=execution)
     if pause:
         print("Paused after two trials. Repeat with --resume in place of --pause.")
         return 0
-    fresh = store.run(db)
+    fresh = store.run(db, expected_campaign_id=execution)
     proof = compare_reproduction(source, fresh)
     summary = summarize(fresh)
     rejected = challenge()

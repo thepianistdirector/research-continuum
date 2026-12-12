@@ -333,10 +333,12 @@ def _fault(point: str, requested: str | None) -> None:
         os.kill(os.getpid(), signal.SIGKILL)
 
 
-def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str | None = None) -> dict:
+def run(database: str | Path, *, max_trials: int | None = None,
+        expected_campaign_id: str | None = None, _crash_at: str | None = None) -> dict:
     """Reconcile process death and execute finite built-in work under the campaign lock.
 
     max_trials pauses after that many logical trials without changing frozen budgets.
+    expected_campaign_id pins admission to the opened ledger before any reconciliation.
     _crash_at is a test seam, never accepted from a study or an exported bundle.
     """
     if max_trials is not None and (type(max_trials) is not int or max_trials < 1):
@@ -351,6 +353,8 @@ def run(database: str | Path, *, max_trials: int | None = None, _crash_at: str |
         try:
             from .evidence import validate_snapshot
             snapshot = _snapshot(db)
+            if expected_campaign_id is not None and snapshot["campaign_id"] != expected_campaign_id:
+                raise CampaignError("Ledger differs from the admitted execution")
             validate_snapshot(snapshot)
             study = Study.from_dict(snapshot["study"])
             if study.digest != snapshot["study_digest"]:
