@@ -44,6 +44,27 @@ def quest_cards(quarter):
     return ''.join(out).rstrip() + '\n'
 
 
+def investigation(direction):
+    arc = direction['investigation']
+    out = ['## A question that outlives a single run\n\n',
+           'These are proposed outcomes from adoption. The dated Q1 commitments below remain in force. '
+           'See the [operating model](docs/investigation.md) for limits and measures.\n\n']
+    out.extend(f'- **{row["year"]}** — {row["goal"]}\n' for row in arc['horizon'])
+    out += ['\n### Six proposed two-week demonstrations\n\n',
+            'These are review exercises, not additional published quests. Commands target the linked '
+            '[draft workflows](docs/investigation.md). Work from fresh output directories.\n\n']
+    for index, demo in enumerate(arc['demos'], 1):
+        links = ', '.join(f'[{key}](docs/quests.md#{key.lower()})' for key in demo['related'])
+        out += [f'#### {index}. {demo["title"]}\n\n',
+                f'{demo["user"]} **Assistant** — {demo["agent"]}\n\n',
+                f'- Start with this check. {demo["first"]}\n',
+                f'- Acceptance evidence — {demo["check"]}\n',
+                f'- Boundary — {demo["exclude"]}\n',
+                f'- Related contracts — {links}\n\n',
+                f'```sh\n{demo["command"]}\n```\n\n']
+    return out
+
+
 def plain_roadmap(direction):
     """Render the plain-language roadmap and the published quarter plan, if present."""
     plain = direction.get('plainRoadmap')
@@ -56,8 +77,9 @@ def plain_roadmap(direction):
     out += ['### Next 12 months\n\n']
     for quarter in plain['twelveMonths']:
         out += [f'**{quarter["quarter"]}.** {quarter["text"]}\n\n']
-    out += ['### In 3 years\n\n', plain['threeYears'] + '\n\n',
-            '### In 5 years\n\n', plain['fiveYears'] + '\n\n']
+    out += ['### Transfer across fields\n\n', plain['threeYears'] + '\n\n',
+            '### Federated investigation\n\n', plain['fiveYears'] + '\n\n']
+    out += investigation(direction)
     quarter_plan = direction.get('quarterPlan')
     if quarter_plan:
         out += ['## Next 3 months: waves and quests\n\n', quarter_plan['note'] + '\n\n']

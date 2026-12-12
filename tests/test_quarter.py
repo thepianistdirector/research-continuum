@@ -26,3 +26,18 @@ class QuarterTests(unittest.TestCase):
         self.assertIn("RC-Q68", seen)
         self.assertNotIn("RC-Q16", seen)
         self.assertEqual(quarter, json.loads((ROOT / "tanduna/quarter-plan.json").read_text()))
+
+    def test_inquiry_path_is_explicit_and_separate_from_live_claims(self):
+        direction = json.loads((ROOT / "plan/tasks.json").read_text())["strategicDirection"]
+        arc = direction["investigation"]
+        self.assertEqual([stage["year"] for stage in arc["horizon"]], [2029, 2031, 2036])
+        self.assertEqual(len(arc["demos"]), 6)
+        quarter = direction["quarterPlan"]
+        live = {q["id"] for w in quarter["waves"] for q in w["quests"]}
+        for demo in arc["demos"]:
+            self.assertTrue(set(demo["related"]) <= live)
+            for key in ("user", "agent", "check", "exclude", "first", "command"):
+                self.assertTrue(demo[key].strip())
+        self.assertEqual(len({d["title"] for d in arc["demos"]}), 6)
+        self.assertIn("RC-Q45", arc["demos"][4]["related"])
+        self.assertEqual(direction["publicRoadmap"], json.loads((ROOT / "tanduna/roadmap.json").read_text()))

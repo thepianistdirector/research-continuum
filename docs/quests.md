@@ -1101,7 +1101,7 @@ git diff --check
 
 ## Wave 6 · Rehearse 0.6 across two systems
 
-Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.
+Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled. RC-Q45 checks platform portability. Independent regeneration requires a second lab and a separate receipt.
 
 ### RC-Q42
 
@@ -1160,7 +1160,7 @@ git diff --check
 
 [Prove in CI that a Linux bundle replays on macOS](https://tanduna.com/projects/research-continuum/quests/tsk_41d496a5cb9f2ed9609d3cc399eced9b) · 400 lines · revision 2
 
-**First step** — Send the same Linux bundle to the macOS job and inspect every deviation.
+**First step** — Use a negative built-in comparison for the Linux export. Verify a clean replay and reject a copy with one changed reference byte. Keep the custom-adapter case.
 
 **Prerequisites** — RC-Q44, RC-Q77
 
@@ -1168,7 +1168,7 @@ git diff --check
 
 **Protected** — `plan/lineage/`, `evidence/`, `LICENSE`, `continuum/numerical.py`, `continuum/study.py`
 
-**Boundary** — Reject numerical mismatch or unexplained drift. No paid runners.
+**Boundary** — Reject numerical mismatch or unexplained drift. No paid runners. CI alone cannot establish laboratory independence.
 
 - [ ] A CI job exports on ubuntu-latest and reproduces on macos-latest.
 - [ ] The job fails unless the reproduction record is MATCH, or INCONCLUSIVE only because of recorded environment differences.

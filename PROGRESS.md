@@ -9,6 +9,10 @@ For the canonical 228-task programme and 12-month direction, see [ROADMAP.md](RO
 - **v0.1.0 (published, immutable):** Narrow bounded Rosenbrock study loop, append-only SQLite coordinator, SIGKILL recovery, static HTML report, portable verification and fresh reproduction.
 - **v0.5.0 (published, runtime verified):** Local research workbench with 3 numerical objectives, 4 policies, 9-study frozen campaigns (216 trials / 27,648 evaluations), matched ablations, descriptive paired-seed bootstrap intervals, offline HTML browser, and 76 passing automated tests.
 
+## Proposed investigation path
+
+[Draft #30](https://github.com/thepianistdirector/research-continuum/pull/30) tests the short question loop. [Draft #26](https://github.com/thepianistdirector/research-continuum/pull/26) addresses the published figure. A local rerun, a separate verifier and independent laboratory replication are distinct milestones. The latter remains open. [Try the drafts](docs/investigation.md).
+
 ## Contributor queue · 11 December 2026
 
 The [public project](https://tanduna.com/projects/research-continuum) shows **45 open quests**, 12 available and 33 waiting, with no claims or completions at this snapshot. The six-wave replacement plan `tpub_5954684906706eed8d0794d1ec91d525` has 42. The original track `tpub_efcbd45e8760a385d3a27e8c002a0312` still owns RC-Q03, RC-Q04 and RC-Q08. The [earlier 55](https://github.com/thepianistdirector/research-continuum/blob/b82169ab80e0bab2c66e23eb3e68b7bdc01cf72c/tanduna/quarter-plan.json) are historical. Some short codes were reused. Match by Tanduna task ID.

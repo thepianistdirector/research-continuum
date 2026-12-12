@@ -1,9 +1,9 @@
 {
-  "vision": "A reviewer should be able to regenerate a figure, inspect every attempt and challenge a result with one command. Today the offline workbench checks small numerical studies with trusted built-ins. The next test is whether a second lab can change one input, see verification fail and explain exactly why.",
+  "vision": "Give every research group a persistent computational collaborator. Start with a question and approved reading. Compare rival predictions under a fixed allowance, preserve refutations and let independent evidence change the next experiment. Scientists control scope, costs and public claims.",
   "horizons": [
     {
       "label": "5 years",
-      "summary": "A lab can follow a disputed figure back through studies, including failed replications. Test this by tracing a contradiction across independently maintained archives without relying on one service.",
+      "summary": "Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction.",
       "goals": [
         "Trace a claim through two independent archives after one goes offline.",
         "Retain and retrieve negative receipts alongside positive results.",
@@ -12,7 +12,7 @@
     },
     {
       "label": "3 years",
-      "summary": "A reviewer can take a paper artifact offline, replay its central comparison and file a linked counterexample. Aim for two independent verifier implementations and public negative receipts across numerical and training studies.",
+      "summary": "Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks.",
       "goals": [
         "Cross-check the same bundle with two independent verifiers.",
         "Link a failed replication to its source without editing the source.",
@@ -21,12 +21,12 @@
     },
     {
       "label": "12 months",
-      "summary": "By November 2027, aim for a second lab to reproduce or contest a bounded result on different hardware, with an inspectable cost ledger and a signed receipt.",
+      "summary": "One year after adoption, a second lab can challenge a finding and show which subsequent experiment changed.",
       "goals": [
-        "0.6 — A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.",
-        "0.7 (RC-W06–W08) — A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.",
-        "0.8 (RC-W09–W14) — A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.",
-        "1.0 (RC-W15–W27) — A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim."
+        "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.",
+        "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.",
+        "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.",
+        "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions."
       ]
     }
   ],
@@ -34,45 +34,45 @@
     {
       "label": "Q1 · Dec 2026–Feb 2027",
       "status": "now",
-      "theme": "Challenge a result with your own code",
-      "summary": "A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.",
+      "theme": "Ask, refute and choose again",
+      "summary": "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.",
       "goals": [
-        "Verify a retained fixture before and after the identity change.",
-        "Run the same adapter under a fixed budget, keep crashes and reject changed sources.",
-        "Compare two verified bundles offline and explain Linux to macOS trace and runtime differences."
+        "Recover the same two attempts after a pause and expose the retry ceiling.",
+        "Keep a refuted prediction, reject a changed reference and justify a bounded next test.",
+        "Retain trusted extensions, legacy verification and cross-platform replay as separate 0.6 gates."
       ]
     },
     {
       "label": "Q2 · Mar–May 2027",
       "status": "next",
-      "theme": "Keep the test set out of reach",
-      "summary": "A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.",
+      "theme": "Test a competing explanation",
+      "summary": "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.",
       "goals": [
-        "Pin the comparison contract, licensing and accounting boundaries.",
-        "Demonstrate resource and network restrictions on disposable fixtures.",
-        "Reject early, repeated and over-budget queries with an audit record."
+        "A separate verifier reproduces an ablation from raw observations.",
+        "Reconcile all charges and refuse stale proposals across two clients.",
+        "Keep containment and restricted evaluation as separate engineering gates before accepting untrusted code."
       ]
     },
     {
       "label": "Q3 · Jun–Aug 2027",
       "status": "later",
-      "theme": "Account for the losing attempts",
-      "summary": "A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.",
+      "theme": "Change domain and agent",
+      "summary": "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.",
       "goals": [
-        "Rebuild a lawful CPU fixture from a pinned recipe.",
-        "Bind each hypothesis and patch before execution and reconcile retries.",
-        "Reproduce a matched ablation and retain an inconclusive result."
+        "Export only approved context with editable files and import a reviewed diff.",
+        "Check a domain-specific falsifier in each field. Retain infrastructure failures separately from inconclusive science.",
+        "Reconcile retries and failures in the planned training comparison."
       ]
     },
     {
       "label": "Q4 · Sep–Nov 2027",
       "status": "later",
-      "theme": "Exchange evidence across labs",
-      "summary": "A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim.",
+      "theme": "Make a correction travel",
+      "summary": "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions.",
       "goals": [
-        "Verify the receipt and reject a changed reference.",
-        "Query both sides of a contradiction across studies.",
-        "Exercise inference and retrieval examples and record independent human accessibility and scientific reviews."
+        "Record a match, mismatch or inconclusive receipt and distinguish scientific disagreement from runtime drift.",
+        "Re-evaluate at least one downstream decision after a refutation without altering the original result.",
+        "Audit negative receipts, distribution rights and independent accessibility and scientific review before release."
       ]
     }
   ]

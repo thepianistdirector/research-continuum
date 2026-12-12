@@ -8,7 +8,7 @@ This programme contains **228 current task rows in 28 waves**, including **50 na
 
 ## Roadmap in plain words
 
-A reviewer should be able to regenerate a figure, inspect every attempt and challenge a result with one command. Today the offline workbench checks small numerical studies with trusted built-ins. The next test is whether a second lab can change one input, see verification fail and explain exactly why.
+Give every research group a persistent computational collaborator. Start with a question and approved reading. Compare rival predictions under a fixed allowance, preserve refutations and let independent evidence change the next experiment. Scientists control scope, costs and public claims.
 
 These are targets. See [progress](PROGRESS.md) for shipped evidence.
 
@@ -22,25 +22,115 @@ These are targets. See [progress](PROGRESS.md) for shipped evidence.
 
 ### Next 12 months
 
-**Q1 · Dec 2026–Feb 2027 · 0.6.** A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.
+**Q1 · Dec 2026–Feb 2027 · 0.6.** A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.
 
-**Q2 · Mar–May 2027 · 0.7 (RC-W06–W08).** A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.
+**Q2 · Mar–May 2027 · 0.7 (RC-W06–W08).** A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.
 
-**Q3 · Jun–Aug 2027 · 0.8 (RC-W09–W14).** A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.
+**Q3 · Jun–Aug 2027 · 0.8 (RC-W09–W14).** A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.
 
-**Q4 · Sep–Nov 2027 · 1.0 (RC-W15–W27).** A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim.
+**Q4 · Sep–Nov 2027 · 1.0 (RC-W15–W27).** An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions.
 
-### In 3 years
+### Transfer across fields
 
-A reviewer can take a paper artifact offline, replay its central comparison and file a linked counterexample. Aim for two independent verifier implementations and public negative receipts across numerical and training studies.
+Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks.
 
-### In 5 years
+### Federated investigation
 
-A lab can follow a disputed figure back through studies, including failed replications. Test this by tracing a contradiction across independently maintained archives without relying on one service.
+Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction.
+
+## A question that outlives a single run
+
+These are proposed outcomes from adoption. The dated Q1 commitments below remain in force. See the [operating model](docs/investigation.md) for limits and measures.
+
+- **2029** — Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks.
+- **2031** — Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction.
+- **2036** — A research group can pursue a question for years across disciplines, even as people, models and institutions change. A new collaborator can reconstruct the evidence, challenge a surprising finding, recover failed branches and justify the next experiment from the correction history.
+
+### Six proposed two-week demonstrations
+
+These are review exercises, not additional published quests. Commands target the linked [draft workflows](docs/investigation.md). Work from fresh output directories.
+
+#### 1. Trace a question to an approved source
+
+Choose the public Rosenbrock question and reading list. **Assistant** — Map each citation to a testable assertion and label background separately.
+
+- Start with this check. Compare the local citation with the plan revision.
+- Acceptance evidence — A changed locator stops resume before another charge. The original still verifies.
+- Boundary — No web ingestion or executing references.
+- Related contracts — [RC-Q08](docs/quests.md#rc-q08), [RC-Q70](docs/quests.md#rc-q70)
+
+```sh
+python3 -m inquiry plan
+```
+
+#### 2. Make rival predictions disagree
+
+Review a strict prediction and its rival. **Assistant** — Propose the condition that would refute each and explain how to handle a tie.
+
+- Start with this check. Write down the metric before opening an outcome.
+- Acceptance evidence — A tie supports neither strict prediction. An ineligible comparison stays inconclusive.
+- Boundary — No post-hoc thresholds or evaluator edits.
+- Related contracts — [RC-Q13](docs/quests.md#rc-q13), [RC-Q96](docs/quests.md#rc-q96)
+
+```sh
+python3 -m inquiry plan --fixture sphere
+```
+
+#### 3. Reject an unaffordable plan
+
+Set a ceiling before admitting a trial. **Assistant** — Explain separate clean, retry and control counts.
+
+- Start with this check. Try a limit one below the reserve.
+- Acceptance evidence — Exit 2 at 1,535 with no new directory. Accept only an explicit sufficient allowance.
+- Boundary — No unapproved retries or background spend.
+- Related contracts — [RC-Q57](docs/quests.md#rc-q57), [RC-Q68](docs/quests.md#rc-q68)
+
+```sh
+python3 -m inquiry start runs/over-limit --allow 1535
+```
+
+#### 4. Keep a negative finding
+
+Authorize the reviewed synthetic comparison. **Assistant** — Pause, resume, compare against seeded random search and suggest an ablation after a loss.
+
+- Start with this check. Stop after trial two and record both attempt IDs.
+- Acceptance evidence — Resume retains IDs and costs. A changed byte in a copy names the damaged file.
+- Boundary — No tuning on reserved outcomes or pooling across surfaces.
+- Related contracts — [RC-Q53](docs/quests.md#rc-q53), [RC-Q55](docs/quests.md#rc-q55), [RC-Q76](docs/quests.md#rc-q76)
+
+```sh
+python3 -m inquiry start runs/test --allow 1536 --pause && python3 -m inquiry resume runs/test
+```
+
+#### 5. Challenge a result across machines
+
+Have a second lab regenerate the negative result on different hardware. **Assistant** — Verify the reference, compare every trace and report any drift or disagreement.
+
+- Start with this check. Pin the original digest and transfer an unchanged copy.
+- Acceptance evidence — Retain the second receipt, paired differences, SVG digest and one rejected changed reference. Record unavailable infrastructure separately.
+- Boundary — CI or a second local process alone cannot establish independent replication. Preserve the required adapter case in RC-Q45.
+- Related contracts — [RC-Q45](docs/quests.md#rc-q45), [RC-Q55](docs/quests.md#rc-q55), [RC-Q69](docs/quests.md#rc-q69)
+
+```sh
+python3 -m examples.rosenbrock --out runs/second-lab
+```
+
+#### 6. Choose the next discriminating test
+
+Reject a poor suggestion, preserve manual notes and choose a follow-up. **Assistant** — Rank bounded alternatives by expected information per cost and explain how a disagreement changes the choice.
+
+- Start with this check. Compare a clean repeat with a contested receipt.
+- Acceptance evidence — A disputed result prioritizes investigation. A stale agent return cannot overwrite a human revision. Keep the reason for rejection.
+- Boundary — No automatic extension of an allowance or public claim.
+- Related contracts — [RC-Q40](docs/quests.md#rc-q40), [RC-Q80](docs/quests.md#rc-q80), [RC-Q97](docs/quests.md#rc-q97)
+
+```sh
+python3 -m inquiry inspect runs/test
+```
 
 ## Next 3 months: waves and quests
 
-Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. Demo names and review order below are proposed. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.
+Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. The six investigation demos cross these work packages. Their links indicate related work only. Published scopes, dates and completion criteria stay intact. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.
 
 ### Parallel · Review the evidence offline (Q1)
 
@@ -124,7 +214,7 @@ Done when: Freeze a win rule, compare on harder fixtures and trace each accessib
 
 ### Wave 6 · Rehearse 0.6 across two systems (16 Feb – 1 Mar 2027)
 
-Done when: Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.
+Done when: Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled. RC-Q45 checks platform portability. Independent regeneration requires a second lab and a separate receipt.
 
 | Quest | Line target | Depends on | Review card |
 | --- | --- | --- | --- |
@@ -164,10 +254,10 @@ Owner-approved direction (2026-12-08; owner rules: `2026-12-08-research-continuu
 
 | Quarter | Milestone | What a user can do | Observable outcomes |
 | --- | --- | --- | --- |
-| **Q1 (Months 1–3)** | **0.6** — Challenge a result with your own code | A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected. | Verify a retained fixture before and after the identity change. Run the same adapter under a fixed budget, keep crashes and reject changed sources. Compare two verified bundles offline and explain Linux to macOS trace and runtime differences. |
-| **Q2 (Months 4–6)** | **0.7 (RC-W06–W08)** — Keep the test set out of reach | A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass. | Pin the comparison contract, licensing and accounting boundaries. Demonstrate resource and network restrictions on disposable fixtures. Reject early, repeated and over-budget queries with an audit record. |
-| **Q3 (Months 7–9)** | **0.8 (RC-W09–W14)** — Account for the losing attempts | A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts. | Rebuild a lawful CPU fixture from a pinned recipe. Bind each hypothesis and patch before execution and reconcile retries. Reproduce a matched ablation and retain an inconclusive result. |
-| **Q4 (Months 10–12)** | **1.0 (RC-W15–W27)** — Exchange evidence across labs | A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim. | Verify the receipt and reject a changed reference. Query both sides of a contradiction across studies. Exercise inference and retrieval examples and record independent human accessibility and scientific reviews. |
+| **Q1 (Months 1–3)** | **0.6** — Ask, refute and choose again | A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work. | Recover the same two attempts after a pause and expose the retry ceiling. Keep a refuted prediction, reject a changed reference and justify a bounded next test. Retain trusted extensions, legacy verification and cross-platform replay as separate 0.6 gates. |
+| **Q2 (Months 4–6)** | **0.7 (RC-W06–W08)** — Test a competing explanation | A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook. | A separate verifier reproduces an ablation from raw observations. Reconcile all charges and refuse stale proposals across two clients. Keep containment and restricted evaluation as separate engineering gates before accepting untrusted code. |
+| **Q3 (Months 7–9)** | **0.8 (RC-W09–W14)** — Change domain and agent | A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline. | Export only approved context with editable files and import a reviewed diff. Check a domain-specific falsifier in each field. Retain infrastructure failures separately from inconclusive science. Reconcile retries and failures in the planned training comparison. |
+| **Q4 (Months 10–12)** | **1.0 (RC-W15–W27)** — Make a correction travel | An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions. | Record a match, mismatch or inconclusive receipt and distinguish scientific disagreement from runtime drift. Re-evaluate at least one downstream decision after a refutation without altering the original result. Audit negative receipts, distribution rights and independent accessibility and scientific review before release. |
 
 - No autonomous-scientist, optimizer novelty, generality or autoresearch-superiority claim from 0.1 or 0.5.
 - No paid GPUs, LLM APIs, cloud workers, any spend or purchase, untrusted execution before the Wave 07 containment boundary is accepted, external outreach, or public release without explicit owner authority.

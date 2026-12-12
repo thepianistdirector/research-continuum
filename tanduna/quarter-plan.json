@@ -1,7 +1,7 @@
 {
   "schemaVersion": 2,
   "quarter": "Q1 · Dec 2026–Feb 2027",
-  "note": "Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. Demo names and review order below are proposed. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.",
+  "note": "Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. The six investigation demos cross these work packages. Their links indicate related work only. Published scopes, dates and completion criteria stay intact. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.",
   "waves": [
     {
       "name": "Parallel · Review the evidence offline",
@@ -1637,7 +1637,7 @@
     {
       "name": "Wave 6 · Rehearse 0.6 across two systems",
       "dates": "16 Feb – 1 Mar 2027",
-      "doneWhen": "Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.",
+      "doneWhen": "Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled. RC-Q45 checks platform portability. Independent regeneration requires a second lab and a separate receipt.",
       "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
       "publishedWave": {
         "id": "wave_66b9bd46c4437d82a3e9f6c582b46d14",
@@ -1743,8 +1743,8 @@
           "revision": 2,
           "revisionHash": "a6603aac585cd3657e68293fb857bc8499f2123cae628563fc1168fa396ae13a",
           "publishedPosition": 38,
-          "firstStep": "Send the same Linux bundle to the macOS job and inspect every deviation.",
-          "exclude": "Reject numerical mismatch or unexplained drift. No paid runners.",
+          "firstStep": "Use a negative built-in comparison for the Linux export. Verify a clean replay and reject a copy with one changed reference byte. Keep the custom-adapter case.",
+          "exclude": "Reject numerical mismatch or unexplained drift. No paid runners. CI alone cannot establish laboratory independence.",
           "protectedPaths": [
             "plan/lineage/",
             "evidence/",

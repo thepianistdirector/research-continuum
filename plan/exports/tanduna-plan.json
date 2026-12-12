@@ -51,30 +51,30 @@
       {
         "quarter": "Q1 (Months 1–3)",
         "id": "0.6",
-        "title": "Challenge a result with your own code",
-        "userOutcome": "A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.",
-        "observableOutcomes": "Verify a retained fixture before and after the identity change. Run the same adapter under a fixed budget, keep crashes and reject changed sources. Compare two verified bundles offline and explain Linux to macOS trace and runtime differences."
+        "title": "Ask, refute and choose again",
+        "userOutcome": "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.",
+        "observableOutcomes": "Recover the same two attempts after a pause and expose the retry ceiling. Keep a refuted prediction, reject a changed reference and justify a bounded next test. Retain trusted extensions, legacy verification and cross-platform replay as separate 0.6 gates."
       },
       {
         "quarter": "Q2 (Months 4–6)",
         "id": "0.7 (RC-W06–W08)",
-        "title": "Keep the test set out of reach",
-        "userOutcome": "A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.",
-        "observableOutcomes": "Pin the comparison contract, licensing and accounting boundaries. Demonstrate resource and network restrictions on disposable fixtures. Reject early, repeated and over-budget queries with an audit record."
+        "title": "Test a competing explanation",
+        "userOutcome": "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.",
+        "observableOutcomes": "A separate verifier reproduces an ablation from raw observations. Reconcile all charges and refuse stale proposals across two clients. Keep containment and restricted evaluation as separate engineering gates before accepting untrusted code."
       },
       {
         "quarter": "Q3 (Months 7–9)",
         "id": "0.8 (RC-W09–W14)",
-        "title": "Account for the losing attempts",
-        "userOutcome": "A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.",
-        "observableOutcomes": "Rebuild a lawful CPU fixture from a pinned recipe. Bind each hypothesis and patch before execution and reconcile retries. Reproduce a matched ablation and retain an inconclusive result."
+        "title": "Change domain and agent",
+        "userOutcome": "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.",
+        "observableOutcomes": "Export only approved context with editable files and import a reviewed diff. Check a domain-specific falsifier in each field. Retain infrastructure failures separately from inconclusive science. Reconcile retries and failures in the planned training comparison."
       },
       {
         "quarter": "Q4 (Months 10–12)",
         "id": "1.0 (RC-W15–W27)",
-        "title": "Exchange evidence across labs",
-        "userOutcome": "A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim.",
-        "observableOutcomes": "Verify the receipt and reject a changed reference. Query both sides of a contradiction across studies. Exercise inference and retrieval examples and record independent human accessibility and scientific reviews."
+        "title": "Make a correction travel",
+        "userOutcome": "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions.",
+        "observableOutcomes": "Record a match, mismatch or inconclusive receipt and distinguish scientific disagreement from runtime drift. Re-evaluate at least one downstream decision after a refutation without altering the original result. Audit negative receipts, distribution rights and independent accessibility and scientific review before release."
       }
     ],
     "plainRoadmap": {
@@ -107,28 +107,28 @@
       "twelveMonths": [
         {
           "quarter": "Q1 · Dec 2026–Feb 2027 · 0.6",
-          "text": "A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected."
+          "text": "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work."
         },
         {
           "quarter": "Q2 · Mar–May 2027 · 0.7 (RC-W06–W08)",
-          "text": "A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass."
+          "text": "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook."
         },
         {
           "quarter": "Q3 · Jun–Aug 2027 · 0.8 (RC-W09–W14)",
-          "text": "A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts."
+          "text": "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline."
         },
         {
           "quarter": "Q4 · Sep–Nov 2027 · 1.0 (RC-W15–W27)",
-          "text": "A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim."
+          "text": "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions."
         }
       ],
-      "threeYears": "A reviewer can take a paper artifact offline, replay its central comparison and file a linked counterexample. Aim for two independent verifier implementations and public negative receipts across numerical and training studies.",
-      "fiveYears": "A lab can follow a disputed figure back through studies, including failed replications. Test this by tracing a contradiction across independently maintained archives without relying on one service."
+      "threeYears": "Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks.",
+      "fiveYears": "Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction."
     },
     "quarterPlan": {
       "schemaVersion": 2,
       "quarter": "Q1 · Dec 2026–Feb 2027",
-      "note": "Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. Demo names and review order below are proposed. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.",
+      "note": "Public snapshot on 11 December 2026. Six scheduled waves (42 quests) and one parallel track (3 quests) have 12 dependency-free starts and no public claims or completions. The previous 55 are superseded. Check [Tanduna](https://tanduna.com/projects/research-continuum) before claiming. The six investigation demos cross these work packages. Their links indicate related work only. Published scopes, dates and completion criteria stay intact. Published prerequisites still apply, including maintainer acceptance of decision 004 before RC-Q68. [Review cards](docs/quests.md) include checks and boundaries.",
       "waves": [
         {
           "name": "Parallel · Review the evidence offline",
@@ -1764,7 +1764,7 @@
         {
           "name": "Wave 6 · Rehearse 0.6 across two systems",
           "dates": "16 Feb – 1 Mar 2027",
-          "doneWhen": "Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled.",
+          "doneWhen": "Install locally, rerun a Linux export on macOS, inspect deviations and rehearse a synthetic case study. Keep publication owner-controlled. RC-Q45 checks platform portability. Independent regeneration requires a second lab and a separate receipt.",
           "publicationId": "tpub_5954684906706eed8d0794d1ec91d525",
           "publishedWave": {
             "id": "wave_66b9bd46c4437d82a3e9f6c582b46d14",
@@ -1870,8 +1870,8 @@
               "revision": 2,
               "revisionHash": "a6603aac585cd3657e68293fb857bc8499f2123cae628563fc1168fa396ae13a",
               "publishedPosition": 38,
-              "firstStep": "Send the same Linux bundle to the macOS job and inspect every deviation.",
-              "exclude": "Reject numerical mismatch or unexplained drift. No paid runners.",
+              "firstStep": "Use a negative built-in comparison for the Linux export. Verify a clean replay and reject a copy with one changed reference byte. Keep the custom-adapter case.",
+              "exclude": "Reject numerical mismatch or unexplained drift. No paid runners. CI alone cannot establish laboratory independence.",
               "protectedPaths": [
                 "plan/lineage/",
                 "evidence/",
@@ -2089,11 +2089,11 @@
       ]
     },
     "publicRoadmap": {
-      "vision": "A reviewer should be able to regenerate a figure, inspect every attempt and challenge a result with one command. Today the offline workbench checks small numerical studies with trusted built-ins. The next test is whether a second lab can change one input, see verification fail and explain exactly why.",
+      "vision": "Give every research group a persistent computational collaborator. Start with a question and approved reading. Compare rival predictions under a fixed allowance, preserve refutations and let independent evidence change the next experiment. Scientists control scope, costs and public claims.",
       "horizons": [
         {
           "label": "5 years",
-          "summary": "A lab can follow a disputed figure back through studies, including failed replications. Test this by tracing a contradiction across independently maintained archives without relying on one service.",
+          "summary": "Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction.",
           "goals": [
             "Trace a claim through two independent archives after one goes offline.",
             "Retain and retrieve negative receipts alongside positive results.",
@@ -2102,7 +2102,7 @@
         },
         {
           "label": "3 years",
-          "summary": "A reviewer can take a paper artifact offline, replay its central comparison and file a linked counterexample. Aim for two independent verifier implementations and public negative receipts across numerical and training studies.",
+          "summary": "Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks.",
           "goals": [
             "Cross-check the same bundle with two independent verifiers.",
             "Link a failed replication to its source without editing the source.",
@@ -2111,12 +2111,12 @@
         },
         {
           "label": "12 months",
-          "summary": "By November 2027, aim for a second lab to reproduce or contest a bounded result on different hardware, with an inspectable cost ledger and a signed receipt.",
+          "summary": "One year after adoption, a second lab can challenge a finding and show which subsequent experiment changed.",
           "goals": [
-            "0.6 — A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.",
-            "0.7 (RC-W06–W08) — A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.",
-            "0.8 (RC-W09–W14) — A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.",
-            "1.0 (RC-W15–W27) — A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim."
+            "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.",
+            "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.",
+            "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.",
+            "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions."
           ]
         }
       ],
@@ -2124,46 +2124,145 @@
         {
           "label": "Q1 · Dec 2026–Feb 2027",
           "status": "now",
-          "theme": "Challenge a result with your own code",
-          "summary": "A researcher brings a trusted objective and strategy. A reviewer checks a 0.5 bundle, changes one helper byte and sees the edited run rejected.",
+          "theme": "Ask, refute and choose again",
+          "summary": "A researcher tests a cited numerical question against equal-budget random search. A local assistant suggests the next test. The researcher rejects a wrong suggestion without losing work.",
           "goals": [
-            "Verify a retained fixture before and after the identity change.",
-            "Run the same adapter under a fixed budget, keep crashes and reject changed sources.",
-            "Compare two verified bundles offline and explain Linux to macOS trace and runtime differences."
+            "Recover the same two attempts after a pause and expose the retry ceiling.",
+            "Keep a refuted prediction, reject a changed reference and justify a bounded next test.",
+            "Retain trusted extensions, legacy verification and cross-platform replay as separate 0.6 gates."
           ]
         },
         {
           "label": "Q2 · Mar–May 2027",
           "status": "next",
-          "theme": "Keep the test set out of reach",
-          "summary": "A benchmark maintainer tests an isolated worker against a synthetic vault. Untrusted code stays disabled until containment and separate review pass.",
+          "theme": "Test a competing explanation",
+          "summary": "A reviewer follows approved literature through rival hypotheses and ablations. Two clients submit proposals against one versioned notebook.",
           "goals": [
-            "Pin the comparison contract, licensing and accounting boundaries.",
-            "Demonstrate resource and network restrictions on disposable fixtures.",
-            "Reject early, repeated and over-budget queries with an audit record."
+            "A separate verifier reproduces an ablation from raw observations.",
+            "Reconcile all charges and refuse stale proposals across two clients.",
+            "Keep containment and restricted evaluation as separate engineering gates before accepting untrusted code."
           ]
         },
         {
           "label": "Q3 · Jun–Aug 2027",
           "status": "later",
-          "theme": "Account for the losing attempts",
-          "summary": "A lab compares a local training baseline and proposed patches at equal total cost, including setup and failed attempts.",
+          "theme": "Change domain and agent",
+          "summary": "A contributor transfers a method from numerical optimization to a bounded retrieval or simulation fixture, switches agents mid-study and continues offline.",
           "goals": [
-            "Rebuild a lawful CPU fixture from a pinned recipe.",
-            "Bind each hypothesis and patch before execution and reconcile retries.",
-            "Reproduce a matched ablation and retain an inconclusive result."
+            "Export only approved context with editable files and import a reviewed diff.",
+            "Check a domain-specific falsifier in each field. Retain infrastructure failures separately from inconclusive science.",
+            "Reconcile retries and failures in the planned training comparison."
           ]
         },
         {
           "label": "Q4 · Sep–Nov 2027",
           "status": "later",
-          "theme": "Exchange evidence across labs",
-          "summary": "A second lab issues a signed match, mismatch or inconclusive receipt. A reader finds the contrary result from the original claim.",
+          "theme": "Make a correction travel",
+          "summary": "An independent contributor extends a domain. A second lab on different hardware reproduces or contests a candidate and traces the consequences through dependent questions.",
           "goals": [
-            "Verify the receipt and reject a changed reference.",
-            "Query both sides of a contradiction across studies.",
-            "Exercise inference and retrieval examples and record independent human accessibility and scientific reviews."
+            "Record a match, mismatch or inconclusive receipt and distinguish scientific disagreement from runtime drift.",
+            "Re-evaluate at least one downstream decision after a refutation without altering the original result.",
+            "Audit negative receipts, distribution rights and independent accessibility and scientific review before release."
           ]
+        }
+      ]
+    },
+    "investigation": {
+      "horizon": [
+        {
+          "year": 2029,
+          "goal": "Transfer one search method across ML, numerical optimization and environmental simulation. Independent teams reproduce or contest the transfer on each domain and document where the analogy breaks."
+        },
+        {
+          "year": 2031,
+          "goal": "Federate autonomous laboratories. Detect duplicate questions before spending resources, route contradictory evidence to independent teams and trace which conclusions survive a correction."
+        },
+        {
+          "year": 2036,
+          "goal": "A research group can pursue a question for years across disciplines, even as people, models and institutions change. A new collaborator can reconstruct the evidence, challenge a surprising finding, recover failed branches and justify the next experiment from the correction history."
+        }
+      ],
+      "demos": [
+        {
+          "title": "Trace a question to an approved source",
+          "related": [
+            "RC-Q08",
+            "RC-Q70"
+          ],
+          "user": "Choose the public Rosenbrock question and reading list.",
+          "agent": "Map each citation to a testable assertion and label background separately.",
+          "first": "Compare the local citation with the plan revision.",
+          "check": "A changed locator stops resume before another charge. The original still verifies.",
+          "exclude": "No web ingestion or executing references.",
+          "command": "python3 -m inquiry plan"
+        },
+        {
+          "title": "Make rival predictions disagree",
+          "related": [
+            "RC-Q13",
+            "RC-Q96"
+          ],
+          "user": "Review a strict prediction and its rival.",
+          "agent": "Propose the condition that would refute each and explain how to handle a tie.",
+          "first": "Write down the metric before opening an outcome.",
+          "check": "A tie supports neither strict prediction. An ineligible comparison stays inconclusive.",
+          "exclude": "No post-hoc thresholds or evaluator edits.",
+          "command": "python3 -m inquiry plan --fixture sphere"
+        },
+        {
+          "title": "Reject an unaffordable plan",
+          "related": [
+            "RC-Q57",
+            "RC-Q68"
+          ],
+          "user": "Set a ceiling before admitting a trial.",
+          "agent": "Explain separate clean, retry and control counts.",
+          "first": "Try a limit one below the reserve.",
+          "check": "Exit 2 at 1,535 with no new directory. Accept only an explicit sufficient allowance.",
+          "exclude": "No unapproved retries or background spend.",
+          "command": "python3 -m inquiry start runs/over-limit --allow 1535"
+        },
+        {
+          "title": "Keep a negative finding",
+          "related": [
+            "RC-Q53",
+            "RC-Q55",
+            "RC-Q76"
+          ],
+          "user": "Authorize the reviewed synthetic comparison.",
+          "agent": "Pause, resume, compare against seeded random search and suggest an ablation after a loss.",
+          "first": "Stop after trial two and record both attempt IDs.",
+          "check": "Resume retains IDs and costs. A changed byte in a copy names the damaged file.",
+          "exclude": "No tuning on reserved outcomes or pooling across surfaces.",
+          "command": "python3 -m inquiry start runs/test --allow 1536 --pause && python3 -m inquiry resume runs/test"
+        },
+        {
+          "title": "Challenge a result across machines",
+          "related": [
+            "RC-Q45",
+            "RC-Q55",
+            "RC-Q69"
+          ],
+          "user": "Have a second lab regenerate the negative result on different hardware.",
+          "agent": "Verify the reference, compare every trace and report any drift or disagreement.",
+          "first": "Pin the original digest and transfer an unchanged copy.",
+          "check": "Retain the second receipt, paired differences, SVG digest and one rejected changed reference. Record unavailable infrastructure separately.",
+          "exclude": "CI or a second local process alone cannot establish independent replication. Preserve the required adapter case in RC-Q45.",
+          "command": "python3 -m examples.rosenbrock --out runs/second-lab"
+        },
+        {
+          "title": "Choose the next discriminating test",
+          "related": [
+            "RC-Q40",
+            "RC-Q80",
+            "RC-Q97"
+          ],
+          "user": "Reject a poor suggestion, preserve manual notes and choose a follow-up.",
+          "agent": "Rank bounded alternatives by expected information per cost and explain how a disagreement changes the choice.",
+          "first": "Compare a clean repeat with a contested receipt.",
+          "check": "A disputed result prioritizes investigation. A stale agent return cannot overwrite a human revision. Keep the reason for rejection.",
+          "exclude": "No automatic extension of an allowance or public claim.",
+          "command": "python3 -m inquiry inspect runs/test"
         }
       ]
     }
