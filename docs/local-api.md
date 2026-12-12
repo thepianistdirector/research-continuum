@@ -61,6 +61,7 @@ Tanduna's service. For a narrower selection use [offline exchange](exchange.md).
 
 The 64 KiB request limit excludes the line ending. An explicitly empty
 directory is invalid. Supply at most one `--returned` directory. A session
-pins the evidence digests of the study and its selected repeat and checks
-both on each call. A new objection on that repeat remains visible. Start
+checks the fixture against the plan digest in the study result before
+offering any tools. It rechecks the verified plan for fixture operations
+and pins the evidence digests of both the study and its selected repeat. A new objection on that repeat remains visible. Start
 a new session to select different evidence, even at the same path.

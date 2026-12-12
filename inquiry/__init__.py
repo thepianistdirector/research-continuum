@@ -10,9 +10,7 @@ from continuum.study import Study, builtin_study
 
 def inside(destination, protected):
     """Account for existing ancestor aliases on case-insensitive filesystems."""
-    if ".." in Path(destination).parts:
-        raise ValueError("choose an output without parent traversal")
-    resolved = Path(destination).resolve()
+    resolved = output_path(destination).resolve()
     root = Path(protected).resolve(strict=True)
     return (resolved.is_relative_to(root)
             or any(parent.exists() and parent.samefile(root)
@@ -97,11 +95,12 @@ def analyze(plan, snapshot):
     s = summarize(snapshot)
     if not s["campaign_complete"]:
         raise ValueError("unfinished study")
+    follow = propose("INCONCLUSIVE" if s["failed_attempts"] else s["verdict"])
     medians = {g["policy"]: g["median_best"] for g in s["groups"] if g["phase"] == "confirmation"}
     u = s["uncertainty"]
-    follow = ({"action": "review", "question": "What does the comparison receipt show?",
-               "why": "Check the original study, repeat and any objection together."}
-              if is_repeat(snapshot) else propose(s["verdict"]))
+    if is_repeat(snapshot):
+        follow = {"action": "review", "question": "What does the comparison receipt show?",
+                  "why": "Check the original study, repeat and any objection together."}
     return {"state": "COMPLETE", "plan_digest": digest(plan), "source_digest": digest(snapshot),
             "medians": medians, "pairs": u["n_pairs"], "interval": u["interval"],
             "median_difference": u["median_difference"], "verdict": s["verdict"],
@@ -184,11 +183,19 @@ def check_admission(root, study):
     return snapshot
 
 
+def output_path(directory):
+    """Validate the original spelling before any recursive directory creation."""
+    path = Path(directory)
+    if ".." in path.parts:
+        raise ValueError("choose an output without parent traversal")
+    return path
+
+
 def start(directory, *, allow, fixture="rosenbrock", pause=False):
     plan = experiment_plan(fixture)
     if type(allow) is not int or allow < plan["reserved"]:
         raise ValueError(f"requires {plan['reserved']} search evaluations (two separate controls excluded)")
-    root = Path(directory)
+    root = output_path(directory)
     root.mkdir(parents=True)
     write_new_json(root / "plan.json", plan)
     db = root / "run.sqlite"

@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 from continuum.evidence import _read_json
-from . import check_plan, compare_hypotheses, experiment_plan, inspect, question_map, read_json
+from . import check_plan, compare_hypotheses, digest, experiment_plan, inspect, question_map, read_json
 from .design import SingleReturn, recommend
 from .replication import review
 
@@ -34,10 +34,14 @@ class Operations:
         self.returned = Path(returned).resolve(strict=True) if returned is not None else None
         self.fixture = fixture if fixture is not None else "rosenbrock"
         if self.study is not None:
-            self.fixture = check_plan(self.study)["fixture"]
+            plan = check_plan(self.study)
             record = read_json(self.study / "result.json")
             if not isinstance(record, dict) or not isinstance(record.get("source_digest"), str):
                 raise ValueError("invalid study selection")
+            self.plan_pin = digest(plan)
+            if record.get("plan_digest") != self.plan_pin:
+                raise ValueError("selected plan differs from the study result")
+            self.fixture = plan["fixture"]
             self.pin = record["source_digest"]
             if self.returned is not None:
                 receipt = review(self.study, self.returned, self.pin)
@@ -54,6 +58,8 @@ class Operations:
         if self.study is not None:
             result = (recommend(self.study, self.returned) if name == "next.propose"
                       else inspect(self.study))
+            if name != "next.propose" and result["plan_digest"] != self.plan_pin:
+                raise ValueError("selected plan changed during session")
             if result["source_digest"] != self.pin:
                 raise ValueError("selected study changed during session")
             if self.returned is not None:

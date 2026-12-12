@@ -125,3 +125,47 @@ class DesignTests(unittest.TestCase):
                                     text=True, capture_output=True, timeout=10)
             self.assertEqual(result.returncode, 2)
             self.assertIn("only one", result.stderr)
+
+    def test_regression_conditional_probabilities_bind_even_with_equal_scores(self):
+        from unittest.mock import patch
+        from inquiry.design import MODELS, recommend
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "study"
+            start(root, allow=1536)
+            first = recommend(root)
+            a, b = "step schedule hurts", "stable disadvantage"
+            changed = {a: (MODELS[a][0], MODELS[b][1], *MODELS[a][2:]),
+                       b: (MODELS[b][0], MODELS[a][1], *MODELS[b][2:])}
+            with patch.dict(MODELS, changed):
+                second = recommend(root)
+            self.assertEqual(first["model"]["posterior"], second["model"]["posterior"])
+            self.assertEqual(first["model"]["options"], second["model"]["options"])
+            self.assertNotEqual(first["proposal_digest"], second["proposal_digest"])
+            self.assertNotEqual(first["child_study"]["revision"], second["child_study"]["revision"])
+            self.assertEqual(second["model"]["probabilities"][a]["check_step"], changed[a][1])
+            self.assertEqual(first["model"]["probabilities"][a]["check_step"], MODELS[a][1])
+
+    def test_regression_retried_primary_suggests_audit_across_interfaces(self):
+        from unittest.mock import patch
+        from continuum import store
+        from inquiry.design import recommend
+        from inquiry.exchange import current
+        original = store.make_policy
+        calls = 0
+
+        def fail_first_replay(*args):
+            nonlocal calls
+            calls += 1
+            if calls == 13:
+                raise TimeoutError
+            return original(*args)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "primary"
+            with patch.object(store, "make_policy", fail_first_replay):
+                result = start(source, allow=1536)
+            self.assertEqual(result["verdict"], "BASELINE_LOWER")
+            self.assertEqual(result["failures"], 1)
+            self.assertEqual(current(source)["decision"]["action"], "audit")
+            plan = recommend(source)
+            self.assertEqual((plan["action"], plan["reserved"]), ("audit", 0))
