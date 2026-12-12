@@ -47,6 +47,8 @@ outcome, not an error to remove from the report.
 
 ## Portable reproduction
 
+[Regenerate Figure 1](figure.md) to test one published study, a pause and a changed input before running the full campaign.
+
 Copy the complete exported directory and the exact matching source release to
 another supported Linux or macOS environment. Retain all nested member bundles. Then run:
 
