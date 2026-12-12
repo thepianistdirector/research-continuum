@@ -1,0 +1,68 @@
+"""Exercise the real stdio boundary with no network or model service."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from inquiry import experiment_plan, start
+
+
+class TransportTests(unittest.TestCase):
+    def session(self, requests, *args):
+        script = "".join((r if isinstance(r, str) else json.dumps(r)) + "\n" for r in requests)
+        result = subprocess.run([sys.executable, "-m", "inquiry.api", "mcp", *args],
+                                input=script, text=True, capture_output=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return [json.loads(line) for line in result.stdout.splitlines()]
+
+    def handshake(self):
+        return [{"jsonrpc": "2.0", "id": 0, "method": "initialize",
+                 "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                            "clientInfo": {"name": "offline-test", "version": "1"}}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"}]
+
+    def call(self, name, **values):
+        return {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+                "params": {"name": name, "arguments": values}}
+
+    def test_parity_and_no_execution_or_client_paths(self):
+        from inquiry.api import Operations
+        requests = self.handshake() + [
+            {"jsonrpc": "2.0", "method": "tools/list", "id": 2},
+            self.call("experiment.plan"), self.call("run.inspect"),
+            self.call("experiment.plan", directory="../elsewhere"), self.call("run.start")]
+        init, listed, plan, *refusals = self.session(requests)
+        self.assertEqual(init["result"]["protocolVersion"], "2025-06-18")
+        self.assertEqual(len(listed["result"]["tools"]), 3)
+        self.assertTrue(all(t["annotations"]["readOnlyHint"] for t in listed["result"]["tools"]))
+        expected = experiment_plan()
+        self.assertEqual(plan["result"]["structuredContent"], expected)
+        self.assertEqual(Operations().call("experiment.plan"), expected)
+        cli = subprocess.check_output([sys.executable, "-m", "inquiry.api", "call", "experiment.plan"])
+        self.assertEqual(json.loads(cli), expected)
+        self.assertTrue(all("error" in row for row in refusals))
+
+    def test_scoped_reader_sees_verified_results_and_no_private_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "source"
+            original = start(root, allow=1536)
+            (root / "private.txt").write_text("hidden-content")
+            messages = self.handshake() + [self.call("run.inspect"), self.call("next.propose")]
+            output = self.session(messages, "--study", root)
+            self.assertNotIn("hidden-content", json.dumps(output))
+            self.assertEqual(output[1]["result"]["structuredContent"], original)
+            self.assertEqual(output[2]["result"]["structuredContent"]["basis"], "local model")
+            (root / "bundle/summary.json").write_text("{}")
+            failure = self.session(messages, "--study", root)
+            self.assertTrue(failure[1]["result"]["isError"])
+            self.assertNotIn(tmp, json.dumps(failure))
+            self.assertTrue(failure[2]["result"]["isError"])
+
+    def test_bad_messages_do_not_contaminate_next_request(self):
+        rows = self.session([self.call("question.map"), "broken", "x"*70000,
+                             '{"id":1,"id":2}', *self.handshake(), self.call("question.map")])
+        self.assertEqual(len(rows), 6)
+        self.assertTrue(all("error" in r for r in rows[:4]))
+        self.assertIn("literature", rows[-1]["result"]["structuredContent"])
