@@ -1,8 +1,6 @@
 name: Review evidence
 
 on:
-  schedule:
-    - cron: '17,47 * * * *'
   workflow_run:
     workflows: [CI, Review metadata]
     types: [completed]
@@ -20,8 +18,7 @@ jobs:
     if: >-
       github.repository == 'thepianistdirector/research-continuum' &&
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'schedule' ||
-       (github.event_name == 'workflow_run' &&
+      ((github.event_name == 'workflow_run' &&
         (github.event.workflow_run.event == 'pull_request' ||
          (github.event.workflow_run.event == 'push' && github.event.workflow_run.path == '.github/workflows/review-metadata.yml'))) ||
        (github.event_name == 'issue_comment' && github.event.issue.pull_request &&

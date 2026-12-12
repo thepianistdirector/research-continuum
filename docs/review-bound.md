@@ -98,10 +98,10 @@ verification. If GitHub neither delivers an event nor exposes the record
 to the reader, the reader cannot reconstruct it.
 
 A permissionless branch push notification wakes the default-branch reader
-for open PRs targeting that branch. A scheduled check at minutes 17 and 47
-UTC also reconciles stale green results on older branches without the
-notifier. It leaves unchanged results alone. Notifications and schedules
-can be delayed. Run preflight against the current target before integration.
+for open PRs targeting that branch. It leaves unchanged results alone.
+If a branch lacks the notifier or an event is missed, the displayed status
+can be stale. Run the read-only preflight against the current target before
+integration. It rejects a stale binding without writing a status.
 If GitHub cannot accept a status write, the workflow fails and a previous
 status can remain visible. Stop on any verification failure.
 

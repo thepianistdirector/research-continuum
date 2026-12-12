@@ -75,12 +75,28 @@ class FreshnessTests(unittest.TestCase):
         consume(self.api, "workflow_run", workflow_run=run)
         self.assertEqual([s["state"] for s in self.api.posts], ["success", "failure"])
 
-    def test_missed_target_notification_reconciled(self):
-        consume(self.api, "schedule")
+    def test_target_notifications_are_scoped_and_preflight_catches_missed_push(self):
+        run = dict(event="push", path=rb.METADATA, head_branch="stack", head_sha=self.api.tip,
+                   head_repository=dict(full_name=rb.REPO), pull_requests=[])
+        consume(self.api, "workflow_run", workflow_run=run)
         self.assertEqual(len(self.api.posts), 1, "unchanged status rewritten")
         self.api.tip = SECOND
-        consume(self.api, "schedule")
-        self.assertEqual(self.api.posts[-1]["state"], "failure")
+        consume(self.api, "workflow_run", workflow_run=dict(run, head_branch="other"))
+        self.assertEqual(len(self.api.posts), 1, "unrelated push rewrote status")
+        with self.assertRaises(ValueError):
+            rb.preflight(self.api, 41, ROLES)
+        self.assertEqual(len(self.api.posts), 1, "preflight wrote a status")
+
+    def test_scheduled_execution_and_status_are_rejected(self):
+        with self.assertRaises(ValueError):
+            consume(self.api, "schedule")
+
+        def scheduled_run(path):
+            data = self.api(path)
+            return dict(data, event="schedule") if path == "actions/runs/17" else data
+
+        with self.assertRaises(ValueError):
+            rb.preflight(scheduled_run, 41, ROLES)
 
     def test_notification_has_no_permissions(self):
         note = (ROOT / rb.METADATA).read_text()
@@ -88,7 +104,9 @@ class FreshnessTests(unittest.TestCase):
         self.assertIn("permissions: {}", note)
         self.assertNotIn("checkout", note)
         workflow = (ROOT / rb.WORKFLOW).read_text()
-        self.assertIn("  schedule:", workflow)
+        for config in (workflow, note):
+            self.assertNotIn("schedule", config)
+            self.assertNotIn("cron:", config)
         self.assertNotIn("  push:", workflow)
 
     def test_prior_partial_packet_can_grow_but_cannot_lose_an_objection(self):

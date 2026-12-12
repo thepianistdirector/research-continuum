@@ -461,10 +461,10 @@ def open_heads(api, head):
     return [pr["number"] for pr in open_pulls(api) if pr["head"]["sha"] == head]
 
 
-def stale_targets(api, owner, branch=None):
-    """Reconcile green heads only. Older branches may lack the push notifier."""
+def stale_targets(api, owner, branch):
+    """Reconcile green heads targeting the branch named by the push notifier."""
     for pr in open_pulls(api):
-        if branch is not None and pr["base"]["ref"] != branch:
+        if pr["base"]["ref"] != branch:
             continue
         number, head = positive(pr["number"]), commit(pr["head"]["sha"])
         try:
@@ -586,7 +586,7 @@ def preflight(api, number, roles):
     run = api("actions/runs/" + match[1])
     require(run["workflow_id"] == workflow["id"] and run["status"] == "completed"
             and run["path"] == WORKFLOW and run["conclusion"] == status["state"]
-            and run["head_sha"] == main and run["event"] in ("workflow_run", "issue_comment", "schedule"),
+            and run["head_sha"] == main and run["event"] in ("workflow_run", "issue_comment"),
             "Consumer has not run on current main")
     current = api(f"pulls/{number}")
     require(current["body"] == pr["body"] and subject_for(api, number, current) == subject
@@ -634,14 +634,13 @@ def event_prs(event, kind):
     if kind == "issue_comment":
         require(event["issue"].get("pull_request") and event["comment"]["user"]["id"] == repo["owner"]["id"])
         return [event["issue"]["number"]]
-    if kind == "schedule":
-        return []
+    require(kind == "workflow_run")
     run = event["workflow_run"]
-    if kind == "workflow_run" and run["event"] == "push":
+    if run["event"] == "push":
         require(run["path"] == METADATA and run["head_repository"]["full_name"] == REPO)
         nonempty(run["head_branch"])
         return []
-    require(kind == "workflow_run" and run["event"] == "pull_request" and run["path"] in (".github/workflows/ci.yml", METADATA))
+    require(run["event"] == "pull_request" and run["path"] in (".github/workflows/ci.yml", METADATA))
     return [p["number"] for p in run.get("pull_requests", [])]
 
 
@@ -664,8 +663,8 @@ def main():
     numbers = event_prs(event, kind)
     owner = event["repository"]["owner"]["id"]
     comment = event if kind == "issue_comment" else None
-    if kind == "schedule" or (kind == "workflow_run" and event["workflow_run"]["event"] == "push"):
-        branch = event["workflow_run"]["head_branch"] if kind == "workflow_run" else None
+    if kind == "workflow_run" and event["workflow_run"]["event"] == "push":
+        branch = event["workflow_run"]["head_branch"]
         work = list(stale_targets(api, owner, branch))
     elif kind == "workflow_run":
         trigger = commit(event["workflow_run"]["head_sha"])
