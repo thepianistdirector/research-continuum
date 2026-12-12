@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 from continuum.evidence import summarize
-from . import Study, check_plan, digest, inspect, verify_bundle
+from . import Study, check_plan, digest, inspect, require_primary, verify_bundle
 from .exchange import selection
 from .replication import review
 
@@ -73,8 +73,10 @@ def intervention(parent, proposal):
     else:
         raise ValueError("audit or adjudicate first, no execution authorized")
     policy = study["candidate"]
-    study.update(study_id="follow-" + action, revision=digest({key: proposal[key] for key in (
-                     "source_digest", "decision_head", "receipt_digest", "action", "question")}),
+    # Bind the full decision, including ranking assumptions. The child and
+    # outer digest are derived afterwards and cannot be inputs to themselves.
+    decision = {k: v for k, v in proposal.items() if k not in ("child_study", "proposal_digest")}
+    study.update(study_id="follow-" + action, revision=digest(decision),
                  question=proposal["question"],
                  hypothesis=f"{policy} obtains a lower confirmation median than uniform random search.",
                  falsifier="Equal or higher median refutes the strict prediction. Unequal original charges, "
@@ -89,6 +91,7 @@ def recommend(directory, returned=None):
     snapshot = verify_bundle(root / "bundle")
     if digest(snapshot) != result["source_digest"]:
         raise ValueError("source changed during planning")
+    require_primary(snapshot)
     summary = summarize(snapshot)
     head, choice = selection(root)
     receipt = review(root, returned, result["source_digest"]) if returned is not None else None
@@ -108,6 +111,7 @@ def recommend(directory, returned=None):
         "version": 1, "source_digest": result["source_digest"], "decision_head": head,
         "selection_digest": digest(choice),
         "receipt_digest": digest(receipt) if receipt else None, "model": model,
+        "returned_digest": receipt["comparison"]["fresh_evidence_digest"] if receipt else None,
         "action": action, "question": QUESTIONS[action], "basis": basis,
         "reserved": 0 if action in ("audit", "adjudicate") else plan["reserved"],
         "controls": 0 if action in ("audit", "adjudicate") else plan["controls"],
@@ -118,10 +122,19 @@ def recommend(directory, returned=None):
     return {**recommendation, "proposal_digest": digest(recommendation)}
 
 
+class SingleReturn(argparse.Action):
+    """Do not silently drop an earlier receipt, which may contain a dispute."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest, None) is not None or not values:
+            parser.error("supply only one nonempty --returned directory")
+        setattr(namespace, self.dest, values)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory")
-    parser.add_argument("--returned", help="Check a second study and any reported objection")
+    parser.add_argument("--returned", action=SingleReturn, help="Check a second study and any reported objection")
     args = parser.parse_args()
     try:
         print(json.dumps(recommend(args.directory, args.returned), sort_keys=True, indent=2))

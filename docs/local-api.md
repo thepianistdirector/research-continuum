@@ -60,6 +60,7 @@ entitlement. No sign-in is relayed. The local server is separate from
 Tanduna's service. For a narrower selection use [offline exchange](exchange.md).
 
 The 64 KiB request limit excludes the line ending. An explicitly empty
-directory is invalid. A study session pins the selected evidence digest
-and verifies it on every call. Start a new session to select a different
-study. A new objection on the selected return is still visible.
+directory is invalid. Supply at most one `--returned` directory. A session
+pins the evidence digests of the study and its selected repeat and checks
+both on each call. A new objection on that repeat remains visible. Start
+a new session to select different evidence, even at the same path.

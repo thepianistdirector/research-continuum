@@ -86,3 +86,10 @@ class TraceTests(unittest.TestCase):
             decide(src, path, preview(src, path)["token"], "accept")
             graph = trace([(src, self.first)], [(self.child, self.proposal)])
             self.assertEqual(graph["nodes"][self.follow]["reasons"], ["DECISION_CHANGED"])
+
+    def test_guard_repeat_cannot_be_an_uncontested_root(self):
+        from inquiry import inspect
+        from inquiry.trace import trace
+        pin = inspect(self.returned)["source_digest"]
+        with self.assertRaisesRegex(ValueError, "repeat"):
+            trace([(self.returned, pin)])
