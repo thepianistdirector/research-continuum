@@ -9,8 +9,8 @@ import sys
 from . import (admit, analyze, canonical_bytes, check_admission, check_plan, digest,
                export_bundle, inside, inspect,
                read_json, store, verify_bundle, write_new_json)
-from .design import intervention, recommend
-from .replication import review
+from .design import SingleReturn, intervention, recommend
+from .replication import decision_lock, review
 
 
 def _approved(source, proposal):
@@ -74,7 +74,11 @@ def execute(source, output, expected, allow, *, returned=None, recover=False):
     source, root = Path(source), Path(output)
     if root.is_symlink() or any(inside(root, p) for p in (source, returned) if p is not None):
         raise ValueError("use a new directory outside the evidence")
-    with store._writer_lock(source / "decisions"):
+    # Never create a lock file inside an invalid source, such as a bundle.
+    first = inspect(source)
+    if returned is not None:
+        review(source, returned, first["source_digest"])
+    with decision_lock(source, returned):
         proposal = recommend(source, returned)
         if proposal["proposal_digest"] != expected:
             raise ValueError("stale proposal, review the current recommendation")
@@ -92,10 +96,10 @@ def execute(source, output, expected, allow, *, returned=None, recover=False):
             admit(root, study, allow)
         if os.path.lexists(root / "comparison.json"):
             raise ValueError("comparison exists, use verify")
-        check_admission(root, study)
+        admitted = check_admission(root, study)
         if digest(read_json(root / "proposal.json")) != digest(proposal):
             raise ValueError("saved study differs from the reviewed proposal")
-        fresh = store.run(db)
+        fresh = store.run(db, expected_campaign_id=admitted["campaign_id"])
         bundle = root / "bundle"
         if not bundle.exists():
             export_bundle(fresh, bundle)
@@ -116,7 +120,7 @@ def main():
         cmd.add_argument("--expected", required=True, help="Reviewed proposal digest")
         if name == "execute":
             cmd.add_argument("--allow", type=int, required=True)
-            cmd.add_argument("--returned", help="Same repeat directory used for the recommendation")
+            cmd.add_argument("--returned", action=SingleReturn, help="Same repeat directory used for the recommendation")
             cmd.add_argument("--recover", action="store_true")
     args = vars(parser.parse_args())
     try:

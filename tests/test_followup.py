@@ -133,3 +133,81 @@ class FollowUpTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "outside"):
                 execute(source, target, self.token, 1536)
         self.assertEqual(set(source.rglob("*")), before)
+
+    def test_guard_output_and_invalid_source(self):
+        from inquiry.followup import execute
+        import shutil
+        src = shutil.copytree(self.source, self.root / "protected")
+        before = set(src.rglob("*"))
+        with self.subTest("source"):
+            with self.assertRaises((OSError, ValueError)):
+                execute(src / "bundle", self.root / "unused", self.token, 1536)
+            self.assertEqual(set(src.rglob("*")), before)
+        with self.subTest("output"):
+            other = shutil.copytree(self.source, self.root / "traversal")
+            before = set(other.rglob("*"))
+            with self.assertRaisesRegex(ValueError, "parent"):
+                execute(other, other / "bundle/new/../../../unsafe", self.token, 1536)
+            self.assertEqual(set(other.rglob("*")), before)
+
+    def test_guard_shared_return_during_admission(self):
+        from unittest.mock import patch
+        from inquiry.followup import execute, admit
+        from inquiry.replication import repeat, contest
+        from continuum import store
+        import shutil
+        copy = shutil.copytree(self.source, self.root / "other-reader")
+        returned, child = self.root / "shared-return", self.root / "shared-child"
+        pin = self.suggestion["source_digest"]
+        repeat(self.source, returned, expect=pin, allow=1536)
+        token = recommend(self.source, returned)["proposal_digest"]
+
+        def concurrent(*args):
+            with self.assertRaises(store.CampaignBusy):
+                contest(copy, returned, pin, "Check this result")
+            return admit(*args)
+
+        with patch("inquiry.followup.admit", concurrent):
+            execute(self.source, child, token, 1536, returned=returned)
+        self.assertFalse((returned / "objection.json").exists())
+        contest(copy, returned, pin, "Check this result")
+        with self.assertRaisesRegex(ValueError, "stale"):
+            execute(self.source, self.root / "refused", token, 1536, returned=returned)
+        self.assertFalse((self.root / "refused").exists())
+
+    def test_guard_child_ledger_swap_before_charge(self):
+        from unittest.mock import patch
+        from inquiry.followup import execute
+        from continuum import store
+        from inquiry import Study
+        db = self.root / "replacement.sqlite"
+        store.create(Study.from_dict(self.suggestion["child_study"]), db)
+        run = store.run
+
+        def swap(path, **kwargs):
+            path.rename(self.root / "original.sqlite")
+            db.rename(path)
+            return run(path, **kwargs)
+
+        with patch("inquiry.followup.store.run", swap):
+            with self.assertRaisesRegex(store.CampaignError, "execution"):
+                execute(self.source, self.root / "swap", self.token, 1536)
+        self.assertFalse(store.inspect(self.root / "swap/run.sqlite")["attempts"])
+
+    def test_guard_duplicate_returns_before_admission(self):
+        import subprocess
+        import sys
+        result = subprocess.run([sys.executable, "-m", "inquiry.followup", "execute", self.source,
+                                 self.root / "dup", "--allow", "1536", "--expected", self.token,
+                                 "--returned", "a", "--returned=b"], text=True, capture_output=True, timeout=15)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("only one", result.stderr)
+        self.assertFalse((self.root / "dup").exists())
+
+    def test_guard_rebinding_an_existing_child_to_new_assumptions(self):
+        from inquiry import digest
+        from inquiry.followup import _approved
+        proposal = dict(self.suggestion, model=dict(self.suggestion["model"], assumptions="Altered"))
+        proposal["proposal_digest"] = digest({k: v for k, v in proposal.items() if k != "proposal_digest"})
+        with self.assertRaisesRegex(ValueError, "protocol"):
+            _approved(self.source, proposal)

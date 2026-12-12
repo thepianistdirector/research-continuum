@@ -55,3 +55,9 @@ the exact evaluator, policy, seed panels and budgets. Inspect `child_study`
 before authorizing an experiment. Rejection invalidates prior proposals
 but preserves the previous selection. With no explicit selection, the
 ranking still comes from the local model.
+
+Use the original study as the question. Supply at most one `--returned`
+directory. If multiple returns exist, review them together before choosing
+a course of action. Repeating this option stops the command. The ranking,
+assumptions, decision history head and selected receipt all contribute to
+the child revision. The final proposal digest also covers the child protocol.

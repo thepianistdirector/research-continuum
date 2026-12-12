@@ -40,3 +40,11 @@ A local comparison can require audit even when all completed traces agree.
 Objection publication and follow-up admission share the source decision
 lock. If the coordinator is busy, recheck the receipt after it finishes
 and submit the objection again. An unrecorded objection has no effect.
+
+A repeat can be inspected on its own for its measurements. It cannot serve
+as a new original. Review it with the pinned source and the receipt. Use
+a writable working copy of the source for decisions and the same local
+return directory for each reviewer. Decisions lock that directory too,
+so a copied source cannot bypass a concurrent decision. Separate copies
+of the return on different machines do not share a lock. Reconcile them
+before proceeding. Use output paths without `..` components.
