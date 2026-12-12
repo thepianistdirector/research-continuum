@@ -8,6 +8,15 @@ from continuum.evidence import canonical_bytes, export_bundle, summarize, verify
 from continuum.study import Study, builtin_study
 
 
+def inside(destination, protected):
+    """Account for existing ancestor aliases on case-insensitive filesystems."""
+    resolved = Path(destination).resolve()
+    root = Path(protected).resolve(strict=True)
+    return (resolved.is_relative_to(root)
+            or any(parent.exists() and parent.samefile(root)
+                   for parent in (resolved, *resolved.parents)))
+
+
 def question_map(fixture="rosenbrock"):
     """Return the local reading list and question. Nothing in a citation is executed."""
     if fixture not in ("rosenbrock", "sphere"):
@@ -137,15 +146,6 @@ def inspect(directory):
     if canonical_bytes(read_json(root / "result.json")) != canonical_bytes(result):
         raise ValueError("result differs from verified evidence")
     return result
-
-
-def inside(destination, protected):
-    """Account for existing ancestor aliases on case-insensitive filesystems."""
-    resolved = Path(destination).resolve()
-    root = Path(protected).resolve(strict=True)
-    return (resolved.is_relative_to(root)
-            or any(parent.exists() and parent.samefile(root)
-                   for parent in (resolved, *resolved.parents)))
 
 
 def admit(root, study, allow, **source):
