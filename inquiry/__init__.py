@@ -8,6 +8,15 @@ from continuum.evidence import canonical_bytes, export_bundle, summarize, verify
 from continuum.study import Study, builtin_study
 
 
+def inside(destination, protected):
+    """Account for existing ancestor aliases on case-insensitive filesystems."""
+    resolved = output_path(destination).resolve()
+    root = Path(protected).resolve(strict=True)
+    return (resolved.is_relative_to(root)
+            or any(parent.exists() and parent.samefile(root)
+                   for parent in (resolved, *resolved.parents)))
+
+
 def question_map(fixture="rosenbrock"):
     """Return the local reading list and question. Nothing in a citation is executed."""
     if fixture not in ("rosenbrock", "sphere"):
@@ -72,6 +81,15 @@ def check_binding(plan, snapshot):
         raise ValueError("study does not belong to this plan")
 
 
+def is_repeat(snapshot):
+    return any(r["id"].startswith("source-reproduction-") for r in snapshot["source_records"])
+
+
+def require_primary(snapshot):
+    if is_repeat(snapshot):
+        raise ValueError("a repeat requires its original study and comparison receipt")
+
+
 def analyze(plan, snapshot):
     check_binding(plan, snapshot)
     s = summarize(snapshot)
@@ -80,6 +98,9 @@ def analyze(plan, snapshot):
     follow = propose("INCONCLUSIVE" if s["failed_attempts"] else s["verdict"])
     medians = {g["policy"]: g["median_best"] for g in s["groups"] if g["phase"] == "confirmation"}
     u = s["uncertainty"]
+    if is_repeat(snapshot):
+        follow = {"action": "review", "question": "What does the comparison receipt show?",
+                  "why": "Check the original study, repeat and any objection together."}
     return {"state": "COMPLETE", "plan_digest": digest(plan), "source_digest": digest(snapshot),
             "medians": medians, "pairs": u["n_pairs"], "interval": u["interval"],
             "median_difference": u["median_difference"], "verdict": s["verdict"],
@@ -89,10 +110,13 @@ def analyze(plan, snapshot):
             "next": follow, "review": "UNREVIEWED"}
 
 
-def notebook(plan, result):
+def notebook(plan, result, *, repeated=False):
     sources = "\n".join(f'- [{r["title"]}]({r["locator"]}) — {r["role"]}' for r in plan["literature"])
     hypotheses = plan["hypotheses"]
     follow = result["next"]
+    guidance = ("This is a repeat. The [comparison receipt](receipt.json) and any subsequent "
+                "objection control the next decision. Wait for a verified receipt before proceeding."
+                if repeated else f"{follow['question']} {follow['why']} New execution requires a new allowance.")
     return f"""# {plan['question']}
 
 ## Approved reading
@@ -120,7 +144,7 @@ Controls: {result['controls']} separate calls. Verification overhead excluded. E
 
 ## Suggested next question
 
-{follow['question']} {follow['why']} New execution requires a new allowance.
+{guidance}
 
 [Plan](plan.json) · [Evidence](bundle/evidence.json) · [Report](bundle/report.html) · [Decision](result.json)
 
@@ -201,5 +225,5 @@ def resume(directory):
         write_new_json(root / "result.json", result)
     elif inspect(root) != result:
         raise ValueError("stored decision differs")
-    write_new_text(report, notebook(plan, result))
+    write_new_text(report, notebook(plan, result, repeated=is_repeat(snapshot)))
     return result
